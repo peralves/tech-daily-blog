@@ -1,0 +1,1047 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-11-30",
+  "generatedAt": "2026-11-30T10:17:42+01:00",
+  "title": "Édition tech du 30 novembre : Erlang et TLS, retrait de Telnet, allocateurs Rust et documents pour agents",
+  "summary": "Une faille critique dans le client TLS d'Erlang/OTP, un cheval de Troie Android qui trie ses victimes par IA, la fin annoncée du client Telnet de Windows, les allocateurs personnalisés de Rust 1.100, une étude sur le coût de l'IA en DevOps, des SSD pour étendre la mémoire des GPU et la suite bureautique d'AWS pour agents.",
+  "highlights": [
+    "Erlang/OTP : une faille critique (CVSS 9,1) permet d'usurper un serveur dans le client TLS ; corrigée dans OTP 29.0.3, 28.5.0.9 et 27.3.4.14.",
+    "Godfather Tech : un cheval de Troie Android vise 182 banques et fait évaluer la fortune des victimes par un modèle de langage.",
+    "Microsoft prévoit de retirer le client Telnet de Windows, probablement en 2027 selon The Register.",
+    "Rust 1.100 stabilise les allocateurs personnalisés, dix ans après les premiers travaux.",
+    "Étude Cloudbees : 64 % des responsables constatent une hausse des coûts de livraison logicielle avec l'IA."
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "erlang-otp-tls-cve-2026-124286",
+      "category": "cybersecurite",
+      "title": "Erlang/OTP : une faille critique du client TLS permet d'usurper un serveur sans certificat",
+      "summary": "Un client TLS Erlang configuré pour authentifier le serveur peut accepter une poignée de main TLS 1.2 sans certificat. Des versions corrigées existent ; le passage à TLS 1.3 sert de contournement.",
+      "tags": [
+        "Erlang/OTP",
+        "TLS",
+        "CVE",
+        "vulnérabilité",
+        "chiffrement"
+      ],
+      "importance": 5,
+      "readingMinutes": 4,
+      "publishedAt": "2026-11-30T10:17:39+01:00",
+      "sourceDate": "2026-11-30",
+      "icon": "🔓",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(200,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M320 90l90 36v70c0 50-40 80-90 100-50-20-90-50-90-100v-70z\"/><path d=\"M280 185l30 30 55-60\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic",
+          "url": "https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les applications écrites en Erlang ou construites sur la machine virtuelle BEAM sont réputées robustes, notamment dans les télécommunications, la messagerie et les systèmes distribués. Un avis de sécurité publié par les mainteneurs d'Erlang/OTP, relayé le 30 novembre 2026 par The Hacker News, rappelle toutefois qu'une brique cryptographique reste un point de défaillance : le **client TLS** de la plateforme peut être trompé par un serveur malveillant qui n'envoie aucun certificat."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que l'on sait de la faille"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Identifiant",
+              "value": "CVE-2026-124286, avis GHSA-7mff-v332-665j"
+            },
+            {
+              "label": "Gravité",
+              "value": "9,1 sur 10 selon l'échelle CVSS (critique)"
+            },
+            {
+              "label": "Composant",
+              "value": "Client TLS d'Erlang/OTP (application ssl)"
+            },
+            {
+              "label": "Versions touchées",
+              "value": "OTP 17.0 et suivantes ; ssl 5.3.4 et suivantes"
+            },
+            {
+              "label": "Versions corrigées",
+              "value": "OTP 29.0.3, 28.5.0.9 et 27.3.4.14 ; ssl 11.7.3, 11.6.0.8 et 11.2.12.10"
+            },
+            {
+              "label": "Signalement",
+              "value": "Philip Calvin est crédité de la découverte"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon les mainteneurs, un client configuré pour exiger l'authentification complète du serveur termine malgré tout une poignée de main **TLS 1.2** lorsque le serveur ne présente aucun message `Certificate` et envoie un message `ServerKeyExchange` non signé. En pratique, un échange de clés Diffie-Hellman anonyme est présenté comme une suite authentifiée de type ECDHE_RSA, et le client la tient pour valide."
+        },
+        {
+          "type": "paragraph",
+          "text": "Un attaquant en position d'homme du milieu peut alors se faire passer pour le serveur légitime, lire l'intégralité du trafic et le modifier, alors même que le développeur croyait avoir imposé la vérification du serveur. L'article source ne précise pas si la faille est déjà exploitée et ne cite pas de produit particulier : savoir si un logiciel donné est concerné suppose de vérifier s'il utilise le client TLS d'Erlang/OTP."
+        },
+        {
+          "type": "heading",
+          "text": "Corriger, ou contourner en attendant"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Mettre à jour** vers l'une des versions corrigées de la branche utilisée : c'est la mesure recommandée.",
+            "**Imposer TLS 1.3** côté client : les connexions TLS 1.3 ne sont pas affectées, d'après l'avis.",
+            "En dernier recours, limiter le client à des suites à transport de clé RSA statique, sans `ServerKeyExchange`. Les mainteneurs la déconseillent : cette option supprime la confidentialité persistante et de nombreux serveurs n'acceptent plus ces suites, ce qui peut faire échouer les connexions."
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Le chemin de l&#x27;attaque</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Client Erlang</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">exige</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">l&#x27;authentification</text><text x=\"82\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">du serveur</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Homme du milieu</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">répond sans</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">certificat, clé</text><text x=\"240\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">non signée</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Poignée de main</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">acceptée à tort</text><text x=\"400\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">en TLS 1.2</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Trafic exposé</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">lecture et</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">modification</text><text x=\"558\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">possibles</text></svg>",
+          "alt": "Schéma en quatre étapes : un client Erlang se connecte, un attaquant intercepte et répond sans certificat, le client accepte la poignée de main, le trafic devient lisible et modifiable.",
+          "caption": "Principe de l'attaque décrite dans l'avis : la vérification du serveur est contournée en TLS 1.2."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏭",
+              "title": "Service interne de supervision",
+              "text": "Un outil écrit en Erlang interroge des API HTTPS de partenaires. Sur un réseau compromis, un intercepteur pourrait lui servir de fausses réponses ; la mise à jour de la machine virtuelle supprime ce risque."
+            },
+            {
+              "icon": "📨",
+              "title": "Courtier de messages",
+              "text": "Une plateforme de messagerie en Elixir ou en Erlang se connecte à un service tiers en TLS 1.2. Forcer TLS 1.3 dans la configuration du client, quand le partenaire le permet, offre une protection immédiate."
+            },
+            {
+              "icon": "🧪",
+              "title": "Chaîne d'intégration continue",
+              "text": "Des tests qui téléchargent des dépendances par un client Erlang doivent être inventoriés : un miroir interne compromis pourrait injecter du contenu sans que l'authentification échoue."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2022",
+              "text": "CVE-2022-37026 (CVSS 9,8), une autre faille critique de TLS dans Erlang/OTP, d'après l'article."
+            },
+            {
+              "label": "2025",
+              "text": "CVE-2025-32433 (CVSS 10,0, protocole SSH) est exploitée pour installer des shells inversés dans plusieurs secteurs."
+            },
+            {
+              "label": "Fin novembre 2026",
+              "text": "Les mainteneurs publient l'avis GHSA-7mff-v332-665j et les versions corrigées."
+            },
+            {
+              "label": "Suite",
+              "text": "Les distributions et les éditeurs qui embarquent Erlang/OTP devront publier à leur tour leurs mises à jour ; aucune date n'est communiquée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'enseignement principal est moins la faille elle-même que sa nature : une vérification d'authenticité qui échoue en silence est plus dangereuse qu'un chiffrement faible, car elle donne une fausse assurance. Les équipes qui exigent la vérification du serveur dans leur configuration n'ont aucun moyen de voir qu'elle n'a pas joué.",
+            "Dans les un à trois prochaines années, on peut s'attendre à ce que l'abandon de TLS 1.2 dans les bibliothèques clientes, déjà engagé, soit accéléré par ce type d'incident. Cette lecture est une opinion : elle suppose que les partenaires sachent tous parler TLS 1.3, ce qui n'est pas acquis dans les systèmes anciens."
+          ],
+          "verdict": "À corriger rapidement partout où Erlang/OTP joue le rôle de client TLS, et à traiter en priorité si TLS 1.2 est encore négocié."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Les faits ci-dessus proviennent de l'avis des mainteneurs tel que rapporté par The Hacker News. Avant d'agir, consultez l'avis GHSA d'origine et les notes de version de votre branche d'OTP."
+        }
+      ],
+      "cover": {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSV7VTLNMK923QJh8PgwDBLvHpDfXp0nPkruTsKNpTxvql17Egs7oaHcn_ULspUPfy0vdzPs3odx69ae4LKf4IlUhZSQMmuWm6rkT48-RcYdSH2ZOJmd0HGAMVjro9ALQH8gBlby1iOSN55mni-mJGsvZ1LdFul6LNe3Lb2y8dmo1WrBL_nAkVbAcZp2GY/s1600/erlang.jpg",
+        "alt": "Illustration de l'article de The Hacker News sur la faille TLS d'Erlang/OTP",
+        "credit": "thehackernews.com"
+      }
+    },
+    {
+      "id": "godfather-tech-trojan-android-182-banques",
+      "category": "cybersecurite",
+      "title": "Godfather Tech : un cheval de Troie Android vise 182 banques et fait trier ses victimes par une IA",
+      "summary": "Selon CloudSEK, ce logiciel commercial dérivé de la boîte à outils chinoise Flying Eagle usurpe 182 banques et 38 plateformes crypto, et envoie les SMS des victimes à un modèle de langage pour repérer les plus fortunées.",
+      "tags": [
+        "Android",
+        "cheval de Troie bancaire",
+        "CloudSEK",
+        "fraude",
+        "IA"
+      ],
+      "importance": 4,
+      "readingMinutes": 4,
+      "publishedAt": "2026-11-30T10:17:40+01:00",
+      "sourceDate": "2026-11-30",
+      "icon": "📱",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(200,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M250 140l-60 40 60 40M390 140l60 40-60 40M345 110l-50 140\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money",
+          "url": "https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les chevaux de Troie bancaires sur Android ne sont pas nouveaux, mais celui que décrit CloudSEK, relayé le 30 novembre 2026 par The Hacker News, ajoute une étape : une **intelligence artificielle** sert à décider quelles victimes méritent l'attention des opérateurs. Baptisé Godfather Tech, le logiciel ne doit pas être confondu avec le cheval de Troie GodFather actif depuis la fin 2022."
+        },
+        {
+          "type": "heading",
+          "text": "Une cible très large"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Banques usurpées",
+              "value": "182 banques dans 56 pays et territoires"
+            },
+            {
+              "label": "Autres cibles",
+              "value": "38 plateformes de crypto-actifs et de paiement"
+            },
+            {
+              "label": "Applications ciblées par pays",
+              "value": "environ 13 en Chine, 10 aux États-Unis, 8 au Royaume-Uni, 7 à Hong Kong, 6 à Taïwan"
+            },
+            {
+              "label": "Origine technique",
+              "value": "dérivé de Flying Eagle (飞鹰), une boîte à outils de contrôle d'appareils Android"
+            },
+            {
+              "label": "Diffusion de l'offre",
+              "value": "chaîne Telegram de plus de 1 000 abonnés"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Une fois installé, le logiciel obtient les droits d'accessibilité, de lecture des SMS, de notifications et d'administration de l'appareil. Il transmet alors la liste des applications installées au panneau de contrôle de l'opérateur, qui la compare à sa liste de banques et de portefeuilles. Dès que l'une de ces applications s'ouvre, une fausse page s'affiche par-dessus pour capter identifiants, numéros de carte, codes PIN de paiement ou phrases de récupération de portefeuilles."
+        },
+        {
+          "type": "heading",
+          "text": "Le tri par intelligence artificielle"
+        },
+        {
+          "type": "paragraph",
+          "text": "La nouveauté est le profilage financier : les SMS de la victime sont envoyés à un grand modèle de langage, qui estime sa situation financière pour que les opérateurs traitent d'abord les cibles les plus rentables. Les chercheurs décrivent aussi un arsenal classique mais complet : diffusion de l'écran en direct et prise de contrôle à distance, écran noir et fausses mises à jour pour masquer les actions, interception des codes à usage unique, enregistrement de la frappe, reconnaissance de caractères sur les photos pour retrouver cartes bancaires et pièces d'identité, et enregistrement de vidéos de « détection de vivacité » pour tromper les contrôles faciaux des banques."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le logiciel résiste aussi à la désinstallation, masque son icône et demande les autorisations de démarrage automatique propres à plusieurs marques (Xiaomi, Huawei, Honor, OPPO, vivo, Samsung, Transsion), avec des guides pour désactiver l'optimisation de la batterie."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Du faux téléchargement au détournement</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Appât</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">faux service</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">public, jeu,</text><text x=\"82\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">rencontre ou</text><text x=\"82\" y=\"184\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">navigateur</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Autorisations</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">accessibilité,</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">SMS,</text><text x=\"240\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">administrateur</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Profilage</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">un modèle de</text><text x=\"400\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">langage trie les</text><text x=\"400\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">victimes</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(175,60%,90%)\" stroke=\"hsl(175,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Fraude</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">fausses pages,</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">PIN et virements</text></svg>",
+          "alt": "Schéma en quatre étapes : un faux téléchargement attire la victime, l'application obtient des autorisations étendues, un modèle de langage évalue la victime à partir de ses SMS, puis les opérateurs déclenchent la fraude.",
+          "caption": "Chaîne d'attaque résumée à partir de la description de CloudSEK."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "👤",
+              "title": "Particulier",
+              "text": "Un utilisateur télécharge hors de la boutique officielle une application présentée comme un service public ou un lecteur vidéo. Refuser les droits d'accessibilité à une application qui n'en a pas besoin est le premier rempart."
+            },
+            {
+              "icon": "🏦",
+              "title": "Banque ou service antifraude",
+              "text": "Les banques peuvent surveiller les sessions où l'écran est partagé ou piloté à distance, ainsi que les virements déclenchés juste après l'installation d'une nouvelle application."
+            },
+            {
+              "icon": "🧰",
+              "title": "Équipe de sécurité mobile",
+              "text": "Les listes de domaines et d'applications ciblées publiées par les chercheurs permettent d'enrichir des règles de détection et de sensibiliser les clients concernés."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Début 2026",
+              "text": "Le code source de Flying Eagle est dérobé, ce qui alimente des variantes modifiées sur Telegram."
+            },
+            {
+              "label": "Juillet 2026",
+              "text": "Flying Eagle est mis en lumière publiquement."
+            },
+            {
+              "label": "18 octobre 2026",
+              "text": "Le vendeur annonce proposer la version Mighty Eagle."
+            },
+            {
+              "label": "30 novembre 2026",
+              "text": "Publication de l'analyse de CloudSEK reprise par la presse."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'intérêt de cette affaire est économique autant que technique : le vol du code source d'un outil a nourri une offre commerciale revendue en kit. Cette industrialisation abaisse le coût d'entrée de la fraude mobile, et l'usage d'un modèle de langage pour trier les victimes montre que l'automatisation touche aussi les criminels.",
+            "À un à trois ans, la réponse viendra sans doute moins de l'antivirus que des systèmes d'exploitation et des banques, qui limitent déjà les services d'accessibilité et analysent le comportement des sessions. Il s'agit d'une analyse, pas d'un fait établi : le rapport ne propose aucune mesure de protection précise."
+          ],
+          "verdict": "Une menace réelle et très large, mais qui repose toujours sur l'installation d'une application hors du circuit officiel."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Les chiffres proviennent de CloudSEK via The Hacker News ; l'article source ne fournit pas de conseils de détection. Gardez Google Play Protect actif et évitez les installations hors boutique."
+        }
+      ],
+      "cover": {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjdXD_6WFJuQRa-JsiOMUM5sTWr6pK5VGRLdNfvn3leJlrHqI04TAgHA2Y6SuCVKVrGy-rTe83tiaNHAYqfdjjtg6bdHg6e17LIrBqO0ff3nSX3ZHvAYO0msokLYC4neEAO-NWHpoiUUwJkxVdz4JvE1s6uTEd8vmf9Kpesn9DTil5gwMZ8L8LS1jMBnNBH/s1600/android-trojan.jpg",
+        "alt": "Illustration de l'article de The Hacker News sur le cheval de Troie Android Godfather Tech",
+        "credit": "thehackernews.com"
+      }
+    },
+    {
+      "id": "windows-telnet-client-retrait-2027",
+      "category": "dev",
+      "title": "Microsoft prévoit de retirer le client Telnet de Windows, probablement en 2027",
+      "summary": "Le client telnet.exe figure désormais parmi les fonctions obsolètes de Windows. Microsoft ne donne pas de date précise ; The Register évoque 2027. Cisco a déjà retiré Telnet du paquet de base d'IOS XR.",
+      "tags": [
+        "Windows",
+        "Telnet",
+        "SSH",
+        "obsolescence",
+        "réseaux"
+      ],
+      "importance": 3,
+      "readingMinutes": 3,
+      "publishedAt": "2026-11-30T10:17:40+01:00",
+      "sourceDate": "2026-11-30",
+      "icon": "📟",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(290,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M250 140l-60 40 60 40M390 140l60 40-60 40M345 110l-50 140\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Microsoft binning Telnet client in future Windows release",
+          "url": "https://www.theregister.com/os-platforms/2026/11/30/microsoft-binning-telnet-client-in-future-windows-release/5313254",
+          "publisher": "The Register"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "C'est la fin annoncée d'un compagnon de longue date des administrateurs réseau. Dans une mise à jour de novembre 2026 de sa page des fonctions obsolètes, Microsoft indique que le client Telnet, `telnet.exe`, « est obsolète et sera supprimé de Windows dans une prochaine version ». The Register, qui rapporte l'information le 30 novembre, évoque une suppression « en 2027 » sans que Microsoft ait confirmé de date."
+        },
+        {
+          "type": "heading",
+          "text": "Ce qui change, et ce qui reste incertain"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Fonction concernée",
+              "value": "Client Telnet (`telnet.exe`), installable via « Activer ou désactiver des fonctionnalités Windows »"
+            },
+            {
+              "label": "Emplacement actuel",
+              "value": "C:\\Windows\\System32\\telnet.exe"
+            },
+            {
+              "label": "Calendrier",
+              "value": "« prochaine version » selon Microsoft ; 2027 selon The Register"
+            },
+            {
+              "label": "Versions de Windows",
+              "value": "non précisées"
+            },
+            {
+              "label": "Autres retraits annoncés",
+              "value": "application Microsoft Family Safety (remplacée par l'application mobile et le portail web) et protocole MTP sur Bluetooth"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Il s'agit d'une dépréciation, pas encore d'une suppression : la fonction reste disponible aujourd'hui. Elle n'est d'ailleurs pas installée par défaut, l'utilisateur devant l'activer volontairement. Microsoft ne recommande pas explicitement de remplaçant dans l'article, mais les outils ne manquent pas : le client SSH intégré à Windows, PowerShell, `netcat` ou Nmap couvrent les usages de test de connectivité et de communication à distance."
+        },
+        {
+          "type": "heading",
+          "text": "Pourquoi Telnet pose problème"
+        },
+        {
+          "type": "paragraph",
+          "text": "Telnet transmet tout en clair, y compris les mots de passe. Le protocole date d'avant la généralisation de SSH, apparu au milieu des années 1990, et son abandon progressif s'inscrit dans un mouvement plus large : en juin 2026, Cisco a retiré Telnet du paquet de base de son système IOS XR, même si les utilisateurs peuvent encore l'ajouter. Les fabricants d'équipements recommandent désormais de l'éviter en dehors des laboratoires et des environnements difficiles d'accès pour un attaquant."
+        },
+        {
+          "type": "paragraph",
+          "text": "La difficulté tient aux équipements anciens. The Register estime que de nombreuses organisations disposant de matériel qui dépend encore de Telnet ne pourront pas s'en passer rapidement. Des clients tiers, comme PuTTY, continueront vraisemblablement à le proposer."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🔧",
+              "title": "Administrateur système",
+              "text": "Remplacer les scripts qui testent un port par `Test-NetConnection` dans PowerShell, et les sessions de console par SSH lorsque l'équipement le permet."
+            },
+            {
+              "icon": "🏭",
+              "title": "Atelier industriel",
+              "text": "Des automates et commutateurs anciens n'acceptent que Telnet. Isoler ces équipements sur un réseau dédié et passer par un client tiers évite de bloquer la maintenance."
+            },
+            {
+              "icon": "🎓",
+              "title": "Enseignement",
+              "text": "Les travaux pratiques qui font découvrir les protocoles gagnent à utiliser un client libre ou un analyseur de trames pour montrer la circulation en clair, sans dépendre de `telnet.exe`."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Milieu des années 1990",
+              "text": "SSH apparaît comme remplaçant chiffré de Telnet."
+            },
+            {
+              "label": "Juin 2026",
+              "text": "Cisco retire Telnet du paquet de base d'IOS XR."
+            },
+            {
+              "label": "Novembre 2026",
+              "text": "Microsoft ajoute le client Telnet à la liste des fonctions obsolètes."
+            },
+            {
+              "label": "2027 (selon The Register)",
+              "text": "Suppression attendue dans une version future de Windows, sans date confirmée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "La décision est sans surprise et plutôt saine : un protocole en clair n'a plus sa place dans un système d'exploitation moderne, et la disponibilité d'un client intégré banalisait son usage. Le coût réel sera supporté par ceux qui gèrent du matériel ancien, pour qui la suppression forcera à inventorier ce qui dépend encore de Telnet.",
+            "À un à trois ans, on peut s'attendre à ce que le sujet bascule vers les équipements eux-mêmes : ce sont les fabricants qui décideront du calendrier réel. Cette projection reste une opinion, fondée sur le retrait déjà opéré par Cisco."
+          ],
+          "verdict": "Un retrait logique, dont l'impact dépendra surtout du parc d'équipements anciens."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Retrait annoncé sans date officielle. Vérifiez la page « Fonctions Windows obsolètes » de Microsoft avant de planifier une migration."
+        }
+      ],
+      "cover": {
+        "url": "https://image.theregister.com/248430.jpg?imageId=248430&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683",
+        "alt": "Illustration de l'article de The Register sur le retrait du client Telnet de Windows",
+        "credit": "www.theregister.com"
+      }
+    },
+    {
+      "id": "rust-1-100-allocateurs-personnalises-stabilises",
+      "category": "dev",
+      "title": "Rust 1.100 : les allocateurs personnalisés sortent enfin de l'instabilité après dix ans",
+      "summary": "Un billet de blog de novembre 2026 détaille ce que permet l'API d'allocateurs stabilisée dans Rust 1.100 : arènes, comptage de mémoire, alignement spécifique. L'API reste un produit minimal viable.",
+      "tags": [
+        "Rust",
+        "mémoire",
+        "allocateurs",
+        "langage",
+        "performance"
+      ],
+      "importance": 4,
+      "readingMinutes": 4,
+      "publishedAt": "2026-11-30T10:17:41+01:00",
+      "sourceDate": "2026-11-24",
+      "icon": "🦀",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(290,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M250 140l-60 40 60 40M390 140l60 40-60 40M345 110l-50 140\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "The state of Rust allocators in 2026: stabilised",
+          "url": "https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/",
+          "publisher": "Blog de cetra3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pendant une dizaine d'années, la possibilité de fournir son propre allocateur à une collection comme `Vec` ou `Box` est restée réservée à la version de développement de Rust. Un billet daté du 24 novembre 2026, signé par l'auteur de la bibliothèque `thresher`, annonce que la fonctionnalité a enfin été **stabilisée dans Rust 1.100**, version dont l'annonce officielle porte la date du 12 novembre 2026."
+        },
+        {
+          "type": "heading",
+          "text": "Un produit minimal viable, pas encore tout l'écosystème"
+        },
+        {
+          "type": "paragraph",
+          "text": "L'auteur parle d'un produit minimal viable de l'API d'allocateurs : l'équipe des bibliothèques poursuit son travail, et certaines collections, comme les tables associatives, ne sont pas encore couvertes. S'ajoute un frein d'écosystème : de nombreuses bibliothèques populaires fixent une version minimale de Rust qui les empêche d'utiliser les nouveautés de la bibliothèque standard, et certaines n'adoptent pas encore l'API."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Version",
+              "value": "Rust 1.100"
+            },
+            {
+              "label": "Annonce de la version",
+              "value": "12 novembre 2026"
+            },
+            {
+              "label": "État",
+              "value": "stabilisé, périmètre minimal"
+            },
+            {
+              "label": "Non couvert pour l'instant",
+              "value": "certaines collections, dont les tables associatives"
+            },
+            {
+              "label": "Exemples du billet",
+              "value": "allocateur d'arène, comptage de mémoire, tampon sur la pile, alignement à 4 096 octets"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Trois familles d'usages"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Contrôler le moment de la libération.** Un allocateur d'arène réserve un bloc de 32 Mio auprès de l'allocateur global puis distribue des tranches en avançant un compteur. La libération individuelle ne fait rien ; tout le bloc est rendu d'un coup. L'auteur construit ainsi une chaîne d'un million de nœuds avec `Box::new_in`, libérée par un seul `drop`, une opération qui « ne prend quasiment aucun temps ». Ce schéma convient aux traitements par rafales, comme une requête web, au prix d'une consommation mémoire qui peut croître."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Comptabiliser la mémoire.** Un allocateur enveloppant un autre peut compter les octets alloués avec un compteur atomique. Cela permet de fixer des seuils d'éviction de cache, de trier à l'aide de la mémoire disponible ou de limiter un bac à sable. L'auteur utilise `thresher`, qui déclenche une fonction de rappel à un seuil donné, en production chez Logfire pour capturer des profils de tas lorsque la mémoire dépasse un seuil."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Choisir où la mémoire se trouve.** Un allocateur « pile d'abord » conserve les 8 premiers kio dans un tampon intégré, puis bascule sur le tas, à la manière de `smallvec`. Un allocateur à alignement renforcé, sur 4 096 octets, sert aux lectures `O_DIRECT` sous Linux, qui contournent le cache de pages. Un code générique peut accepter n'importe quel allocateur, comme dans `fn do_something<A: Allocator>(v: &mut Vec<u32, A>)`."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Un même code, plusieurs allocateurs</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(265,60%,90%)\" stroke=\"hsl(265,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Vec&lt;u32, A&gt;</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">la collection</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">reçoit un</text><text x=\"82\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">allocateur</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(265,60%,90%)\" stroke=\"hsl(265,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Arène</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">libération</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">groupée</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(265,60%,90%)\" stroke=\"hsl(265,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Comptage</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">mesure et seuils</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(265,60%,90%)\" stroke=\"hsl(265,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Pile ou aligné</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">emplacement</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">choisi</text></svg>",
+          "alt": "Schéma : une collection générique reçoit un allocateur, qui peut être une arène, un compteur ou un allocateur sur la pile ou aligné.",
+          "caption": "Les trois familles d'usages décrites dans le billet."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🌐",
+              "title": "Serveur web",
+              "text": "Une arène par requête permet de tout libérer à la fin du traitement, sans parcourir chaque objet."
+            },
+            {
+              "icon": "📊",
+              "title": "Service de supervision",
+              "text": "Un allocateur comptabilisant déclenche une capture de profil mémoire quand un seuil est franchi, plutôt que d'attendre une panne."
+            },
+            {
+              "icon": "💾",
+              "title": "Moteur de stockage",
+              "text": "Un tampon aligné sur 4 096 octets permet de lire des fichiers en `O_DIRECT` sans copier par le cache de pages."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Environ 2016",
+              "text": "Les allocateurs personnalisés restent réservés à la version de développement (« une dizaine d'années » selon le billet)."
+            },
+            {
+              "label": "12 novembre 2026",
+              "text": "Publication de Rust 1.100."
+            },
+            {
+              "label": "24 novembre 2026",
+              "text": "Parution du billet qui détaille les usages."
+            },
+            {
+              "label": "Suite",
+              "text": "Extension de l'API à d'autres collections, selon l'équipe des bibliothèques, sans calendrier annoncé."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "La stabilisation est une bonne nouvelle pour les projets où la mémoire est un sujet central : bases de données, services à forte charge, systèmes embarqués. Elle réduit la dépendance à des bibliothèques tierces ou à des versions de développement. Les exemples du billet sont volontairement jouets, et le gain réel dépendra des mesures sur chaque charge de travail, que l'article ne fournit pas.",
+            "À un à trois ans, la vraie bascule sera l'adoption par les bibliothèques de collections : tant qu'elles n'exposent pas de paramètre d'allocateur, l'API restera un avantage pour les auteurs de code sur mesure plus que pour le grand public. C'est une projection personnelle."
+          ],
+          "verdict": "Une étape attendue, utile aujourd'hui aux spécialistes, plus large demain si l'écosystème suit."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Aucune mesure de performance chiffrée n'accompagne le billet : les gains évoqués sont qualitatifs. Testez sur vos propres charges avant de généraliser."
+        }
+      ]
+    },
+    {
+      "id": "cloudbees-ia-livraison-logicielle-couts-europe",
+      "category": "devops",
+      "title": "Étude Cloudbees : l'IA accélère la livraison de logiciels, mais fait grimper les coûts et la dette de revue",
+      "summary": "Une enquête auprès de 450 responsables informatiques en France, au Royaume-Uni et en Allemagne montre que 71 % jugent l'IA utile à la vitesse de développement, mais 64 % constatent une hausse des coûts de livraison.",
+      "tags": [
+        "DevOps",
+        "IA",
+        "Cloudbees",
+        "coûts",
+        "gouvernance"
+      ],
+      "importance": 4,
+      "readingMinutes": 3,
+      "publishedAt": "2026-11-30T10:17:41+01:00",
+      "sourceDate": "2026-11-26",
+      "icon": "📊",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(185,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M200 250h240M230 250v-60M290 250V140M350 250v-90M410 250V110\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Les outils IA accélèrent la livraison logicielle… et la hausse des coûts IT (étude)",
+          "url": "https://www.lemagit.fr/actualites/366655558/Les-outils-IA-accelerent-la-livraison-logicielle-et-la-hausse-des-couts-IT-etude",
+          "publisher": "LeMagIT"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Écrire du code plus vite ne signifie pas livrer plus vite, ni moins cher. C'est le constat d'une étude baptisée « State of Code Abundance », menée en octobre 2026 par TrendCandy pour Cloudbees, éditeur de solutions d'intégration et de livraison continues, et rapportée le 26 novembre par LeMagIT. Précision utile : le commanditaire vend des offres concurrentes dans ce domaine, et l'article lui-même signale ce biais possible."
+        },
+        {
+          "type": "heading",
+          "text": "Un échantillon européen"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Pays",
+              "value": "France, Royaume-Uni, Allemagne"
+            },
+            {
+              "label": "Échantillon",
+              "value": "450 responsables informatiques et logiciels, 150 par pays"
+            },
+            {
+              "label": "Profil",
+              "value": "équipes DevOps d'ETI et de grandes entreprises ; 61 % travaillent pour des groupes de plus de 1 000 salariés"
+            },
+            {
+              "label": "Période",
+              "value": "octobre 2026"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Vitesse, qualité et vérification"
+        },
+        {
+          "type": "paragraph",
+          "text": "**71 %** des répondants estiment que les outils d'IA ont accéléré le développement, mais seuls **22 %** parlent d'une accélération nette. Le temps de vérification pèse : 34 % déclarent qu'une heure gagnée à écrire du code coûte une heure ou plus de contrôle, contre 58 % pour qui la vérification prend moins d'une heure. Sur la qualité, 46 % pensent que le code de mauvaise qualité a augmenté dans leurs dépôts, tandis que 32 % voient une qualité de livraison accrue. Enfin, **63 %** jugent que le code généré dépasse la capacité de relecture de leurs développeurs."
+        },
+        {
+          "type": "paragraph",
+          "text": "La traçabilité se dégrade : 53 % disent que le code généré par l'IA a compliqué le suivi, contre 19 % qui y voient une aide. Seuls 22 % peuvent attribuer immédiatement à un développeur le code d'origine IA mis en production ; 54 % y parviennent en moins d'une heure."
+        },
+        {
+          "type": "heading",
+          "text": "Le poste de dépense"
+        },
+        {
+          "type": "list",
+          "items": [
+            "64 % constatent une hausse des coûts de livraison logicielle, tendance attendue sur les douze prochains mois.",
+            "40 % dépensent plus de 500 000 € par an pour équiper les développeurs en IA, dont environ 22 % plus d'un million d'euros.",
+            "83 % comptent licences et jetons dans leurs estimations, mais seuls 38 % le temps de revue et 24 % la conformité.",
+            "Environ 70 % s'attendent à ce que la direction exige un retour sur investissement d'ici fin 2027 ; 43 % seulement se sentent capables de le démontrer en un mois."
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Le coût caché du code généré</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(160,60%,90%)\" stroke=\"hsl(160,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Génération</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">le code s&#x27;écrit</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">plus vite</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(160,60%,90%)\" stroke=\"hsl(160,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Revue</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">63 % : volume</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">trop grand</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(160,60%,90%)\" stroke=\"hsl(160,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Traçabilité</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">53 % : suivi</text><text x=\"400\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">plus difficile</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(160,60%,90%)\" stroke=\"hsl(160,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Facture</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">64 % : coûts en</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">hausse</text></svg>",
+          "alt": "Schéma en quatre étapes : génération rapide du code, revue saturée, traçabilité dégradée, coûts de livraison en hausse.",
+          "caption": "Enchaînement résumé à partir des principaux chiffres de l'étude Cloudbees."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🧮",
+              "title": "Direction technique",
+              "text": "Intégrer le temps de revue et la conformité aux budgets, et pas seulement licences et jetons, donne une image fidèle du coût réel de l'IA."
+            },
+            {
+              "icon": "🔍",
+              "title": "Équipe plateforme",
+              "text": "Marquer automatiquement les commits assistés par IA permet d'attribuer le code en quelques minutes plutôt qu'en une heure."
+            },
+            {
+              "icon": "🛡️",
+              "title": "Responsable sécurité",
+              "text": "Renforcer les contrôles automatisés (analyse de sécurité, tests continus) répond aux deux premières inquiétudes citées : vulnérabilités et fuites de données."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Octobre 2026",
+              "text": "Enquête menée par TrendCandy auprès de 450 responsables."
+            },
+            {
+              "label": "26 novembre 2026",
+              "text": "Publication des résultats, relayés par LeMagIT."
+            },
+            {
+              "label": "Fin 2027",
+              "text": "Échéance à laquelle environ 70 % des répondants attendent une exigence de retour sur investissement."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'étude confirme une intuition répandue : le goulot d'étranglement se déplace de l'écriture vers la relecture et la gouvernance. Les chiffres sont toutefois déclaratifs, issus d'un sondage commandité par un éditeur, et mêlent perceptions et mesures ; ils indiquent une tendance, pas une preuve de causalité.",
+            "À un à trois ans, la maturité se jouera sur la mesure : les équipes capables de chiffrer le coût complet, revue incluse, arbitreront mieux entre outils. C'est une opinion, que l'étude n'établit pas."
+          ],
+          "verdict": "Un signal utile sur la dette de revue, à lire avec la prudence due à un sondage d'éditeur."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Source unique, étude commanditée par un éditeur. Les pourcentages reflètent les déclarations de 450 responsables, pas des mesures de production."
+        }
+      ],
+      "cover": {
+        "url": "https://www.lemagit.fr/visuals/German/article/Hero-Promt-E-Guide-newlifestock-Adobe.jpg",
+        "alt": "Illustration de l'article de LeMagIT sur l'étude Cloudbees",
+        "credit": "www.lemagit.fr"
+      }
+    },
+    {
+      "id": "nvidia-kioxia-storage-next-ssd-memoire-gpu",
+      "category": "electronique",
+      "title": "Storage-Next : Nvidia et Kioxia étendent la mémoire accessible aux GPU à 30 To avec des SSD",
+      "summary": "Un prototype relie quatre SSD Kioxia XD8 par nœud à des GPU Blackwell pour charger une base de 2 000 milliards de vecteurs, avec un gain annoncé de 128 fois. Les SSD compatibles ne sont attendus qu'en 2027.",
+      "tags": [
+        "Nvidia",
+        "Kioxia",
+        "SSD",
+        "GPU",
+        "stockage"
+      ],
+      "importance": 4,
+      "readingMinutes": 3,
+      "publishedAt": "2026-11-30T10:17:41+01:00",
+      "sourceDate": "2026-11-27",
+      "icon": "💾",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(55,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"240\" y=\"100\" width=\"160\" height=\"160\" rx=\"16\"/><path d=\"M280 100V70M320 100V70M360 100V70M280 260v30M320 260v30M360 260v30\"/><rect x=\"285\" y=\"145\" width=\"70\" height=\"70\" rx=\"8\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Stockage : Nvidia et Kioxia étendent la mémoire des GPU avec des SSD",
+          "url": "https://www.lemagit.fr/actualites/366655464/Stockage-Nvidia-et-Kioxia-etendent-la-memoire-des-GPU-avec-des-SSD",
+          "publisher": "LeMagIT"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les GPU d'IA butent moins sur la puissance de calcul que sur l'accès aux données. Nvidia et Kioxia présentent un prototype, nommé Storage-Next, qui prolonge la mémoire adressable d'un GPU avec des SSD NVMe. LeMagIT détaille le dispositif dans un article du 27 novembre 2026, qui souligne qu'il s'agit d'une démonstration de faisabilité et non d'un produit."
+        },
+        {
+          "type": "heading",
+          "text": "Le dispositif testé"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Extension de mémoire",
+              "value": "jusqu'à 30 To adressables par GPU"
+            },
+            {
+              "label": "Stockage",
+              "value": "quatre SSD Kioxia XD8 de 7,68 To par nœud"
+            },
+            {
+              "label": "Plateforme",
+              "value": "grappe Nvidia DGX NVL72 GB200 de 18 nœuds (un CPU Grace et deux GPU Blackwell B200 par nœud)"
+            },
+            {
+              "label": "Mémoire ajoutée",
+              "value": "1,1 Po pour la grappe"
+            },
+            {
+              "label": "Charge testée",
+              "value": "base vectorielle de 2 000 milliards de vecteurs"
+            },
+            {
+              "label": "Gain annoncé",
+              "value": "chargement 128 fois plus rapide"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Le gain ne vient pas d'un débit séquentiel supérieur mais d'un meilleur nombre d'opérations par seconde sur des accès aléatoires. Avec GPUDirect standard, les lectures se font par blocs de 64 Ko ; Storage-Next permet au GPU de lire des unités de 512 octets à 4 Ko, c'est-à-dire seulement les vecteurs dont il a besoin. Cela repose sur les bibliothèques SCADA (accès aux données accéléré à grande échelle) de Nvidia, qui laissent le GPU atteindre les SSD directement par PCIe sans passer par le processeur. Kioxia a dû intégrer SCADA dans les contrôleurs de ses SSD."
+        },
+        {
+          "type": "heading",
+          "text": "Des réserves de poids"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les SSD compatibles SCADA sont attendus en 2027, tout comme les processeurs Vera et les puces BlueField-4 de Nvidia.",
+            "Le bénéfice concerne les accès épars et aléatoires, pas les gros transferts séquentiels.",
+            "L'approche s'appuie sur des composants propres à Nvidia (réseau Spectrum-X, cartes ConnectX, plateforme BlueField-4 STX). Plusieurs fabricants de stockage se disent réticents à se lier ainsi à la plateforme.",
+            "Un autre chiffre cité, 3,29 fois plus rapide pour le chiffrement avec BlueField-4 STX qu'avec un processeur x86, n'a pas été vérifié de façon indépendante."
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Moins de données inutiles vers le GPU</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(30,60%,90%)\" stroke=\"hsl(30,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Avant</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">blocs de 64 Ko,</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">tout passe par</text><text x=\"82\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">le CPU</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(30,60%,90%)\" stroke=\"hsl(30,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Storage-Next</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">le GPU lit 512 o</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">à 4 Ko</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(30,60%,90%)\" stroke=\"hsl(30,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">SSD NVMe</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">contrôleur</text><text x=\"400\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">compatible SCADA</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(30,60%,90%)\" stroke=\"hsl(30,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Résultat</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">chargement ×128</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">annoncé</text></svg>",
+          "alt": "Schéma en quatre étapes comparant les lectures par gros blocs avec celles de Storage-Next, où le GPU accède directement aux SSD par petites unités.",
+          "caption": "Différence d'accès décrite dans l'article : granularité réduite et accès direct aux SSD."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🔎",
+              "title": "Recherche sémantique",
+              "text": "Une base de vecteurs de plusieurs centaines de milliards d'éléments tient sur des SSD plutôt que dans une mémoire coûteuse de GPU."
+            },
+            {
+              "icon": "🤖",
+              "title": "Assistants à connaissances externes",
+              "text": "Un modèle qui consulte une grande base documentaire charge plus vite les seuls extraits utiles."
+            },
+            {
+              "icon": "🏢",
+              "title": "Centre de données",
+              "text": "Moins de mémoire haute performance à acheter peut alléger la facture, à condition d'accepter la dépendance à la plateforme Nvidia."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Août 2026",
+              "text": "DDN dévoile Infinia, un prototype comparable selon l'article."
+            },
+            {
+              "label": "Fin novembre 2026",
+              "text": "Démonstration Nvidia et Kioxia, relatée par LeMagIT le 27 novembre."
+            },
+            {
+              "label": "2027",
+              "text": "Arrivée attendue des SSD compatibles, des processeurs Vera et des puces BlueField-4."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'idée est séduisante : abaisser la granularité des accès, c'est ne payer que pour les données lues. Mais elle déplace le pouvoir vers Nvidia, dont les fabricants de stockage dépendraient pour des fonctions jusqu'ici ouvertes. La réticence de Dell, HPE, NetApp ou Vast Data, rapportée par l'article, est un signal à suivre.",
+            "À un à trois ans, on peut imaginer des variantes plus ouvertes issues du consortium de contrôleurs de SSD, qui compte déjà Samsung, SK Hynix, Micron, Marvell et d'autres. C'est une extrapolation, pas une annonce."
+          ],
+          "verdict": "Une avancée prometteuse pour les accès aléatoires, encore à confirmer hors laboratoire."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Preuve de concept : pas de prix, pas de produit commercial avant 2027, et un chiffre de gain donné par les constructeurs."
+        }
+      ],
+      "cover": {
+        "url": "https://www.lemagit.fr/visuals/LeMagIT/hero_article/Hero-NvidiaSTX.jpg",
+        "alt": "Illustration de l'article de LeMagIT sur le prototype Storage-Next de Nvidia et Kioxia",
+        "credit": "www.lemagit.fr"
+      }
+    },
+    {
+      "id": "aws-quick-docs-sheets-slides-agents",
+      "category": "ia",
+      "title": "AWS Quick : Amazon lance des documents, tableurs et présentations conçus pour que des agents d'IA les modifient",
+      "summary": "Quick Docs, Quick Sheets et Quick Slides permettent à des personnes et à des agents de co-éditer, avec modifications suivies. Aperçu à partir de décembre 2026 pour Docs et janvier 2027 pour Sheets et Slides.",
+      "tags": [
+        "AWS",
+        "agents IA",
+        "bureautique",
+        "Quick",
+        "HP"
+      ],
+      "importance": 4,
+      "readingMinutes": 3,
+      "publishedAt": "2026-11-30T10:17:42+01:00",
+      "sourceDate": "2026-11-30",
+      "icon": "📝",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,45%)\"/><stop offset=\"1\" stop-color=\"hsl(345,75%,18%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"200\" y=\"120\" width=\"240\" height=\"130\" rx=\"14\"/><path d=\"M200 160h240M240 285h160M320 250v35\"/><circle cx=\"228\" cy=\"140\" r=\"4\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "AWS Quick : nouveaux outils de productivité natifs IA et partenariats",
+          "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+          "publisher": "Amazon (AWS)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Amazon Web Services élargit sa suite Quick, destinée au travail assisté par IA, avec trois outils annoncés le 30 novembre 2026 par Jigar Thakkar, vice-président chargé de l'IA agentique pour les entreprises : **Quick Docs**, **Quick Sheets** et **Quick Slides**. Ils sont présentés comme des documents, tableurs et présentations natifs de l'IA, conçus pour être modifiés conjointement par des personnes et des agents."
+        },
+        {
+          "type": "heading",
+          "text": "Ce qu'AWS annonce"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Quick Docs",
+              "value": "aperçu pour les clients à partir de décembre 2026"
+            },
+            {
+              "label": "Quick Sheets et Quick Slides",
+              "value": "aperçu en janvier 2027"
+            },
+            {
+              "label": "Catalogue sectoriel, intégration Kiro, assistance proactive, mode vocal",
+              "value": "aperçu disponible dès maintenant"
+            },
+            {
+              "label": "Offre sur PC HP avec IA",
+              "value": "prévue en 2027"
+            },
+            {
+              "label": "Tarification",
+              "value": "non communiquée"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Les agents peuvent mettre à jour des données, commenter, répondre aux commentaires et effectuer des modifications suivies ; un curseur « Quick » indique où l'agent travaille. Un graphe de connaissances et un journal des modifications par fichier doivent éviter de répéter des recommandations passées. Quick Sheets s'appuie sur un moteur en mémoire orienté colonnes, prend en charge plus de 500 fonctions de tableur et offre des tableaux croisés dynamiques. Des connexions à des sources vivantes (outils de gestion de la relation client, bases de données, Amazon S3, Amazon Aurora) proposent des mises à jour sous forme de suggestions liées à leurs sources."
+        },
+        {
+          "type": "heading",
+          "text": "Secteurs, matériel et sécurité"
+        },
+        {
+          "type": "paragraph",
+          "text": "Un catalogue en aperçu propose des connecteurs, agents, compétences et modules pour l'automobile, les services financiers, le droit, les sciences du vivant, le pétrole et le gaz, l'énergie et les télécoms, avec des partenaires comme Benchling, FactSet, GE Vernova, Morningstar, S&P Global Energy et Thomson Reuters. En 2027, AWS et HP prévoient une offre clé en main sur certains PC HP, avec une IA « hybride » : la planification se fait dans le nuage et l'essentiel du travail sur l'appareil, ce qui, selon les deux entreprises, réduit la consommation de jetons et garde plus de données en local. Les données sont chiffrées en transit et au repos, et l'utilisateur peut masquer des informations sensibles avant qu'elles ne quittent le PC."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\" stroke=\"#c9d1e3\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1a2238\">Co-édition humain et agent</text><rect x=\"20\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(320,60%,90%)\" stroke=\"hsl(320,45%,40%)\" stroke-width=\"2\"/><text x=\"82\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Document</text><text x=\"82\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">Docs, Sheets ou</text><text x=\"82\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">Slides</text><path d=\"M149 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"179\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(320,60%,90%)\" stroke=\"hsl(320,45%,40%)\" stroke-width=\"2\"/><text x=\"240\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Agent</text><text x=\"240\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">commente et</text><text x=\"240\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">modifie,</text><text x=\"240\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">modifications</text><text x=\"240\" y=\"184\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">suivies</text><path d=\"M308 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"338\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(320,60%,90%)\" stroke=\"hsl(320,45%,40%)\" stroke-width=\"2\"/><text x=\"400\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Sources</text><text x=\"400\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">CRM, bases, S3,</text><text x=\"400\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">Aurora</text><path d=\"M467 135h22m-8 -8l8 8l-8 8\" fill=\"none\" stroke=\"#2b3550\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"497\" y=\"70\" width=\"123\" height=\"130\" rx=\"12\" fill=\"hsl(320,60%,90%)\" stroke=\"hsl(320,45%,40%)\" stroke-width=\"2\"/><text x=\"558\" y=\"105\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1a2238\">Validation</text><text x=\"558\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">la personne</text><text x=\"558\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">accepte ou</text><text x=\"558\" y=\"166\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3550\">refuse</text></svg>",
+          "alt": "Schéma en quatre étapes : un document partagé, un agent qui commente et modifie, des sources de données connectées, puis la validation par la personne.",
+          "caption": "Fonctionnement résumé à partir de l'annonce d'AWS."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "📈",
+              "title": "Analyste financier",
+              "text": "Un tableur relié à des données de marché propose des mises à jour sous forme de suggestions sourcées, que l'analyste valide ligne par ligne."
+            },
+            {
+              "icon": "⚡",
+              "title": "Responsable de projet énergie",
+              "text": "Un agent rédige une note de suivi à partir de tableaux de bord et la signale à l'équipe par commentaire."
+            },
+            {
+              "icon": "🧑‍💻",
+              "title": "Chef de produit",
+              "text": "Un brief rédigé dans Quick peut devenir une tâche de développement dans Kiro, avec l'approbation de l'utilisateur."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2026",
+              "text": "Le service Quick d'AWS s'étoffe d'un catalogue sectoriel et d'un mode vocal."
+            },
+            {
+              "label": "Décembre 2026",
+              "text": "Aperçu de Quick Docs."
+            },
+            {
+              "label": "Janvier 2027",
+              "text": "Aperçu de Quick Sheets et Quick Slides."
+            },
+            {
+              "label": "2027",
+              "text": "Offre prévue sur certains PC HP avec IA."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'idée de documents pensés pour les agents est logique : au lieu de greffer un assistant sur un fichier, on donne à l'agent les mêmes droits qu'un collaborateur. L'annonce reste un discours de lancement : pas de tarif, pas de mesure indépendante, et les gains cités par les clients ne sont pas détaillés.",
+            "À un à trois ans, la question se jouera moins sur les fonctions que sur la confiance : traçabilité des modifications, gestion des droits et coût. Cette vision est une opinion ; l'annonce ne se compare à aucun concurrent."
+          ],
+          "verdict": "Une offre ambitieuse mais encore en aperçu, à juger sur pièces au premier trimestre 2027."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Informations issues du communiqué d'AWS, sans évaluation indépendante. Les dates concernent des aperçus, pas une disponibilité générale."
+        }
+      ],
+      "cover": {
+        "url": "https://assets.aboutamazon.com/dims4/default/ab8915d/2147483647/strip/true/crop/2000x1000+0+0/resize/1200x600!/quality/90/?url=https%3A%2F%2Fassets.aboutamazon.com%2Fad%2Faf%2Fd0fd6f724e74ad5ee0d9b8308b73%2Faws-quick-amazon-news-hero-2.png",
+        "alt": "Visuel AWS Quick : logo entouré de personnages géométriques colorés",
+        "credit": "www.aboutamazon.com"
+      }
+    }
+  ]
+}
