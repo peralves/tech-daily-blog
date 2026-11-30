@@ -1,0 +1,867 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-11-30",
+ "generatedAt": "2026-11-30T18:17:11+01:00",
+ "title": "Tech du 30 novembre : RabbitMQ et RubyGems sous tension, Roc 0.1.0, pilote Nvidia en Rust",
+ "summary": "Deux failles critiques touchent des briques d'infrastructure, RabbitMQ et le registre RubyGems. Côté développement, Roc publie sa première version et un pilote Nvidia libre en Rust fait parler de lui.",
+ "highlights": [
+  "RabbitMQ : un jeton d'administrateur sans identifiants, correctif disponible depuis le 16 novembre",
+  "RubyGems : une faille critique corrigée, sans exploitation prouvée mais avec des journaux lacunaires",
+  "Roc 0.1.0 : un langage fonctionnel qui vise les performances de Rust",
+  "Mythos 5.2 arrive en GovCloud pour la cyberdéfense américaine"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "rabbitmq-oauth2-jeton-sans-identifiants",
+   "category": "cybersecurite",
+   "title": "RabbitMQ : une faille critique d'OAuth2 permet d'obtenir un jeton d'administrateur sans identifiants",
+   "summary": "Le proxy OAuth2 du plugin de gestion de RabbitMQ complète les requêtes d'un inconnu avec le secret du courtier. Des versions corrigées existent depuis le 16 novembre ; aucune attaque n'est signalée.",
+   "tags": [
+    "RabbitMQ",
+    "OAuth2",
+    "vulnérabilité",
+    "courtier de messages",
+    "GHSA"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "sourceDate": "2026-11-30",
+   "icon": "🐇",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"250\" y=\"160\" width=\"140\" height=\"110\" rx=\"16\" fill=\"#fff\"/><path d=\"M280 160v-35a40 40 0 0 1 80 0v35\" fill=\"none\" stroke=\"#fff\" stroke-width=\"18\"/><circle cx=\"320\" cy=\"212\" r=\"14\" fill=\"#0006\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Critical RabbitMQ OAuth2 Flaw Could Grant Admin Access Without Credentials",
+     "url": "https://thehackernews.com/2026/11/critical-rabbitmq-oauth2-flaw-could.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "RabbitMQ est l'un des courtiers de messages les plus répandus : il transporte des commandes, des événements et des tâches entre les services d'un système d'information. Un accès d'administrateur à ce composant donne donc une vue, et une prise, sur des flux souvent sensibles. Un avis de sécurité publié le 30 novembre 2026 décrit une faille critique dans la connexion OAuth2 de son interface de gestion, qui permet à un inconnu de se faire délivrer un jeton d'administrateur sans fournir le moindre identifiant."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que dit l'avis"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "GHSA-cfvg-5q96-8mhm (identifiant CVE en attente à la date de publication)"
+      },
+      {
+       "label": "Gravité",
+       "value": "critique, score CVSS de 9,1"
+      },
+      {
+       "label": "Découverte",
+       "value": "attribuée au chercheur « shanz0ng »"
+      },
+      {
+       "label": "Versions corrigées",
+       "value": "4.4.1 et 4.3.8, publiées le 16 novembre 2026"
+      },
+      {
+       "label": "Configuration touchée",
+       "value": "plugins de gestion et OAuth2 activés, avec un secret client configuré"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mécanisme tient en trois gestes. Le plugin de gestion embarque un proxy qui relaie, vers le fournisseur d'identité, les requêtes de jeton issues de la page de connexion. Dans les versions touchées, ce proxy répond à n'importe quel appelant, même non authentifié. Il ajoute alors le secret client que le courtier a en mémoire aux requêtes qui n'en portent pas, puis transmet telle quelle la portée demandée. Autrement dit, le courtier se laisse utiliser comme son propre client OAuth2 par un tiers, qui récupère un jeton signé avec les portées que le fournisseur accorde à ce client."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#eef4f6\"/><g font-size=\"14\" fill=\"#102a33\" text-anchor=\"middle\"><rect x=\"20\" y=\"95\" width=\"120\" height=\"70\" rx=\"10\" fill=\"#fff\" stroke=\"#0a7f78\" stroke-width=\"2\"/><text x=\"80\" y=\"125\">Appelant</text><text x=\"80\" y=\"145\">anonyme</text><rect x=\"260\" y=\"95\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#fff\" stroke=\"#0a7f78\" stroke-width=\"2\"/><text x=\"325\" y=\"125\">Proxy du plugin</text><text x=\"325\" y=\"145\">de gestion</text><rect x=\"510\" y=\"30\" width=\"110\" height=\"60\" rx=\"10\" fill=\"#fff\" stroke=\"#0a7f78\" stroke-width=\"2\"/><text x=\"565\" y=\"65\">Fournisseur</text><rect x=\"510\" y=\"170\" width=\"110\" height=\"60\" rx=\"10\" fill=\"#d6f1ee\" stroke=\"#0a7f78\" stroke-width=\"2\"/><text x=\"565\" y=\"205\">Jeton admin</text></g><g stroke=\"#0a7f78\" stroke-width=\"2.5\" fill=\"none\"><path d=\"M140 130H260\"/><path d=\"M390 115L510 65\"/><path d=\"M510 200C440 200 420 190 390 150\" stroke-dasharray=\"6 4\"/></g><g font-size=\"12\" fill=\"#35525c\" text-anchor=\"middle\"><text x=\"200\" y=\"120\">requête sans secret</text><text x=\"470\" y=\"80\">+ secret du courtier</text><text x=\"440\" y=\"222\">jeton signé renvoyé</text></g></svg>",
+     "alt": "Schéma : un appelant anonyme envoie une requête au proxy du plugin de gestion, qui ajoute le secret du courtier, la transmet au fournisseur d'identité et renvoie un jeton signé.",
+     "caption": "Le proxy complète la requête de l'inconnu avec le secret du courtier : le jeton obtenu est celui d'un client de confiance."
+    },
+    {
+     "type": "heading",
+     "text": "Un impact qui dépasse l'interface web"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le chercheur a testé la faille sur l'image Docker officielle de RabbitMQ 4.4.0. Il a obtenu un jeton sans identifiants, constaté qu'il conférait les droits d'administrateur, créé un compte administrateur persistant, puis ouvert une session AMQP avec le même jeton. C'est le point à retenir : un jeton accepté par le protocole de messagerie donne accès aux files et aux messages de tous les hôtes virtuels, pas seulement à la console de gestion. Pour obtenir les pleins pouvoirs, il faut toutefois que le fournisseur d'identité accorde au client du courtier des portées d'administration, ce qui est fréquent dans les installations qui suivent la documentation."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ce défaut n'est pas isolé : il fait partie de sept avis publiés le même jour pour RabbitMQ, dont une faille de falsification de requête (CSRF) de gravité élevée dans l'API de gestion, deux avis de gravité moyenne et trois de gravité faible. La version du 16 novembre les corrige tous. En juillet, deux failles OAuth voisines avaient déjà été divulguées, l'une d'elles permettant de lire le secret client puis de l'échanger contre un jeton d'administrateur."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Mettre à jour** vers RabbitMQ 4.4.1 ou 4.3.8 : c'est la mesure de fond.",
+      "**Si la mise à jour est impossible**, retirer le paramètre `management.oauth_client_secret` ou placer une authentification devant le port de gestion. Le retrait du secret peut casser les parcours de connexion ou de renouvellement qui l'exigent.",
+      "**Auditer les comptes** : un correctif ne supprime pas un administrateur déjà créé par ce moyen. L'avis n'explique pas comment savoir si des jetons ont été émis ; il faut donc revoir la liste des utilisateurs et les journaux du fournisseur d'identité.",
+      "**Brancher la branche 4.2 à un plan de sortie** : elle n'a plus de correctif communautaire depuis la fin du support, le 31 juillet ; la version 4.2.13 n'existe que via le support commercial de Broadcom."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏦",
+       "title": "Plateforme de paiement",
+       "text": "Une équipe qui expose la console de gestion à son réseau interne vérifie que la connexion OAuth2 n'est pas joignable depuis des postes non maîtrisés, puis planifie la mise à jour de la grappe."
+      },
+      {
+       "icon": "☁️",
+       "title": "Service hébergé chez un prestataire",
+       "text": "Un éditeur qui confie son courtier à un hébergeur demande la version déployée et la date de la mise à jour, car la faille ne nécessite aucun identifiant."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de sécurité",
+       "text": "Après correction, l'équipe liste tous les comptes administrateurs et les compare à l'inventaire attendu pour repérer un compte créé en dehors des procédures."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "Deux failles OAuth de RabbitMQ sont divulguées ; le proxy vulnérable est arrivé dans la version 4.3.3."
+      },
+      {
+       "label": "22 octobre 2026",
+       "text": "Fusion de la correction (requête #17937), qui limite le proxy aux types d'octroi authorization_code et refresh_token."
+      },
+      {
+       "label": "16 novembre 2026",
+       "text": "Publication de RabbitMQ 4.4.1 et 4.3.8."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "Publication de l'avis GHSA-cfvg-5q96-8mhm."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette faille illustre un travers fréquent des intégrations d'authentification : un composant d'infrastructure, conçu pour faciliter la connexion, finit par détenir un secret et par l'appliquer à des appels qu'il n'a pas vérifiés. Le défaut n'est pas cryptographique ; il est architectural. Le délai de quatre semaines entre la correction et l'avis est en revanche conforme aux bonnes pratiques de divulgation coordonnée, et laisse aux équipes le temps de mettre à jour.",
+      "À un an ou deux, on peut s'attendre à ce que les courtiers de messages, devenus des points de passage obligés des architectures pilotées par les événements, soient traités comme des cibles de premier rang. Les équipes gagneraient à ne plus exposer les consoles de gestion, à limiter les portées accordées aux clients techniques et à surveiller la création de comptes à privilèges."
+     ],
+     "verdict": "Une faille de conception plutôt qu'un bogue exotique : corriger vite, puis vérifier qu'aucun compte administrateur n'a été ajouté."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Aucune attaque n'est signalée à ce jour. Le correctif ne supprime pas un compte créé avant la mise à jour : un contrôle des comptes administrateurs s'impose."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhoSmv1wVrvDjv-wA339pSP0_Z4HGtw1JngF5I6qBEC6NYUfAcPSpSDzFJBbKNGwOEZ5f119weBXHmo5gtdjetJm64uqyVs2iqY1dWZUaJxoN3tzQJ5OoY-kPNvG3mrBdRSD9TvcqzTZEnSf3cSehG6neViAmVnKG6pNzDNeygTowIJg0nfXfgIsfdHIDw/s1700-nu-rw-lo-l85-e365/rabbitmq.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la faille OAuth2 de RabbitMQ",
+    "credit": "thehackernews.com"
+   },
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  },
+  {
+   "id": "rubygems-regexp-yaml-execution-code",
+   "category": "cybersecurite",
+   "title": "RubyGems : une faille critique aurait permis à tout éditeur de gem d'exécuter du code sur le registre",
+   "summary": "Une expression régulière glissée dans les métadonnées YAML d'un gem échappait à la validation. Corrigée côté service, la faille n'a pas laissé de trace d'exploitation, mais les journaux étaient lacunaires.",
+   "tags": [
+    "RubyGems",
+    "chaîne d'approvisionnement",
+    "YAML",
+    "Ruby",
+    "vulnérabilité"
+   ],
+   "importance": 4,
+   "readingMinutes": 3,
+   "sourceDate": "2026-11-30",
+   "icon": "💎",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M230 110L130 180L230 250M410 110L510 180L410 250\" fill=\"none\" stroke=\"#fff\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M350 90L290 270\" stroke=\"#fff\" stroke-width=\"18\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Critical RubyGems Flaw Could Have Let Any Gem Publisher Run Code on the Registry",
+     "url": "https://thehackernews.com/2026/11/critical-rubygems-flaw-could-have-let.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un registre de paquets est un maillon de la chaîne d'approvisionnement logicielle : tout ce qui y est publié finit dans des milliers d'applications. RubyGems.org, qui héberge environ 199 000 gems et dépasse 278 milliards de téléchargements, vient de corriger une faille critique qui aurait permis à tout titulaire d'une clé d'API autorisée à publier d'exécuter du code sur le service lui-même."
+    },
+    {
+     "type": "heading",
+     "text": "Le mécanisme"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les métadonnées d'un gem sont stockées au format YAML. Le validateur chargé de les contrôler ignorait la balise `!ruby/regexp` : un champ ainsi étiqueté passait les vérifications comme un simple texte. La bibliothèque Psych, côté Ruby, convertissait ensuite ce champ en véritable expression régulière, en compilant n'importe quel motif fourni par l'attaquant."
+    },
+    {
+     "type": "paragraph",
+     "text": "Deuxième élément aggravant : cette validation avait lieu **avant** que le registre ne vérifie si le compte possédait bien le nom du gem. Un attaquant n'avait donc pas besoin de posséder un paquet, seulement une clé d'API capable de publier. Dans un test local, les mainteneurs ont enchaîné ce défaut avec un bogue de corruption de mémoire du compilateur d'expressions régulières de Ruby pour obtenir une exécution de code à distance, avec les droits du processus qui traite les dépôts. L'avis ne précise pas quel bogue a servi. Même sans cet enchaînement, compiler un motif malveillant pouvait faire planter un processus de dépôt ou saturer sa mémoire."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Avis",
+       "value": "GHSA-7h7w-m82c-x2xg, score CVSS de 9,0, pas de CVE"
+      },
+      {
+       "label": "Version de test",
+       "value": "Ruby 4.0.9, touchée par sept failles du moteur d'expressions régulières corrigées le 18 novembre"
+      },
+      {
+       "label": "Période examinée",
+       "value": "gems publiés du 5 octobre au 4 novembre : 29 100 paquets"
+      },
+      {
+       "label": "Résultat",
+       "value": "« aucune preuve directe d'exploitation »"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Correctifs et limites de l'enquête"
+    },
+    {
+     "type": "list",
+     "items": [
+      "La validation côté service rejette désormais les champs étiquetés comme expressions régulières avec une erreur HTTP 422.",
+      "Les métadonnées sont lues par un chargeur restreint, qui refuse les alias YAML et n'autorise que les classes nécessaires à un fichier gemspec valide.",
+      "Les motifs des politiques d'accès OIDC sont plafonnés à 255 caractères avant compilation."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'examen de la télémétrie n'a pas relevé d'exploitation, mais il comporte une réserve notable : les journaux n'étaient pas conservés assez longtemps et le contenu des dépôts n'était pas enregistré. Des tentatives antérieures ne peuvent donc pas être totalement exclues. L'avis ne dit pas non plus si un attaquant aurait pu atteindre les gems publiés ou les identifiants de publication depuis ce processus."
+    },
+    {
+     "type": "heading",
+     "text": "Qui doit agir ?"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Utilisateurs de gems** : rien à faire, le service hébergé est corrigé.",
+      "**Exploitants d'un registre auto-hébergé** : intégrer le correctif du code du serveur.",
+      "**Propriétaires d'applications Ruby** : passer à Ruby 4.0.10, 3.4.13 ou 3.3.14, qui corrigent les sept failles du moteur d'expressions régulières."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Entreprise avec un registre interne",
+       "text": "Une équipe qui héberge son propre serveur de gems vérifie qu'il contient le correctif de validation du 4 novembre, puis audite les dépôts récents."
+      },
+      {
+       "icon": "🚀",
+       "title": "Application Rails en production",
+       "text": "Une équipe planifie le passage à Ruby 4.0.10 ou 3.4.13 lors de sa prochaine fenêtre de déploiement, indépendamment du correctif du registre."
+      },
+      {
+       "icon": "🔑",
+       "title": "Mainteneur de gems",
+       "text": "Un mainteneur révoque ses clés d'API inutilisées et en limite la portée, car la faille supposait seulement une clé autorisée à publier."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "5 octobre 2026",
+       "text": "Début de la période de publications examinée par les mainteneurs."
+      },
+      {
+       "label": "4 novembre 2026",
+       "text": "La modification de validation entre dans le dépôt public."
+      },
+      {
+       "label": "18 novembre 2026",
+       "text": "Le projet Ruby publie les correctifs du moteur d'expressions régulières."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "Divulgation de l'avis sur la faille du registre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'épisode rappelle que la sécurité d'un registre ne se joue pas seulement sur les paquets, mais aussi sur l'infrastructure qui les traite : analyse de métadonnées, désérialisation, compilation de motifs. La désérialisation de données non fiables reste une source classique de failles critiques, et l'ordre des contrôles (valider avant d'authentifier la propriété) en a fait une porte d'entrée large.",
+      "La transparence des mainteneurs sur la limite de leurs journaux est un bon réflexe, car elle évite une fausse assurance. À moyen terme, on peut attendre des registres qu'ils conservent davantage de traces et isolent mieux les processus qui traitent des fichiers fournis par des tiers."
+     ],
+     "verdict": "Un correctif rapide et une communication honnête, mais une leçon durable sur la désérialisation et l'ordre des contrôles."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Pour les utilisateurs de gems, aucune action n'est requise côté registre. La mise à jour de Ruby, elle, reste recommandée."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj4kOAlrNdJPeiYZ8iWNwxba58TktUoF3Ei1ERYUi2vmGcBHdmyaB2FsRHJ0hTkr6DB4ZbMrqK02q-SVbKjpLfunNog-q9O-AXRBuhbOIa4u3p4BXA_9pQt4qZYA9hgc3nxHip1HUIKXaWq7yF7p-6sQ6jYxjYs67wS_CqiGYt4cTP8lr-ZvzFfV5WaMTk/s1700-nu-rw-lo-l85-e365/rubygems.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la faille du registre RubyGems",
+    "credit": "thehackernews.com"
+   },
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  },
+  {
+   "id": "roc-0-1-0-premiere-version",
+   "category": "dev",
+   "title": "Roc 0.1.0 : huit ans après les premières esquisses, le langage fonctionnel rapide et « amical » sort sa première version numérotée",
+   "summary": "Roc vise des compilations rapides, une exécution proche de celle de Rust et une mémoire gérée automatiquement. Son créateur précise que 0.1 n'est pas 1.0.",
+   "tags": [
+    "Roc",
+    "langage de programmation",
+    "programmation fonctionnelle",
+    "compilateur"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "sourceDate": "2026-11-30",
+   "icon": "🪨",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M230 110L130 180L230 250M410 110L510 180L410 250\" fill=\"none\" stroke=\"#fff\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M350 90L290 270\" stroke=\"#fff\" stroke-width=\"18\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Roc version 0.1.0, eight years in the making",
+     "url": "https://rtfeldman.com/roc-0.1.0",
+     "publisher": "Richard Feldman"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Il arrive qu'un langage de programmation mette près d'une décennie à publier une version numérotée. C'est le cas de Roc, dont l'auteur, Richard Feldman, annonce la version 0.1.0 le 30 novembre 2026, huit ans après les premières réflexions de conception. Le langage se présente comme « rapide, amical et fonctionnel » et s'adresse à ceux qui veulent le confort d'un langage inspiré d'Elm sans renoncer à la performance."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que propose le langage"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Un système de types avec inférence de type de style Hindley-Milner, inférence de pureté et répartition statique.",
+      "Une gestion automatique de la mémoire, avec une vitesse d'exécution visée proche de celle de Rust et des compilations plus rapides que celles de Go.",
+      "Un modèle « plateforme et application » : l'application Roc s'appuie sur une plateforme écrite dans un langage de plus bas niveau, sans interface de fonctions étrangères au sens classique.",
+      "Un suivi des effets : une fonction qui produit un effet doit se terminer par `!` et ne peut être appelée que depuis une autre fonction à effets.",
+      "Des messages d'erreur du compilateur soignés, dans la lignée d'Elm."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La version 0.1.0 produit des binaires autonomes, un rechargement à chaud ou du WebAssembly. Les commandes `roc check`, `roc build --opt=dev` et `roc test` couvrent le quotidien. Les fonctions pures peuvent être évaluées dès la compilation, ce qui fait remonter certaines erreurs avant l'exécution."
+    },
+    {
+     "type": "heading",
+     "text": "Des chiffres à manier avec prudence"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'annonce cite plusieurs projets de la communauté. La bibliothèque de compression roc-deflate affiche un ralentissement médian de 2,6 % face à libdeflate en C sur un MacBook Pro M1, et de 8,9 % sur un Ryzen 3900X. Le client roc-redis atteint environ 91 à 96 % du débit du client Rust redis-rs selon les charges. Le moteur roc-regex dépasse la bibliothèque Rust `regex` sur certaines entrées, mais l'auteur reconnaît que la comparaison n'est pas équivalente. Côté compilation, une vérification `roc check` d'un projet d'environ 66 000 lignes prend environ 874 ms à froid et environ 21 ms à chaud."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces mesures proviennent de projets choisis par l'auteur et de ses propres essais : elles indiquent un ordre de grandeur, pas un classement général des langages."
+    },
+    {
+     "type": "heading",
+     "text": "Une longue histoire de réécritures"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet a démarré en 2018, avec un premier commit de compilateur en 2019, une présentation à Strange Loop en 2021 et la découverte d'un problème d'architecture majeur en 2024. Une réécriture complète du compilateur a commencé en 2025 et s'est achevée en 2026 ; le titre de l'article associé, « rust-to-zig », laisse entendre un passage de Rust à Zig. L'auteur indique que de nombreux choix ont changé, même si les types de la bibliothèque standard ressemblent encore aux esquisses de 2018. Il avertit aussi que 0.1 n'est pas 1.0 : tous les objectifs ne sont pas atteints, et la correction d'un cas limite du compilateur révélé par un grand littéral est attendue dans la version suivante."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Outil en ligne de commande",
+       "text": "Un développeur écrit un petit utilitaire distribué sous forme de binaire unique, en profitant de la vérification des types et des messages d'erreur détaillés."
+      },
+      {
+       "icon": "🌐",
+       "title": "Service réseau léger",
+       "text": "Une équipe expérimente un serveur Web ou un client Redis en Roc pour comparer le débit avec ses services en Rust, en gardant à l'esprit la jeunesse de l'écosystème."
+      },
+      {
+       "icon": "🎓",
+       "title": "Enseignement de la programmation fonctionnelle",
+       "text": "Un enseignant s'appuie sur la syntaxe sobre et les erreurs pédagogiques pour initier des étudiants aux effets explicites et à l'inférence de types."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2018",
+       "text": "Début de la conception du langage."
+      },
+      {
+       "label": "2019",
+       "text": "Premier commit du compilateur."
+      },
+      {
+       "label": "2021",
+       "text": "Présentation des premiers résultats à Strange Loop."
+      },
+      {
+       "label": "2025",
+       "text": "Début d'une réécriture complète du compilateur."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "Publication de la version 0.1.0."
+      },
+      {
+       "label": "Prochaine version",
+       "text": "Correction annoncée d'un cas limite du compilateur ; pas de date de sortie de la 1.0."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le principal mérite de cette sortie est de transformer un projet longtemps exploratoire en logiciel que l'on peut installer et évaluer. Le suivi des effets par la syntaxe et l'évaluation à la compilation sont des idées séduisantes ; reste à voir si l'écosystème de plateformes tiendra la promesse d'un langage utilisable hors des cas d'école.",
+      "À un ou deux ans, le sort de Roc dépendra moins de ses benchmarks que de la stabilité de son interface, de la qualité des bibliothèques et de la taille de sa communauté. Un langage fonctionnel rapide a de la place, mais la concurrence de Rust, Zig, Gleam ou OCaml est sérieuse."
+     ],
+     "verdict": "Une étape symbolique et prometteuse : à tester sur des projets annexes avant d'y engager un produit."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "La version 0.1.0 n'annonce pas un langage stabilisé : l'auteur précise lui-même que des objectifs restent à atteindre avant la 1.0."
+    }
+   ],
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  },
+  {
+   "id": "nvdriver-pilote-rust-nvidia-clean-room",
+   "category": "dev",
+   "title": "Nvdriver : un pilote noyau Linux en Rust, écrit « sans toucher au code source », pour les cartes graphiques Nvidia",
+   "summary": "Le projet promet un remplaçant libre du pilote noyau propriétaire, compatible avec CUDA et PyTorch. Un seul modèle, le V100, est vérifié sur du matériel réel.",
+   "tags": [
+    "Nvidia",
+    "Rust",
+    "pilote noyau",
+    "Linux",
+    "GPU"
+   ],
+   "importance": 4,
+   "readingMinutes": 3,
+   "sourceDate": "2026-11-30",
+   "icon": "🦀",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"220\" y=\"100\" width=\"200\" height=\"160\" rx=\"18\" fill=\"#fff\"/><rect x=\"260\" y=\"140\" width=\"120\" height=\"80\" rx=\"8\" fill=\"#0005\"/><g stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><path d=\"M250 70v30M290 70v30M330 70v30M370 70v30M250 260v30M290 260v30M330 260v30M370 260v30M190 130h30M190 180h30M190 230h30M420 130h30M420 180h30M420 230h30\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "nvdriver (dépôt GitHub)",
+     "url": "https://github.com/QuixiAI/nvdriver",
+     "publisher": "GitHub"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faire fonctionner une carte graphique Nvidia sous Linux a toujours demandé un compromis : pilote propriétaire, pilote libre Nouveau ou modules noyau « ouverts » publiés par le constructeur. Un nouveau dépôt, nvdriver, propose une autre voie : un module noyau écrit en Rust, sans bibliothèque standard, qui prétend remplacer le pilote noyau propriétaire tout en gardant les composants utilisateur de Nvidia inchangés. Il a recueilli plus de 340 points sur Hacker News le 30 novembre 2026."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que décrit le projet"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le dépôt construit un module `nvidia_rs.ko`, présenté comme un pilote « clean-room » : un travail mené sans reprendre le code du pilote d'origine, à partir de rétro-ingénierie. Les notes, désassemblages et documents sur la disposition des structures figurent dans un dossier `reports/`. Selon ses auteurs, l'ensemble fonctionne avec le logiciel utilisateur de Nvidia non modifié : CUDA, PyTorch, NCCL, llama.cpp ou nvidia-smi. Des modules compagnons couvrent la mémoire unifiée, le réglage d'affichage, le DRM et le pair-à-pair, avec des passerelles vers les modules standards de Nvidia."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Architectures visées",
+       "value": "de Maxwell à Blackwell et Rubin, avant et après le microprogramme GSP-RM"
+      },
+      {
+       "label": "Plateformes",
+       "value": "x86_64 et ARM64, GPU PCIe discrets uniquement (pas de Tegra, Jetson Orin ou Thor)"
+      },
+      {
+       "label": "Vérifié sur matériel",
+       "value": "Tesla V100-SXM2 32 Go (Volta), huit cartes"
+      },
+      {
+       "label": "Autres générations",
+       "value": "testées hors ligne, essais sur cartes réelles en attente"
+      },
+      {
+       "label": "Licence",
+       "value": "non précisée sur la page ; voir les fichiers licenses/ et NOTICE.txt du dépôt"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Des fonctions qui font débat"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet revendique le pair-à-pair PCIe et BAR1, le Resizable BAR par défaut, GPUDirect RDMA via dma-buf et P2PDMA, ainsi que des télémesures hwmon et sysfs. Il annonce aussi la suppression de certaines limitations commerciales : limite de sessions d'encodage NVENC, restrictions de calcul des cartes de minage CMP, vérifications de licence vGPU et SR-IOV. Il inclut enfin un déblocage de l'horloge mémoire HBM2 du V100, de 877,5 MHz à 1 107 MHz."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces fonctions montrent l'intérêt du projet pour la recherche et les laboratoires, mais elles posent des questions de conformité : contourner des restrictions de licence peut contrevenir à des conditions contractuelles, et rien n'indique que Nvidia les approuve. La page ne décrit pas le lien avec Nouveau, ni avec les modules noyau ouverts du constructeur, dont elle ne se déclare pas dérivée ; elle en cite d'autres comme sources d'inspiration pour dma-buf et le pair-à-pair sur cartes grand public."
+    },
+    {
+     "type": "heading",
+     "text": "Limites à garder en tête"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Seul Volta (GV100) est vérifié sur du matériel physique ; Maxwell, Pascal et Turing à Rubin ne sont testés que hors ligne.",
+      "L'élévation de la tension du GV100 au-delà de 1 290 MHz n'est pas terminée : sans mise à l'échelle de la tension, l'horloge reste plafonnée à 1 290 MHz.",
+      "Aucune validation sur des cartes non Volta ou reliées à un écran n'est annoncée."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧪",
+       "title": "Laboratoire de calcul",
+       "text": "Une équipe qui exploite d'anciens V100 teste le pilote sur une machine isolée pour récupérer des fonctions d'interconnexion, sans y placer de charge de production."
+      },
+      {
+       "icon": "🔬",
+       "title": "Chercheur en systèmes",
+       "text": "Un chercheur étudie les sources et les notes de rétro-ingénierie pour comprendre le protocole du microprogramme GSP-RM."
+      },
+      {
+       "icon": "🐧",
+       "title": "Communauté Linux",
+       "text": "Des contributeurs comparent l'approche avec Nouveau et Nova pour juger ce qui pourrait être réutilisé dans le noyau principal."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant",
+       "text": "Pilote propriétaire de Nvidia, puis modules noyau ouverts et pilote libre Nouveau."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "Le dépôt nvdriver atteint la page d'accueil de Hacker News."
+      },
+      {
+       "label": "À venir",
+       "text": "Essais sur d'autres cartes que le V100 et fin du travail sur la tension, selon les limites indiquées par le dépôt."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Un pilote noyau en Rust répond à un vrai besoin de sûreté mémoire, et la compatibilité annoncée avec CUDA est ambitieuse. Mais la distance entre « tests hors ligne » et « prêt pour la production » est grande pour un composant qui pilote du matériel coûteux et manipule des tensions, des horloges et des protections.",
+      "Dans un ou deux ans, le projet pourrait nourrir la réflexion sur des pilotes libres plus complets, à condition de clarifier sa licence et sa position juridique. D'ici là, il vaut mieux le traiter comme une expérience."
+     ],
+     "verdict": "Une prouesse de rétro-ingénierie à suivre, pas un remplaçant du pilote officiel."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les affirmations de compatibilité proviennent du dépôt lui-même et n'ont pas fait l'objet d'une vérification indépendante."
+    }
+   ],
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  },
+  {
+   "id": "claude-mythos-5-2-govcloud-cyberdefense",
+   "category": "ia",
+   "title": "Claude Mythos 5.2 arrive dans AWS GovCloud, réservé aux équipes de cyberdéfense américaines vérifiées",
+   "summary": "Anthropic ouvre son modèle de cybersécurité le plus capable, sous conditions, à des équipes du secteur public américain, y compris pour des charges soumises à l'ITAR.",
+   "tags": [
+    "Anthropic",
+    "Claude Mythos",
+    "AWS GovCloud",
+    "cyberdéfense",
+    "IA"
+   ],
+   "importance": 4,
+   "readingMinutes": 3,
+   "sourceDate": "2026-11-30",
+   "icon": "🛡️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70L450 115V200C450 262 392 300 320 322C248 300 190 262 190 200V115Z\" fill=\"#fff\"/><path d=\"M265 190l40 40 75-85\" fill=\"none\" stroke=\"#0007\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Claude Mythos 5.2 dans AWS GovCloud",
+     "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud",
+     "publisher": "Anthropic"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les modèles d'IA capables de repérer des failles logicielles à grande échelle sont devenus un sujet de politique publique autant que de technique. Le 30 novembre 2026, Anthropic a annoncé que des équipes de sécurité du secteur public américain, une fois vérifiées, peuvent utiliser Claude Mythos 5.2, Opus 5.5 et Sonnet 5.5 à des fins de cyberdéfense, via Amazon Bedrock dans la région AWS GovCloud (US)."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui change"
+    },
+    {
+     "type": "list",
+     "items": [
+      "C'est la première fois que Claude Mythos est disponible dans AWS GovCloud (US).",
+      "C'est aussi la première région où des clients approuvés peuvent employer Mythos pour des charges de travail soumises à l'ITAR, la réglementation américaine sur le contrôle des exportations d'armements.",
+      "Opus 5.5 et Sonnet 5.5 étaient déjà disponibles en général dans GovCloud ; la vérification modifie leurs garde-fous cyber pour permettre davantage de travail défensif."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'accès passe par le programme de vérification cyber d'Anthropic. Les propriétaires et administrateurs de comptes déposent une demande ; pour Mythos 5.2, l'accès est réservé aux organisations vérifiées qui remplissent en plus des critères supplémentaires, et tous les candidats ne seront pas retenus."
+    },
+    {
+     "type": "heading",
+     "text": "Des chiffres issus d'Anthropic"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon l'entreprise, Mythos 5.2 trouve davantage de vulnérabilités que ses modèles précédents et sait mieux les reproduire et les corriger. L'annonce insiste sur les vulnérabilités qui apparaissent quand des systèmes interagissent, c'est-à-dire sur des enchaînements de faiblesses individuellement mineures. Un sous-ensemble d'organisations d'un programme d'accès limité a déclaré avoir trouvé au moins 129 000 vulnérabilités logicielles vérifiées entre avril et juillet 2026. Booz Allen indique qu'avec Claude Mythos Preview, un seul analyste a pu examiner huit systèmes de production répartis sur 138 dépôts en douze jours, un travail qui aurait demandé plusieurs mois à une équipe plus nombreuse."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces chiffres viennent de l'éditeur et de ses clients, sans audit indépendant dans l'annonce. Anthropic reconnaît d'ailleurs que le goulot d'étranglement se déplace : le modèle peut trouver des failles et proposer des correctifs, mais des personnes doivent vérifier les résultats, les hiérarchiser et approuver chaque correction."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏛️",
+       "title": "Agence fédérale",
+       "text": "Une équipe d'une administration scanne des dépôts de code hérités pour trouver des chaînes de failles, puis soumet chaque résultat à un analyste avant correction."
+      },
+      {
+       "icon": "🛰️",
+       "title": "Sous-traitant de défense",
+       "text": "Un prestataire dont les données sont soumises à l'ITAR peut enfin utiliser un modèle avancé dans un environnement certifié, sans exporter son code."
+      },
+      {
+       "icon": "🧯",
+       "title": "Centre d'opérations de sécurité",
+       "text": "Une équipe forme ses analystes à valider rapidement les rapports du modèle, pour éviter que la file de correctifs ne s'allonge."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril à juillet 2026",
+       "text": "Période pendant laquelle des organisations d'un programme limité déclarent 129 000 vulnérabilités vérifiées."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "Disponibilité annoncée de Mythos 5.2 dans AWS GovCloud (US), sous vérification."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Anthropic invite les responsables informatiques à renforcer leurs capacités de validation et de remédiation."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'annonce confirme une tendance : les modèles les plus puissants en cybersécurité ne sont plus diffusés en libre accès, mais déployés par paliers, avec vérification d'identité. Le choix de GovCloud répond à une contrainte concrète des administrations. La contrepartie est une asymétrie d'accès : les défenseurs vérifiés d'un pays en profitent, d'autres en sont exclus, notamment en Europe.",
+      "Pour les prochaines années, le défi n'est pas de trouver plus de failles mais de les corriger. Si la découverte s'accélère sans que la remédiation suive, la dette de sécurité ne diminue pas ; elle se déplace."
+     ],
+     "verdict": "Un déploiement prudent et logique, dont la valeur dépendra de la capacité à valider et à corriger."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les performances citées sont des déclarations d'Anthropic et de ses clients. L'accès reste soumis à vérification et n'est pas disponible en Europe d'après l'annonce."
+    }
+   ],
+   "cover": {
+    "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud/opengraph-image/og",
+    "alt": "Visuel de l'annonce d'Anthropic sur Claude Mythos 5.2 dans AWS GovCloud",
+    "credit": "claude.com"
+   },
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  },
+  {
+   "id": "fieldforge-simulation-em-gpu-kicad",
+   "category": "electronique",
+   "title": "FieldForge : une simulation électromagnétique sur GPU intégrée à KiCad pour les cartes jusqu'à 50 GHz",
+   "summary": "Ce projet libre extrait une piste ou une paire différentielle de KiCad, génère le maillage automatiquement et trace les paramètres S. Plusieurs validations sont encore en attente.",
+   "tags": [
+    "KiCad",
+    "simulation électromagnétique",
+    "GPU",
+    "intégrité du signal",
+    "open source"
+   ],
+   "importance": 3,
+   "readingMinutes": 3,
+   "sourceDate": "2026-11-30",
+   "icon": "📡",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(70,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M60 220C130 100 190 100 250 190S370 280 430 170S520 110 580 160\" fill=\"none\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M60 260C130 160 190 160 250 240S370 310 430 230S520 190 580 220\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" opacity=\".6\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "FieldForge (dépôt GitHub)",
+     "url": "https://github.com/0xSufi/fieldforge",
+     "publisher": "GitHub"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Au-delà de quelques gigahertz, une piste de circuit imprimé cesse d'être un simple fil : sa géométrie, ses vias et son empilage de couches décident de la qualité du signal. Les outils de simulation électromagnétique qui le permettent sont souvent coûteux ou lourds à configurer. FieldForge, un projet libre apparu sur Hacker News le 30 novembre 2026, tente de les rapprocher de KiCad, en visant l'intégrité du signal de 1 à 50 GHz."
+    },
+    {
+     "type": "heading",
+     "text": "Du dessin de carte aux paramètres S"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le principe : l'utilisateur sélectionne dans KiCad une piste ou une paire différentielle. L'extension extrait la géométrie et l'empilage par l'API IPC de KiCad 9, construit un modèle maillé pour openEMS ou Palace, lance la simulation puis affiche dans l'extension les paramètres S au format Touchstone. Le maillage est automatique : une grille graduée avec accrochage des arêtes et limite de progressivité, sans retouche manuelle, et un découpage automatique de la zone autour du réseau étudié."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "FDTD sur GPU",
+       "value": "noyaux CUDA de type Yee, avec frontières CPML et interface de solveur modulaire"
+      },
+      {
+       "label": "Méthode des moments blindée",
+       "value": "résolution dense sur GPU quand disponible, synthèse adaptative de bande, repli sur des points linéaires"
+      },
+      {
+       "label": "Palace et Gmsh",
+       "value": "génération de modèles prismatiques ; la résolution est en attente d'un serveur de laboratoire"
+      },
+      {
+       "label": "Sorties",
+       "value": "modes mixtes SDD et SCC pour les paires différentielles, contrôles de passivité et de réciprocité"
+      },
+      {
+       "label": "Licences",
+       "value": "Apache-2.0 pour `core/` et `pyff/`, GPL-3.0 ou ultérieure pour l'extension KiCad"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui est validé, et ce qui ne l'est pas"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les résultats annoncés sont encourageants. L'impédance caractéristique d'une ligne microruban s'écarte de −1,74 % de la valeur analytique, et celle d'une ligne triplaque de +1,21 %, pour un seuil de 2 %. Face à l'outil gerber2ems sur des coupons de paires différentielles de 0,2 à 6 GHz, l'écart au 95e centile est de 0,32 dB sur |ΔSDD21| et de 2,34 dB sur |ΔSDD11|, pour des seuils de 0,5 et 3 dB. Des transitions par via sont validées jusqu'à 50 GHz."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les limites sont tout aussi claires : la résolution Palace n'a pas encore été exécutée ni validée, les écarts avec l'outil de référence sont documentés au-delà de 12 GHz et la corrélation sur coupons au-delà de 6 GHz reste à faire. Les prochaines étapes citées sont la boucle de convergence sans surveillance, l'intégration de la méthode des moments en milieu ouvert et le routage tenant compte de l'intégrité du signal. Les versions de dépendances exactes ne sont pas toutes précisées."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📶",
+       "title": "Liaison série rapide",
+       "text": "Un concepteur de carte compare les pertes d'insertion de deux variantes de paires différentielles avant de lancer une fabrication."
+      },
+      {
+       "icon": "🎓",
+       "title": "Atelier pédagogique",
+       "text": "Un enseignant montre à des étudiants l'effet d'un via sur un signal à 20 GHz, en utilisant des outils libres et un GPU grand public."
+      },
+      {
+       "icon": "🔧",
+       "title": "Prototype de radiofréquence",
+       "text": "Une petite entreprise vérifie une transition coaxiale-microruban avant de commander des circuits chers."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant",
+       "text": "Simulation 3D souvent réservée à des outils commerciaux ou à des chaînes d'outils libres manuelles, comme openEMS."
+      },
+      {
+       "label": "30 novembre 2026",
+       "text": "FieldForge est publié et discuté sur Hacker News."
+      },
+      {
+       "label": "Prochaines étapes",
+       "text": "Solveur Palace validé, routage assisté par l'intégrité du signal."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée de réunir extraction, maillage et solveur dans l'éditeur de cartes est la bonne : l'obstacle à la simulation est rarement le calcul, c'est la préparation du modèle. Un outil qui enlève cette friction rend l'analyse plus fréquente, donc les cartes meilleures.",
+      "Il faut toutefois rester prudent : un outil de simulation n'a de valeur que corrélé à des mesures. Tant que la validation au-delà de 6 GHz et la voie Palace restent ouvertes, FieldForge est un très bon outil d'exploration, pas un outil de signature de conception."
+     ],
+     "verdict": "Prometteur pour explorer, insuffisant pour signer une conception à 50 GHz."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les chiffres de validation viennent du dépôt du projet ; ils n'ont pas fait l'objet d'une réplication indépendante."
+    }
+   ],
+   "publishedAt": "2026-11-30T18:17:11+01:00"
+  }
+ ]
+}
