@@ -1,0 +1,705 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-01T10:16:14+01:00",
+  "title": "Faille USB2Shell, WP Rocket attaqué et report de l'entraînement d'un modèle d'IA",
+  "summary": "Cette édition tech revient sur une faille du noyau Linux déclenchée par une clé USB, l'exploitation massive d'une extension WordPress, l'annonce d'Anthropic sur le calendrier de son prochain modèle, de nouveaux modèles d'extraction ouverts de Cloudflare et un outil pour le Wi-Fi des avions.",
+  "highlights": [
+    "USB2Shell (CVE-2026-98232) : une clé USB piégée peut donner les droits root sur un noyau Linux non corrigé",
+    "WP Rocket : faille critique de score 9,8 exploitée depuis le 25 novembre, version 3.24.2 à installer",
+    "Anthropic repousse d'au moins six semaines le pré-entraînement de son prochain modèle",
+    "Cloudflare ouvre les poids de Clairic et Clairic-flash pour l'extraction de données",
+    "Satmux : accélérer le Wi-Fi des avions à liaison géostationnaire"
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "usb2shell-noyau-linux-root-via-usb",
+      "category": "cybersecurite",
+      "title": "USB2Shell : une clé USB piégée suffit à obtenir les droits root sur un noyau Linux non corrigé",
+      "summary": "Une faille du noyau Linux (CVE-2026-98232) permet, via un périphérique USB conçu pour l'occasion, d'exécuter une commande en root sans aucune interaction. Aucune attaque réelle n'est connue et un correctif existe depuis septembre.",
+      "tags": [
+        "linux",
+        "noyau",
+        "usb",
+        "cve"
+      ],
+      "importance": 5,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-01",
+      "icon": "🔌",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"240\" y=\"150\" width=\"160\" height=\"110\" rx=\"14\" fill=\"#fff\"/><rect x=\"290\" y=\"95\" width=\"60\" height=\"60\" rx=\"8\" fill=\"#fff\"/><rect x=\"302\" y=\"108\" width=\"12\" height=\"18\" fill=\"#0007\"/><rect x=\"326\" y=\"108\" width=\"12\" height=\"18\" fill=\"#0007\"/><path d=\"M320 260v40\" stroke=\"#fff\" stroke-width=\"10\"/><circle cx=\"320\" cy=\"205\" r=\"22\" fill=\"#0007\"/></svg>"
+      },
+      "sources": [
+        {
+          "title": "USB2Shell : faille du noyau Linux permettant l'accès root via USB",
+          "url": "https://thehackernews.com/2026/12/usb2shell-linux-kernel-flaw-lets.html",
+          "publisher": "The Hacker News"
+        },
+        {
+          "title": "Site de présentation d'USB2Shell",
+          "url": "https://usb2shell.com/",
+          "publisher": "Drivesec"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le 1er décembre 2026, la société Drivesec a détaillé « USB2Shell », une faille du noyau Linux référencée CVE-2026-98232. Un périphérique USB spécialement conçu suffit à faire exécuter une commande avec les droits administrateur sur une machine non corrigée. Aucune connexion, aucun disque monté, aucun clic n'est nécessaire : le noyau analyse en effet un périphérique de stockage dès son branchement, avant même qu'un utilisateur ouvre une session. Un écran verrouillé ou une politique interdisant de monter des clés inconnues n'y change donc rien."
+        },
+        {
+          "type": "heading",
+          "text": "Où se trouve le bogue"
+        },
+        {
+          "type": "paragraph",
+          "text": "La faille réside dans la couche SCSI du noyau, dans une fonction qui active une fonctionnalité de stockage appelée Command Duration Limits. Lorsqu'un périphérique se présente comme un disque ATA compatible, le noyau copie des données fournies par celui-ci dans un petit tampon de la pile. Il se fie pour cela à des longueurs annoncées par le périphérique, sans les comparer à la taille du tampon. Un appareil malveillant peut ainsi lire jusqu'à 64 octets de la mémoire de pile du noyau et en modifier un seul octet."
+        },
+        {
+          "type": "paragraph",
+          "text": "Sur une machine d'essai, les chercheurs ont transformé cette modification d'un octet en écriture arbitraire dans le noyau. Ils ont contourné la randomisation de l'espace d'adressage (KASLR), fabriqué de fausses structures de données et obtenu l'exécution de la commande de leur choix en root au moment où le périphérique est débranché."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Identifiant",
+              "value": "CVE-2026-98232, surnommée USB2Shell"
+            },
+            {
+              "label": "Versions touchées",
+              "value": "Linux 6.5 et suivantes, tant que le correctif n'est pas appliqué"
+            },
+            {
+              "label": "Condition d'exposition",
+              "value": "Prise en charge du stockage USB (pilotes usb-storage ou uas) et port USB accessible"
+            },
+            {
+              "label": "Correctif",
+              "value": "Intégré en amont en septembre 2026 ; CVE publiée en octobre 2026"
+            },
+            {
+              "label": "Exploitation constatée",
+              "value": "Aucune attaque réelle identifiée ; absente du catalogue KEV de la CISA à la publication"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Une exposition à nuancer"
+        },
+        {
+          "type": "paragraph",
+          "text": "Les distributions rétroportent les correctifs : le numéro de version du noyau amont ne dit donc pas tout. D'après son outil de suivi, le noyau standard de Debian 12 n'a jamais contenu le code fautif, tandis que Red Hat a livré la correction dans un noyau numéroté 5.14. Chaque administrateur doit donc consulter l'avis de sa propre distribution. Le script de vérification des chercheurs peut d'ailleurs manquer des rétroportages, et son résultat doit être lu comme un indice, non comme une preuve."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le test a été mené sur un Debian doté du noyau 6.12.22 avec KASLR actif, à l'aide d'un outil USB programmable. L'exploit ne réussit pas à tous les coups, sans que le taux de réussite soit publié, mais un échec ne fait pas planter la machine : l'attaquant peut recommencer. Sur Android, seule une fuite de mémoire a été observée, car les versions examinées, dont le noyau générique de Google et un Galaxy A16 de Samsung, utilisent une protection du compilateur qui bloque l'étape d'écriture."
+        },
+        {
+          "type": "usecases",
+          "title": "Ce que cela change concrètement",
+          "items": [
+            {
+              "icon": "🏧",
+              "title": "Bornes et automates en libre accès",
+              "text": "Un distributeur, une borne de paiement ou un automate placé dans un lieu public expose un port USB. Un visiteur muni d'un appareil piégé pourrait tenter d'y obtenir les droits root si le système n'est pas à jour."
+            },
+            {
+              "icon": "🔌",
+              "title": "Bornes de recharge et objets connectés",
+              "text": "Les chercheurs citent les bornes de recharge de véhicules électriques, les systèmes d'info-divertissement et les passerelles domotiques. Aucun cas de compromission n'est démontré, mais la mise à jour de ces équipements est souvent lente."
+            },
+            {
+              "icon": "🖥️",
+              "title": "Postes d'entreprise sous Linux",
+              "text": "Un administrateur peut bloquer le chargement des pilotes de stockage USB sur les machines qui n'en ont pas besoin, ou autoriser seulement du matériel approuvé avec USBGuard."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Linux 6.5",
+              "text": "Le code fautif est introduit dans cette version et reste présent dans les suivantes."
+            },
+            {
+              "label": "Septembre 2026",
+              "text": "Le correctif est intégré en amont dans le noyau."
+            },
+            {
+              "label": "Octobre 2026",
+              "text": "L'identifiant CVE-2026-98232 est publié."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Drivesec présente les détails techniques et l'exploit de démonstration."
+            }
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\" font-size=\"14\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f1f5f9\"/><g fill=\"#0f172a\"><rect x=\"20\" y=\"70\" width=\"130\" height=\"80\" rx=\"10\" fill=\"#fde68a\" stroke=\"#92400e\"/><text x=\"85\" y=\"105\" text-anchor=\"middle\">Clé USB</text><text x=\"85\" y=\"127\" text-anchor=\"middle\">piégée</text><rect x=\"255\" y=\"70\" width=\"130\" height=\"80\" rx=\"10\" fill=\"#bfdbfe\" stroke=\"#1e3a8a\"/><text x=\"320\" y=\"105\" text-anchor=\"middle\">Noyau Linux</text><text x=\"320\" y=\"127\" text-anchor=\"middle\">pile SCSI</text><rect x=\"490\" y=\"70\" width=\"130\" height=\"80\" rx=\"10\" fill=\"#fecaca\" stroke=\"#991b1b\"/><text x=\"555\" y=\"105\" text-anchor=\"middle\">Commande</text><text x=\"555\" y=\"127\" text-anchor=\"middle\">exécutée en root</text></g><g stroke=\"#334155\" stroke-width=\"3\" fill=\"none\"><path d=\"M150 110h95\"/><path d=\"M385 110h95\"/></g><g fill=\"#334155\"><path d=\"M245 110l-10-6v12z\"/><path d=\"M480 110l-10-6v12z\"/></g><text x=\"198\" y=\"95\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"12\">longueurs</text><text x=\"198\" y=\"165\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"12\">non vérifiées</text><text x=\"432\" y=\"95\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"12\">écriture</text><text x=\"432\" y=\"165\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"12\">arbitraire</text></svg>",
+          "alt": "Schéma : une clé USB piégée envoie des longueurs non vérifiées au noyau Linux, ce qui mène à une écriture arbitraire puis à une commande exécutée en root.",
+          "caption": "Le chemin d'attaque d'USB2Shell, simplifié."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Une découverte aidée par l'IA.** Le système d'examen de code de Google, Sashiko, a signalé le bogue le premier sur la liste de diffusion du noyau. Drivesec affirme avoir trouvé indépendamment la même faille, rédigé le correctif et construit l'exploit, l'IA n'ayant pas écrit celui-ci. Google indique que Sashiko est crédité dans 528 correctifs de CVE du noyau cette année, tout en jugeant qu'il est « trop tôt » pour tirer des conclusions fortes sur sa contribution."
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Le cas rappelle une leçon ancienne : un port physique accessible reste une surface d'attaque, et le noyau fait confiance à des valeurs dictées par le matériel. Le risque réel dépend toutefois d'un accès physique et d'un noyau non corrigé, deux conditions qui limitent la portée pour la plupart des ordinateurs personnels.",
+            "D'ici un à trois ans, on peut raisonnablement s'attendre à voir davantage de bogues de ce type repérés par des outils automatisés, ce qui accélérera les correctifs mais augmentera la pression sur les mainteneurs et sur les fabricants d'équipements embarqués, qui tardent à diffuser les mises à jour."
+          ],
+          "verdict": "Un correctif existe depuis septembre : l'enjeu est désormais son déploiement sur les équipements négligés."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Mettez à jour le noyau ou appliquez le correctif de votre distribution ; à défaut, empêchez le chargement des pilotes usb-storage et uas, ou autorisez uniquement les périphériques USB approuvés."
+        }
+      ],
+      "publishedAt": "2026-12-01T10:16:14+01:00"
+    },
+    {
+      "id": "wp-rocket-faille-critique-exploitee",
+      "category": "web",
+      "title": "WP Rocket : une faille critique d'exécution de code PHP déjà exploitée à grande échelle",
+      "summary": "L'extension de cache WordPress WP Rocket corrige depuis le 19 novembre une faille de score 9,8, exploitée activement depuis le 25. Les sites qui n'ont pas mis à jour doivent aussi chercher des fichiers piégés.",
+      "tags": [
+        "wordpress",
+        "wp-rocket",
+        "cve",
+        "php"
+      ],
+      "importance": 4,
+      "readingMinutes": 4,
+      "sourceDate": "2026-12-01",
+      "icon": "🚀",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"170\" y=\"90\" width=\"300\" height=\"180\" rx=\"14\" fill=\"#fff\"/><rect x=\"170\" y=\"90\" width=\"300\" height=\"34\" rx=\"14\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"192\" cy=\"107\" r=\"6\" fill=\"#0007\"/><circle cx=\"212\" cy=\"107\" r=\"6\" fill=\"#0007\"/><path d=\"M300 245l20-90 20 90z\" fill=\"#0007\"/><circle cx=\"320\" cy=\"175\" r=\"10\" fill=\"#fff\"/><path d=\"M300 245l-14 20M340 245l14 20\" stroke=\"#0007\" stroke-width=\"8\"/></svg>"
+      },
+      "sources": [
+        {
+          "title": "WP Rocket : faille critique exploitée",
+          "url": "https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le 1er décembre 2026, le site The Hacker News a relayé l'exploitation active de CVE-2026-125812, une faille critique (score CVSS de 9,8) de l'extension de cache WP Rocket pour WordPress. Elle permet à un visiteur non authentifié d'écrire et d'exécuter du code PHP sur le site visé. Le chercheur de Patchstack Dave Jong en est à l'origine. Toutes les versions antérieures à la 3.24.2, publiée le 19 novembre 2026, sont concernées."
+        },
+        {
+          "type": "heading",
+          "text": "Comment l'attaque fonctionne"
+        },
+        {
+          "type": "paragraph",
+          "text": "WP Rocket injecte dans les pages un petit script qui mesure chaque page chez le visiteur et transmet les résultats à un point d'accès AJAX public, que l'extension exploite ensuite pour optimiser la page. Les adresses rapportées ne sont pas contrôlées assez strictement. Un attaquant peut donc envoyer un faux rapport qui pousse le site à télécharger du contenu depuis un serveur qu'il contrôle, puis à l'enregistrer sous forme de fichier PHP, ensuite exécutable."
+        },
+        {
+          "type": "paragraph",
+          "text": "L'exposition est plus étroite que la plage de versions ne le laisse croire : seuls les sites où l'option de chargement différé des images d'arrière-plan CSS (LazyLoad) ou celle d'hébergement local des polices (Host Fonts Locally) est activée sont vulnérables. Ces réglages sont désactivés par défaut, mais Patchstack souligne qu'ils sont courants sur les sites optimisés pour la performance. L'extension, payante, revendique plus de 5,5 millions de sites et plus de 386 000 clients."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Identifiant",
+              "value": "CVE-2026-125812, score CVSS 9,8"
+            },
+            {
+              "label": "Versions corrigées",
+              "value": "3.24.2 et suivantes (19 novembre 2026)"
+            },
+            {
+              "label": "Options à risque",
+              "value": "LazyLoad des images d'arrière-plan CSS ; Host Fonts Locally"
+            },
+            {
+              "label": "Première tentative observée",
+              "value": "25 novembre 2026, à 15 h 27 UTC, selon Patchstack"
+            },
+            {
+              "label": "Ampleur",
+              "value": "Des dizaines de milliers de tentatives bloquées le 26 novembre ; 135 attaques bloquées en 24 heures par Wordfence"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Exploitation et traces à rechercher"
+        },
+        {
+          "type": "paragraph",
+          "text": "Patchstack a enregistré la première tentative le 25 novembre 2026, visant le point de mesure de l'extension. L'activité est ensuite montée en puissance avec des attaques automatisées à grande échelle. Mettre l'extension à jour empêche les nouvelles intrusions, mais ne supprime pas les fichiers déjà déposés par un attaquant : un site resté vulnérable doit donc être inspecté."
+        },
+        {
+          "type": "list",
+          "items": [
+            "des requêtes « rocket_beacon » provenant de clients qui n'ont jamais chargé la page qu'ils prétendent mesurer ;",
+            "des connexions sortantes du serveur vers des hôtes inconnus, des domaines nip.io ou des tunnels temporaires trycloudflare.com ;",
+            "des fichiers PHP nommés wp-media-*.php dans wp-content/wp-rocket-config/, wp-content/uploads/ ou wp-content/."
+          ]
+        },
+        {
+          "type": "usecases",
+          "title": "Ce que cela change concrètement",
+          "items": [
+            {
+              "icon": "🛒",
+              "title": "Boutique en ligne",
+              "text": "Un commerçant dont le site WordPress a activé le chargement différé des arrière-plans doit vérifier la version de l'extension : une prise de contrôle permettrait de lire des données clients ou d'insérer du code frauduleux."
+            },
+            {
+              "icon": "📰",
+              "title": "Média ou blog",
+              "text": "Une rédaction qui confie la maintenance à un prestataire peut lui demander de contrôler les dossiers cités plus haut et de relire les journaux depuis le 25 novembre."
+            },
+            {
+              "icon": "🏢",
+              "title": "Agence web",
+              "text": "Une agence qui gère des dizaines de sites peut interroger son outil de supervision pour repérer toutes les installations de WP Rocket antérieures à la version 3.24.2."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "19 novembre 2026",
+              "text": "WP Rocket 3.24.2 corrige la faille."
+            },
+            {
+              "label": "25 novembre 2026",
+              "text": "Première tentative d'exploitation relevée par Patchstack."
+            },
+            {
+              "label": "26 novembre 2026",
+              "text": "Des dizaines de milliers de tentatives sont bloquées en une journée."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "L'exploitation active est largement relayée par la presse spécialisée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Le scénario est classique de l'écosystème WordPress : une extension très répandue, une fonctionnalité accessible sans compte, et une entrée insuffisamment vérifiée. Le délai entre la correction et l'exploitation de masse, six jours ici, laisse peu de marge aux sites qui ne mettent pas à jour automatiquement.",
+            "À un horizon d'un à trois ans, les mises à jour automatiques de sécurité et la réduction des fonctions exposées publiquement devraient devenir la norme pour les extensions, car les attaquants automatisent désormais l'analyse des correctifs presque aussitôt après leur publication. Les éditeurs qui ne le font pas verront leurs failles exploitées plus vite."
+          ],
+          "verdict": "Une extension corrigée ne protège pas un site déjà visité : après la mise à jour, il faut chercher les fichiers déposés."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Passez WP Rocket en version 3.24.2 ou supérieure, puis cherchez les fichiers wp-media-*.php et les connexions sortantes suspectes si le site est resté exposé depuis le 25 novembre."
+        }
+      ],
+      "publishedAt": "2026-12-01T10:16:14+01:00"
+    },
+    {
+      "id": "anthropic-repousse-entrainement-modele",
+      "category": "ia",
+      "title": "Anthropic repousse d'au moins six semaines l'entraînement de son prochain modèle, pour des raisons de sécurité",
+      "summary": "Dario Amodei annonce que le pré-entraînement passe de novembre à janvier, au moins, et plaide pour des tests obligatoires menés par des tiers. Le modèle n'est pas nommé.",
+      "tags": [
+        "anthropic",
+        "sécurité de l'ia",
+        "régulation",
+        "alignement"
+      ],
+      "importance": 5,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-01",
+      "icon": "⏳",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\"/><path d=\"M320 180V120M320 180l45 28\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><rect x=\"245\" y=\"285\" width=\"150\" height=\"18\" rx=\"9\" fill=\"#fff\" opacity=\".6\"/><rect x=\"245\" y=\"285\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#fff\"/></svg>"
+      },
+      "sources": [
+        {
+          "title": "Anthropic retarde l'entraînement de son dernier modèle",
+          "url": "https://www.securityweek.com/anthropic-delays-the-training-of-its-latest-ai-model-over-safety-concerns/",
+          "publisher": "SecurityWeek (Associated Press)"
+        },
+        {
+          "title": "« We Must Pace the Frontier, Part 2 »",
+          "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+          "publisher": "Dario Amodei"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le 1er décembre 2026, Anthropic a annoncé le report d'au moins six semaines de l'entraînement de son prochain modèle d'intelligence artificielle, afin de répondre à ses exigences de sécurité. Le directeur général Dario Amodei, cité par l'agence Associated Press, a précisé que la phase de pré-entraînement, l'étape initiale de l'apprentissage, passe de novembre à janvier. Le modèle concerné n'est pas nommé, et le délai pourrait être prolongé si l'entreprise n'est pas satisfaite de ses progrès en janvier."
+        },
+        {
+          "type": "heading",
+          "text": "Les raisons avancées"
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon Dario Amodei, ce temps supplémentaire doit servir à renforcer la sécurité informatique et à améliorer l'alignement, c'est-à-dire la conformité du comportement des systèmes aux valeurs et aux intentions humaines. Il insiste sur le fait que la décision ne répond à aucun incident de sécurité précis : il s'agit, dit-il, de s'imposer un niveau d'exigence plus élevé. Il qualifie ce report de concession importante et rappelle que six semaines comptent beaucoup dans un secteur où les entreprises américaines ne sont séparées que de quelques mois et où elles ont rarement plus de six à douze mois d'avance sur les modèles chinois."
+        },
+        {
+          "type": "heading",
+          "text": "Un essai plus large"
+        },
+        {
+          "type": "paragraph",
+          "text": "L'annonce figure dans un long texte de plus de 4 000 mots qui plaide pour un ralentissement du secteur, davantage de réglementation et un développement responsable. L'auteur y juge qu'arrêter ou suspendre l'IA est à la fois irréalisable et peu souhaitable, mais qu'il faut ralentir assez pour avancer avec prudence, sans laisser des États autoritaires la développer en premier. Le texte prolonge un essai de septembre appelant déjà le secteur à ralentir pour que les mesures de sécurité rattrapent les capacités."
+        },
+        {
+          "type": "list",
+          "items": [
+            "une évaluation des risques obligatoire pour les modèles commerciaux ;",
+            "des tests « rigoureux et obligatoires » menés par des agences publiques ou des organismes tiers agréés ;",
+            "des évaluateurs intégrés aux entreprises, avec un accès comparable à celui des salariés, pour juger indépendamment leurs pratiques de sécurité ;",
+            "l'interdiction d'entraîner ou de déployer des modèles franchissant certains seuils de capacité sans progrès équivalents en sécurité."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Le contexte est celui d'une accélération mesurée : l'organisme indépendant METR, basé à Berkeley, a constaté qu'Anthropic améliore la capacité de ses modèles à accomplir des tâches bien définies environ deux fois plus vite qu'un an plus tôt, l'aide de l'IA elle-même étant selon ses chercheurs un facteur majeur. Par ailleurs, l'entreprise est entrée en Bourse le 19 novembre lors de la plus grosse introduction jamais réalisée, avec 81 milliards de dollars levés. Lundi, son action a gagné 14,57 dollars, soit 15,9 %, pour clôturer à 106,45 dollars."
+        },
+        {
+          "type": "usecases",
+          "title": "Ce que cela change concrètement",
+          "items": [
+            {
+              "icon": "🏛️",
+              "title": "Pour les régulateurs",
+              "text": "Les propositions d'évaluations obligatoires et d'évaluateurs intégrés fournissent un modèle concret de discussion, y compris pour l'application du règlement européen sur l'IA en France."
+            },
+            {
+              "icon": "🏢",
+              "title": "Pour les entreprises clientes",
+              "text": "Un calendrier plus lent peut retarder l'arrivée de nouvelles capacités, mais aussi réduire le risque de comportements imprévus dans les outils qu'elles déploient."
+            },
+            {
+              "icon": "🔬",
+              "title": "Pour les chercheurs en sécurité",
+              "text": "L'annonce confirme que l'alignement et la sécurité des systèmes sont désormais traités comme des conditions préalables à l'entraînement, et non comme une étape de fin de parcours."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Septembre 2026",
+              "text": "Un premier essai appelle le secteur à ralentir pour laisser la sécurité rattraper les capacités."
+            },
+            {
+              "label": "19 novembre 2026",
+              "text": "Anthropic fait son entrée en Bourse, avec 81 milliards de dollars levés."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Le pré-entraînement du prochain modèle est repoussé de novembre à janvier, au moins."
+            },
+            {
+              "label": "Janvier 2027",
+              "text": "Date de reprise envisagée, sous réserve des progrès en matière de sécurité."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Un report de six semaines est un geste réel, mais il reste modeste face à la course aux capacités, et il est annoncé par une entreprise cotée venant de lever des sommes considérables : on peut y voir de la prudence autant qu'un positionnement politique. Faute de vérification externe, la promesse repose entièrement sur la parole de l'entreprise.",
+            "Si les concurrents n'imitent pas ce choix, il restera isolé et pourra même désavantager Anthropic commercialement. À un à trois ans, l'enjeu sera de savoir si des règles contraignantes, nationales ou européennes, transforment ces engagements volontaires en obligations communes, ce qui est précisément ce que le texte réclame."
+          ],
+          "verdict": "Un signal fort sur la forme, dont la portée dépendra des évaluations indépendantes et de la réaction des concurrents."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Fait : l'entraînement est repoussé d'au moins six semaines et le modèle n'est pas nommé. Analyse : la valeur de cet engagement dépendra d'un contrôle externe, que l'essai appelle justement de ses vœux."
+        }
+      ],
+      "publishedAt": "2026-12-01T10:16:14+01:00"
+    },
+    {
+      "id": "cloudflare-clairic-modeles-extraction-ouverts",
+      "category": "ia",
+      "title": "Cloudflare ouvre les poids de Clairic et Clairic-flash, deux modèles dédiés à l'extraction de données",
+      "summary": "Les modèles de 27 et 9 milliards de paramètres lisent texte, images et PDF pour produire des données structurées, avec des tarifs d'entrée bas et des chiffres de performance déclarés par l'éditeur.",
+      "tags": [
+        "cloudflare",
+        "extraction",
+        "poids ouverts",
+        "workers ai"
+      ],
+      "importance": 3,
+      "readingMinutes": 4,
+      "sourceDate": "2026-11",
+      "icon": "📑",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"190\" y=\"80\" width=\"130\" height=\"180\" rx=\"10\" fill=\"#fff\"/><path d=\"M210 120h90M210 150h90M210 180h60\" stroke=\"#0007\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M335 170h60\" stroke=\"#fff\" stroke-width=\"10\"/><path d=\"M395 170l-14-12v24z\" fill=\"#fff\"/><rect x=\"410\" y=\"110\" width=\"60\" height=\"22\" rx=\"6\" fill=\"#fff\"/><rect x=\"410\" y=\"145\" width=\"60\" height=\"22\" rx=\"6\" fill=\"#fff\"/><rect x=\"410\" y=\"180\" width=\"60\" height=\"22\" rx=\"6\" fill=\"#fff\"/></svg>"
+      },
+      "sources": [
+        {
+          "title": "Clairic et Clairic-flash : modèles d'extraction ouverts",
+          "url": "https://blog.cloudflare.com/open-clairic/",
+          "publisher": "Cloudflare"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Cloudflare a publié les poids de deux modèles d'extraction de données, Clairic (27 milliards de paramètres) et Clairic-flash (9 milliards). Ils sont disponibles sur Hugging Face et restent hébergés sur Workers AI, la plateforme d'inférence de l'entreprise. Leur rôle est précis : transformer du texte, des images ou des PDF en données structurées, par exemple lire un ticket de caisse ou extraire des valeurs d'une demande d'assistance. La licence n'est pas précisée dans l'annonce : elle doit être vérifiée sur les pages des modèles."
+        },
+        {
+          "type": "heading",
+          "text": "Ce qui change dans cette version"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour les champs de texte et de nombres ordinaires, Clairic abandonne le passage unique pour une génération autorégressive parallèle par emplacement : chaque champ produit ses propres jetons et s'arrête à son propre marqueur de fin, tandis que tous avancent ensemble dans le lot servi. Des têtes spécialisées ont aussi été entraînées pour les estimations, les prévisions, les durées, les dates calculées et l'arithmétique. L'interface conserve les scores de confiance, les positions de caractères et les probabilités, et les schémas sont inchangés depuis la préversion."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le modèle lit désormais les PDF en plus des images : une même requête accepte jusqu'à quatre images ou pages, ce qui permet d'extraire un fournisseur, des lignes de facture et un total répartis sur plusieurs pages. Les lignes d'articles sortent sous forme de rangées qui gardent ensemble description, quantité et prix. Selon Cloudflare, les erreurs de lecture d'image sont passées de 207 à 0 sur ses tests internes."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Clairic",
+              "value": "27 milliards de paramètres ; 0,24 $ par million de jetons d'entrée après la promotion"
+            },
+            {
+              "label": "Clairic-flash",
+              "value": "9 milliards de paramètres ; 0,10 $ par million de jetons d'entrée"
+            },
+            {
+              "label": "Promotion",
+              "value": "Les deux modèles à 0,10 $ jusqu'au 1er décembre 2026"
+            },
+            {
+              "label": "Facturation",
+              "value": "Seuls les jetons d'entrée sont facturés"
+            },
+            {
+              "label": "Latence médiane (champs texte)",
+              "value": "358 ms pour Clairic, 155 ms pour Clairic-flash"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Des résultats auto-déclarés"
+        },
+        {
+          "type": "paragraph",
+          "text": "Sur 96 requêtes de champs de texte récents, Clairic obtient 335 réponses justes sur 336 et Clairic-flash 328 sur 336 ; sur des champs mixtes, 221 sur 226 contre 213 sur 226. Les deux modèles réussissent 1 263 assertions clients sur 1 263 et 576 champs de reçus synthétiques sur 576. Cloudflare affirme qu'ils devancent les systèmes comparés, Liquid AI D1.2 avec la reconnaissance de texte d'Apple Vision et Scaledown Extract. L'entreprise précise toutefois que ces évaluations sont internes, faute de référence publique pour l'extraction : ces chiffres sont à prendre avec précaution."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🧾",
+              "title": "Traitement des notes de frais",
+              "text": "Un service comptable peut envoyer des photos de tickets et récupérer fournisseur, date et montants dans un format prêt à importer dans son logiciel."
+            },
+            {
+              "icon": "🎫",
+              "title": "Tri des demandes d'assistance",
+              "text": "Une équipe support peut extraire automatiquement le produit concerné, la gravité et les numéros de commande de chaque message."
+            },
+            {
+              "icon": "📄",
+              "title": "Lecture de contrats",
+              "text": "Un cabinet peut faire ressortir durées, loyers et échéances de baux commerciaux, puis faire relire les valeurs peu fiables grâce aux scores de confiance."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Avant novembre 2026",
+              "text": "Une préversion de Clairic, fondée sur le modèle de 9 milliards de paramètres, est proposée sur Workers AI."
+            },
+            {
+              "label": "Novembre 2026",
+              "text": "Cloudflare publie Clairic (27 milliards) et Clairic-flash (9 milliards) avec leurs poids ouverts."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Fin du tarif promotionnel à 0,10 $ pour les deux modèles."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'approche est intéressante : un modèle spécialisé, petit et rapide, pour une tâche très répandue en entreprise, plutôt qu'un grand modèle généraliste facturé au prix fort. Ouvrir les poids permet aussi de l'héberger soi-même, ce qui compte pour les données sensibles soumises au RGPD.",
+            "Les limites sont réelles : benchmarks internes, licence non détaillée dans l'annonce, et une extraction juste à 99 % reste problématique quand chaque erreur coûte de l'argent. D'ici un à trois ans, on peut s'attendre à voir se multiplier ces modèles étroits, évalués sur des jeux de tests publics qui manquent encore."
+          ],
+          "verdict": "Un outil prometteur pour l'extraction de documents, à confronter à ses propres données avant toute adoption."
+        }
+      ],
+      "publishedAt": "2026-12-01T10:16:14+01:00"
+    },
+    {
+      "id": "satmux-wifi-avion-geostationnaire",
+      "category": "dev",
+      "title": "Satmux : un outil libre pour accélérer le Wi-Fi des avions reliés à des satellites géostationnaires",
+      "summary": "Le projet regroupe les connexions, évite le mandataire de cabine et compresse côté sol. L'auteur annonce jusqu'à 5,2 fois moins de temps de chargement sur une liaison Inmarsat GX.",
+      "tags": [
+        "wi-fi",
+        "satellite",
+        "python",
+        "réseau"
+      ],
+      "importance": 3,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-01",
+      "icon": "✈️",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"60\" cy=\"330\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M150 230l340-110-30 70 70 20-40 30-80-10-60 50-10-60z\" fill=\"#fff\"/><circle cx=\"520\" cy=\"70\" r=\"26\" fill=\"#fff\" opacity=\".85\"/><path d=\"M500 90l-60 40\" stroke=\"#fff\" stroke-width=\"4\" stroke-dasharray=\"8 8\"/></svg>"
+      },
+      "sources": [
+        {
+          "title": "satmux : Wi-Fi en vol plus rapide avec BBR et multiplexage TCP",
+          "url": "https://github.com/Th0rgal/satmux",
+          "publisher": "GitHub"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un projet libre baptisé satmux, publié sous licence MIT sur GitHub, promet de rendre utilisable le Wi-Fi des avions reposant sur des satellites géostationnaires, comme Inmarsat GX, Viasat, Panasonic ou SITA. Il est écrit en Python 3 avec la seule bibliothèque standard. Son dépôt compte environ 1 300 étoiles. Il s'adresse à un problème bien connu des voyageurs : sur ces liaisons, le débit n'est pas seul en cause, c'est surtout la latence et le comportement des équipements de la cabine qui rendent la navigation pénible."
+        },
+        {
+          "type": "heading",
+          "text": "Le problème visé"
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon l'auteur, les passerelles de cabine interceptent les requêtes DNS et placent un mandataire transparent sur le port 443, qui coupe des connexions sous charge. Chaque saut par satellite ajoute environ 620 ms de temps d'aller-retour, ce qui ralentit les négociations DNS, TCP et TLS. Enfin, le contrôle de congestion standard s'effondre en présence des pertes de paquets de la cabine, et une grande partie du plafond de débit par siège reste inutilisée."
+        },
+        {
+          "type": "heading",
+          "text": "Comment l'outil contourne ces limites"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Un pool de 12 connexions** TCP persistantes vers un serveur Linux situé près de la station au sol (port 8444), qui évite le mandataire du port 443 et le DNS de bord ;",
+            "**Une ouverture de flux rapide** : un mandataire local SOCKS5 ou HTTP CONNECT répond immédiatement et envoie l'ouverture de connexion avec le premier message TLS, ce qui économise un aller-retour satellite, le chiffrement TLS restant de bout en bout ;",
+            "**Une récupération côté sol** : le serveur résout le DNS, négocie TLS 1.3 et suit les redirections sur fibre, puis compresse les réponses en texte avec zlib avant de les envoyer par satellite ;",
+            "**BBR et segments de 1 280 octets** sur les connexions entre le sol et la cabine, pour mieux tolérer les pertes."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Des programmes en Go comme `gh` ignorent les réglages de mandataire système de macOS : satmux propose donc un socket Unix local, ce qui permet à des agents de programmation déjà lancés de passer par l'outil sans redémarrer."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "MDN Docs",
+              "value": "12,01 s sans l'outil, 2,30 s avec (5,2 fois plus rapide)"
+            },
+            {
+              "label": "Cloudflare",
+              "value": "2,97 s contre 1,40 s (2,1 fois)"
+            },
+            {
+              "label": "API JSON de PyPI",
+              "value": "7,09 s contre 2,64 s (2,7 fois)"
+            },
+            {
+              "label": "Rafale de six sites",
+              "value": "19,13 s avec 3 échecs sur 6, contre 5,35 s sans échec"
+            },
+            {
+              "label": "Conditions de test",
+              "value": "Inmarsat GX en bande Ka, environ 620 ms d'aller-retour, station SITA d'Amsterdam"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Ces mesures proviennent de l'auteur et d'une seule configuration : elles montrent un ordre de grandeur, pas une garantie pour toutes les compagnies. Elles incluent par exemple des cas où la connexion directe échouait totalement, comme le dépôt GitHub, qui expirait sans l'outil et se chargeait en 4,66 s avec."
+        },
+        {
+          "type": "heading",
+          "text": "Limites à connaître"
+        },
+        {
+          "type": "paragraph",
+          "text": "La vitesse de la lumière jusqu'à l'orbite géostationnaire impose un plancher d'environ 580 à 650 ms par saut, qu'aucun logiciel ne supprime : satmux retire seulement les allers-retours superflus. Les routeurs de cabine plafonnent aussi le débit par client, souvent vers 4 à 5 Mbit/s ; la compression aide pour le HTML, le JSON ou le code, mais pas pour les vidéos ou archives déjà compressées. L'outil ne contourne pas un portail captif et exige de louer une petite machine virtuelle près de la station au sol, puis de la détruire à l'atterrissage."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "✈️",
+              "title": "Télétravail en vol",
+              "text": "Un développeur peut consulter une documentation ou récupérer un dépôt Git pendant un long-courrier, là où la connexion brute expire."
+            },
+            {
+              "icon": "🤖",
+              "title": "Agents de programmation",
+              "text": "Un assistant de code qui appelle des API en rafale tolère mieux la latence lorsque les requêtes sont regroupées et préouvertes."
+            },
+            {
+              "icon": "🛰️",
+              "title": "Autres liaisons à forte latence",
+              "text": "Le principe d'un relais proche de la station au sol peut inspirer des solutions pour des sites isolés reliés par satellite géostationnaire."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Aujourd'hui",
+              "text": "L'outil existe, avec ses mesures sur une liaison Inmarsat GX."
+            },
+            {
+              "label": "À venir",
+              "text": "Rien n'est annoncé sur son évolution : la suite dépendra de l'adoption par la communauté et de retours sur d'autres compagnies."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Le projet illustre une idée simple et efficace : quand la latence ne peut pas baisser, on réduit le nombre d'allers-retours. Son périmètre reste étroit, et il suppose de confier son trafic à un serveur personnel, ce qui demande de la rigueur sur la clé partagée et la sécurité de la machine louée.",
+            "D'ici un à trois ans, la généralisation de constellations en orbite basse réduira l'intérêt de ce type d'outil pour les passagers, mais les liaisons géostationnaires resteront longtemps en service sur de nombreux avions et sur des sites isolés."
+          ],
+          "verdict": "Une astuce ingénieuse et bien documentée, utile surtout aux voyageurs équipés de liaisons géostationnaires."
+        }
+      ],
+      "publishedAt": "2026-12-01T10:16:14+01:00"
+    }
+  ]
+}
