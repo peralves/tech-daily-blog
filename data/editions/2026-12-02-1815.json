@@ -1,0 +1,1510 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-02",
+ "generatedAt": "2026-12-02T18:15:00+01:00",
+ "title": "Tech Daily du 2 décembre 2026 (soir) : script tiers piégé, 229 failles dans Chrome et agents d'ingénierie",
+ "summary": "Une attaque contre la chaîne d'approvisionnement d'Optimizely touche au moins 178 sites, Chrome 158 corrige 229 failles et Django publie un troisième correctif pour sa famille de failles GeoDjango. Côté outils, AWS ouvre Strands Factory, Cloudflare publie Kitesurf et Microsoft vend Copilot sans Microsoft 365.",
+ "highlights": [
+  "Optimizely : un script d'expérimentation modifié sur un CDN de confiance a servi des cryptomonnaies volées, des skimmers de cartes et des exploits iOS à au moins 178 organisations.",
+  "Chrome 158 : 229 failles corrigées le 2 décembre, dont 21 critiques et près de 80 signalées par des chercheurs d'Anthropic et d'OpenAI.",
+  "Django4Shell : un correctif incomplet de plus pour GeoDjango, noté 9,0, corrigé dans Django 6.1.4, 6.0.11 et 5.2.20.",
+  "AWS Strands Factory, Cloudflare Kitesurf et e2e 0.23 : les agents d'IA s'installent dans les outils de développement et de test.",
+  "HPE annonce une carte CXL pour réutiliser la DDR4 dès juillet 2027, face à la hausse des prix de la mémoire."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "optimizely-chaine-approvisionnement-javascript-tiers",
+   "category": "cybersecurite",
+   "icon": "🧨",
+   "title": "Optimizely : un script d'expérimentation piégé a infecté au moins 178 sites, dont ceux de grandes marques",
+   "summary": "Des attaquants ont modifié le JavaScript d'un service d'A/B testing hébergé sur un CDN de confiance : vol de cryptomonnaies, écrémage de cartes bancaires et exploits iOS ont été distribués aux visiteurs.",
+   "tags": [
+    "supply chain",
+    "JavaScript",
+    "Optimizely",
+    "CSP",
+    "skimming"
+   ],
+   "importance": 5,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-02T17:52:00+01:00",
+   "sourceDate": "2026-12-01",
+   "sources": [
+    {
+     "title": "Optimizely Supply-Chain Attack Delivers Malware Through Websites of Major Global Brands",
+     "url": "https://www.infoq.com/news/2026/12/optimizely-malware-attack/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(210,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"200\" y=\"110\" width=\"240\" height=\"150\" rx=\"14\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/><path d=\"M200 150h240\" stroke=\"#fff\" stroke-width=\"8\"/><circle cx=\"224\" cy=\"130\" r=\"6\" fill=\"#fff\"/><circle cx=\"246\" cy=\"130\" r=\"6\" fill=\"#fff\"/><path d=\"M260 215l25 25 55-55\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" opacity=\".4\"/><path d=\"M470 120l45 20v45c0 35-25 55-45 65-20-10-45-30-45-65v-45z\" fill=\"#fff\" opacity=\".9\"/><path d=\"M455 190l12 14 24-30\" stroke=\"#b42318\" stroke-width=\"8\" fill=\"none\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une attaque contre la chaîne d'approvisionnement logicielle a touché Optimizely, éditeur de solutions d'expérimentation et de personnalisation de sites web. Selon le compte rendu publié par InfoQ le 1er décembre 2026, des pirates ont réussi à modifier le code JavaScript servi aux visiteurs de sites clients, parmi lesquels figurent de grandes marques mondiales. Le scénario est redoutable par sa simplicité : le code malveillant arrivait par le canal habituel, depuis un domaine légitime, avec un certificat valide. Aucun navigateur n'avait de raison de s'en méfier."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le produit concerné s'appelle Web Experimentation. Il sert à mener des tests A/B et à adapter le contenu d'un site : le client intègre un court extrait de code JavaScript dans ses pages, et ce code récupère auprès d'Optimizely la configuration des expériences à exécuter. Cette conception rend le service très pratique, mais elle place l'éditeur en position de fournisseur de code exécuté directement dans le navigateur de millions de visiteurs."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait de l'intrusion"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après la source, les attaquants ont exploité une vulnérabilité du processus d'inscription pour se faire passer pour des utilisateurs disposant de droits d'administration sur des projets clients. Ils ont ensuite modifié un champ que le client peut personnaliser, appelé *Project JavaScript*. Ce champ est servi tel quel aux visiteurs depuis le réseau de diffusion de l'éditeur. L'article précise qu'il ne s'agit ni d'un empoisonnement de cache du CDN ni d'un vol de mots de passe de clients."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Produit touché",
+       "value": "Optimizely Web Experimentation (les autres produits d'expérimentation ne sont pas concernés, selon l'éditeur)"
+      },
+      {
+       "label": "Organisations touchées",
+       "value": "au moins 178, pour 188 extraits de code infectés (analyse de Report URI portant sur 1 611 scripts)"
+      },
+      {
+       "label": "Date de l'exploitation",
+       "value": "16 novembre 2026"
+      },
+      {
+       "label": "Correctif de la faille",
+       "value": "16 h 10 UTC le jour même ; code malveillant retiré de tous les projets à 22 h 24 UTC"
+      },
+      {
+       "label": "Enquête",
+       "value": "Mandiant, mandaté par Optimizely"
+      },
+      {
+       "label": "Gains traçables",
+       "value": "environ 7 040 dollars en cryptomonnaies vers des portefeuilles de l'attaquant"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Parmi les marques citées figurent la BBC, CNN, Zoom, Salesforce, GitLab, IKEA et Equifax. Report URI estime que le nombre réel pourrait être supérieur, car son analyse ne porte que sur les scripts qu'elle a pu identifier."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une charge utile à plusieurs usages"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le code injecté s'exécutait automatiquement au chargement des pages concernées, sans téléchargement ni clic de la part du visiteur. La source décrit quatre usages : le vol de cryptomonnaies, l'écrémage de cartes bancaires, la collecte de données de navigation et la distribution des chaînes d'exploitation nommées Coruna et DarkSword, qui ciblent des failles connues d'iOS et peuvent donner un accès approfondi à des iPhone et iPad non à jour. Pour les paiements, les cadres hébergés par des prestataires comme Stripe ou Adyen n'étaient pas accessibles au script, mais les numéros saisis directement dans les formulaires d'un site pouvaient être exposés."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"14\" fill=\"#f4f6fa\"/>\n<g font-size=\"13\" fill=\"#1b2430\" text-anchor=\"middle\">\n<rect x=\"20\" y=\"40\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#fde2e2\" stroke=\"#b42318\"/><text x=\"85\" y=\"70\" font-weight=\"700\">Attaquant</text><text x=\"85\" y=\"90\">faille d'inscription</text>\n<rect x=\"190\" y=\"40\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#e0ecff\" stroke=\"#1d4ed8\"/><text x=\"255\" y=\"70\" font-weight=\"700\">Compte admin</text><text x=\"255\" y=\"90\">usurpé chez Optimizely</text>\n<rect x=\"360\" y=\"40\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#e0ecff\" stroke=\"#1d4ed8\"/><text x=\"425\" y=\"70\" font-weight=\"700\">Project JavaScript</text><text x=\"425\" y=\"90\">champ modifié</text>\n<rect x=\"510\" y=\"40\" width=\"110\" height=\"70\" rx=\"10\" fill=\"#e6f4ea\" stroke=\"#1e7b3a\"/><text x=\"565\" y=\"70\" font-weight=\"700\">CDN légitime</text><text x=\"565\" y=\"90\">certificat valide</text>\n<rect x=\"190\" y=\"180\" width=\"200\" height=\"80\" rx=\"10\" fill=\"#fff4d6\" stroke=\"#b7791f\"/><text x=\"290\" y=\"210\" font-weight=\"700\">Navigateur du visiteur</text><text x=\"290\" y=\"232\">exécute le script de confiance</text>\n<rect x=\"430\" y=\"180\" width=\"190\" height=\"80\" rx=\"10\" fill=\"#fde2e2\" stroke=\"#b42318\"/><text x=\"525\" y=\"208\" font-weight=\"700\">Effets</text><text x=\"525\" y=\"228\">cryptomonnaies, cartes,</text><text x=\"525\" y=\"246\">exploits iOS</text></g>\n<g stroke=\"#44505f\" stroke-width=\"2\" fill=\"none\"><path d=\"M150 75h40M320 75h40M490 75h20M565 110v35q0 35-40 35M510 150H290v30M390 220h40\"/></g></svg>",
+     "alt": "Schéma de l'attaque : faille d'inscription, compte administrateur usurpé, champ Project JavaScript modifié, diffusion par le CDN légitime, exécution dans le navigateur du visiteur puis vol de cryptomonnaies, de données de cartes et exploits iOS.",
+     "caption": "Chaîne d'attaque décrite par la source : le script piégé voyage par un canal de confiance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi les protections habituelles ont échoué"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les chercheurs cités, dont le journaliste Brian Krebs, soulignent que les politiques de sécurité du contenu (*Content Security Policy*, CSP) sont rarement appliquées de manière stricte. Une CSP restrictive aurait pu empêcher le script, même servi par un domaine de confiance, de charger sa charge utile depuis un serveur externe. Quant à l'intégrité des sous-ressources (*Subresource Integrity*, SRI), elle suppose un fichier stable : elle s'applique mal à des scripts d'expérimentation qui changent en permanence selon la configuration du client."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛒",
+       "title": "Site marchand",
+       "text": "Un commerçant en ligne utilise l'outil pour tester la couleur d'un bouton de paiement. Sans CSP stricte, le script piégé peut lire les champs de carte saisis dans ses propres formulaires."
+      },
+      {
+       "icon": "📰",
+       "title": "Média à forte audience",
+       "text": "Un éditeur de presse charge le script sur toutes ses pages. Une seule modification côté fournisseur suffit à exposer des millions de lecteurs en quelques minutes."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Équipe sécurité",
+       "text": "Une équipe inventorie les scripts tiers de ses pages, active une CSP en mode rapport puis la durcit, et surveille toute modification inattendue du code servi."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "16 novembre 2026",
+       "text": "Exploitation de la faille d'inscription, injection du code, puis correction et nettoyage le jour même."
+      },
+      {
+       "label": "1er décembre 2026",
+       "text": "Publication du compte rendu par InfoQ, avec l'analyse de Report URI."
+      },
+      {
+       "label": "Suite",
+       "text": "L'enquête de Mandiant est en cours ; la source ne précise pas de date pour ses conclusions."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cet incident rappelle que chaque script tiers est une dépendance de sécurité à part entière, au même titre qu'une bibliothèque installée sur un serveur. L'éditeur a réagi vite, mais la fenêtre d'exposition a suffi à toucher des centaines d'organisations. La vraie leçon concerne les clients : peu d'entre eux contrôlent ce que le script distant peut faire une fois chargé.",
+      "D'ici un à trois ans, on peut raisonnablement s'attendre à ce que les politiques CSP strictes, la surveillance des modifications de scripts et l'isolation des contenus tiers deviennent des exigences contractuelles et réglementaires, notamment pour les sites traitant des paiements. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Un script tiers est du code que l'on exécute chez soi : il se surveille comme tel."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Au moins 178 organisations ont servi un script piégé depuis un CDN légitime. Une CSP stricte et l'inventaire des scripts tiers restent les meilleures parades évoquées par les chercheurs."
+    }
+   ]
+  },
+  {
+   "id": "chrome-158-229-failles-corrigees",
+   "category": "web",
+   "icon": "🧭",
+   "title": "Chrome 158 corrige 229 failles de sécurité, dont près de 80 signalées par des chercheurs d'Anthropic et d'OpenAI",
+   "summary": "La mise à jour du 2 décembre 2026 comprend 21 failles critiques, surtout des erreurs de gestion mémoire dans V8, ANGLE et Skia. Google ne signale aucune exploitation en cours.",
+   "tags": [
+    "Chrome",
+    "navigateur",
+    "V8",
+    "correctifs",
+    "IA"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T17:56:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "Chrome 158 Update Patches 229 Vulnerabilities",
+     "url": "https://www.securityweek.com/chrome-158-update-patches-229-vulnerabilities/",
+     "publisher": "SecurityWeek"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(245,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"95\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\"/><circle cx=\"320\" cy=\"180\" r=\"45\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"320\" cy=\"180\" r=\"22\" fill=\"#2563eb\"/><path d=\"M320 85l55 95M225 180h-60M320 275l-55-95\" stroke=\"#fff\" stroke-width=\"8\" opacity=\".6\"/><path d=\"M455 120l30 30-30 30M165 230l-25-25 25-25\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" opacity=\".7\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Google a publié le 2 décembre 2026 une mise à jour de sécurité de Chrome 158 qui corrige 229 vulnérabilités. Le chiffre est exceptionnel pour un seul correctif : selon SecurityWeek, une version antérieure de Chrome 158 avait déjà traité 204 failles. Les versions concernées sont la 158.0.8127.107 ou 158.0.8127.108 sur Windows et macOS, et la 158.0.8127.107 sur Linux. Google ne mentionne aucune exploitation dans la nature, mais l'ampleur du lot justifie une mise à jour rapide."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un lot massif, dominé par la mémoire"
+    },
+    {
+     "type": "paragraph",
+     "text": "La répartition par gravité compte 21 failles critiques, 182 de gravité élevée, 21 moyennes et 5 faibles. Sur le plan technique, les erreurs d'utilisation de mémoire après libération (*use-after-free*) forment de loin la première catégorie, avec 101 cas, dont 14 jugés critiques. Les autres catégories pèsent beaucoup moins, mais restent nombreuses : lectures ou écritures hors limites, confusions de types, dépassements de tampon ou ressources non initialisées."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"14\" fill=\"#f4f6fa\"/><text x=\"12\" y=\"24\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Chrome 158 : failles corrigées par type (sur 229)</text><text x=\"12\" y=\"57\" font-size=\"12\" fill=\"#1b2430\">Use-after-free</text><rect x=\"200\" y=\"44\" width=\"330\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"536\" y=\"57\" font-size=\"12\" fill=\"#1b2430\">101</text><text x=\"12\" y=\"83\" font-size=\"12\" fill=\"#1b2430\">Lecture/écriture hors limites</text><rect x=\"200\" y=\"70\" width=\"98\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"304\" y=\"83\" font-size=\"12\" fill=\"#1b2430\">30</text><text x=\"12\" y=\"109\" font-size=\"12\" fill=\"#1b2430\">Confusion de types</text><rect x=\"200\" y=\"96\" width=\"65\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"271\" y=\"109\" font-size=\"12\" fill=\"#1b2430\">20</text><text x=\"12\" y=\"135\" font-size=\"12\" fill=\"#1b2430\">Dépassement de tampon</text><rect x=\"200\" y=\"122\" width=\"49\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"255\" y=\"135\" font-size=\"12\" fill=\"#1b2430\">15</text><text x=\"12\" y=\"161\" font-size=\"12\" fill=\"#1b2430\">Ressource non initialisée</text><rect x=\"200\" y=\"148\" width=\"46\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"252\" y=\"161\" font-size=\"12\" fill=\"#1b2430\">14</text><text x=\"12\" y=\"187\" font-size=\"12\" fill=\"#1b2430\">Autorisation incorrecte</text><rect x=\"200\" y=\"174\" width=\"26\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"232\" y=\"187\" font-size=\"12\" fill=\"#1b2430\">8</text><text x=\"12\" y=\"213\" font-size=\"12\" fill=\"#1b2430\">Situation de compétition</text><rect x=\"200\" y=\"200\" width=\"23\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"229\" y=\"213\" font-size=\"12\" fill=\"#1b2430\">7</text><text x=\"12\" y=\"239\" font-size=\"12\" fill=\"#1b2430\">Autorisation manquante</text><rect x=\"200\" y=\"226\" width=\"20\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"226\" y=\"239\" font-size=\"12\" fill=\"#1b2430\">6</text><text x=\"12\" y=\"265\" font-size=\"12\" fill=\"#1b2430\">Dépassement d'entier</text><rect x=\"200\" y=\"252\" width=\"16\" height=\"18\" rx=\"4\" fill=\"#2563eb\"/><text x=\"222\" y=\"265\" font-size=\"12\" fill=\"#1b2430\">5</text></svg>",
+     "alt": "Diagramme en barres horizontales des failles corrigées dans Chrome 158 par catégorie : 101 use-after-free, 30 hors limites, 20 confusions de types, 15 dépassements de tampon, 14 ressources non initialisées, 8 autorisations incorrectes, 7 situations de compétition, 6 autorisations manquantes, 5 dépassements d'entier.",
+     "caption": "Les neuf catégories les plus fréquentes parmi les 229 failles (le reste relève d'autres types)."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Qui a trouvé quoi"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'origine des signalements est l'autre enseignement du lot. Google en attribue 107 à ses propres équipes. Près de 80 proviennent de chercheurs d'Anthropic et d'OpenAI, et 42 d'autres chercheurs externes. Les composants les plus touchés sont le moteur JavaScript V8, la couche graphique ANGLE (qui traduit WebGL et OpenGL ES) et la bibliothèque de dessin 2D Skia. D'autres correctifs concernent Blink, le processus GPU, la gestion des entrées, les *service workers* et WebXR."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Failles corrigées",
+       "value": "229 (21 critiques, 182 élevées, 21 moyennes, 5 faibles)"
+      },
+      {
+       "label": "Origine",
+       "value": "Google : 107 ; Anthropic et OpenAI : près de 80 ; autres chercheurs : 42"
+      },
+      {
+       "label": "Primes versées",
+       "value": "44 000 dollars pour huit signalements externes"
+      },
+      {
+       "label": "Plus fortes primes",
+       "value": "10 000 dollars chacune : un use-after-free dans Writing Assistance et deux dépassements de tampon dans ANGLE"
+      },
+      {
+       "label": "Exploitation connue",
+       "value": "aucune signalée par Google"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les primes totales, 44 000 dollars pour huit rapports externes, paraissent modestes au regard du nombre de failles. L'article ne donne pas d'explication ; on peut seulement constater que la majeure partie des signalements ne relève pas du programme de primes externes habituel."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Parc d'entreprise",
+       "text": "Un service informatique vérifie que la version 158.0.8127.107 ou supérieure est déployée sur tous les postes, y compris les navigateurs gérés par stratégie de groupe, avant la fin de la semaine."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Développeur web",
+       "text": "Une équipe qui teste ses sites sur Chrome Stable met à jour ses machines d'intégration continue, afin de ne pas valider des pages sur un navigateur vulnérable."
+      },
+      {
+       "icon": "👨‍👩‍👧",
+       "title": "Particulier",
+       "text": "Un utilisateur ouvre le menu « À propos de Chrome » pour déclencher la mise à jour, puis relance le navigateur : le correctif ne s'applique qu'après redémarrage."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant le 2 décembre 2026",
+       "text": "Une première version de Chrome 158 traite déjà 204 vulnérabilités, d'après la source."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Nouvelle mise à jour : 229 failles corrigées."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Le calendrier de la prochaine version majeure n'est pas précisé dans la source consultée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le volume tient moins à une dégradation soudaine du code qu'à l'arrivée d'outils de recherche de failles assistés par IA, qui font émerger en quelques semaines des bogues restés dormants. Pour les utilisateurs, c'est plutôt une bonne nouvelle : ces erreurs sont corrigées avant d'être exploitées. Pour les équipes qui administrent des parcs, le rythme devient en revanche un défi opérationnel.",
+      "À un horizon d'un à trois ans, il est vraisemblable que les éditeurs de navigateurs publient des correctifs plus fréquents et plus volumineux, et que la mémoire sûre (langages comme Rust, isolation des composants) gagne du terrain pour réduire les classes de bogues dominantes. Il s'agit d'une analyse, non d'un engagement annoncé."
+     ],
+     "verdict": "Un record de correctifs est rassurant s'il s'accompagne d'un déploiement rapide chez les utilisateurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Chrome 158.0.8127.107 ou supérieur corrige 229 failles, dont 21 critiques. Il faut mettre à jour puis relancer le navigateur."
+    }
+   ]
+  },
+  {
+   "id": "django4shell-geodjango-execution-code",
+   "category": "cybersecurite",
+   "icon": "🐍",
+   "title": "Django4Shell : un troisième correctif en cinq mois pour la même famille de failles GeoDjango",
+   "summary": "Django 6.1.4, 6.0.11 et 5.2.20 corrigent sept vulnérabilités, dont une écriture de fichier arbitraire menant à l'exécution de code, notée 9,0 et issue d'un correctif incomplet.",
+   "tags": [
+    "Django",
+    "GeoDjango",
+    "GDAL",
+    "exécution de code",
+    "correctifs"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-02T17:46:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "New Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation",
+     "url": "https://thehackernews.com/2026/12/new-django4shell-vulnerability-enables.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(210,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"150\" y=\"90\" width=\"340\" height=\"190\" rx=\"14\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M150 130h340\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M215 175l-35 30 35 30M265 175l35 30-35 30\" stroke=\"#fff\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M395 170l-30 70h26l-10 40 50-70h-28l22-40z\" fill=\"#fff\" opacity=\".9\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le projet Django a publié les versions 6.1.4, 6.0.11 et 5.2.20 pour corriger sept vulnérabilités. La plus médiatisée, surnommée Django4Shell et référencée CVE-2026-124827, atteint un score CVSS de 9,0. D'après The Hacker News, elle permet d'écrire un fichier arbitraire sur le serveur puis d'obtenir une exécution de code à distance, par le chemin d'affectation du champ `RasterField` de GeoDjango, le module géographique du framework. Elle a été découverte et nommée par Mohamed K. Fathy, de Robusta Technology Group."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une chaîne de correctifs incomplets"
+    },
+    {
+     "type": "paragraph",
+     "text": "Ce qui rend l'affaire notable, c'est qu'il s'agit du troisième maillon d'une même famille de défauts. Chaque correctif précédent n'avait pas fermé tous les chemins d'accès au problème."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "CVE-2026-15307 (août 2026)",
+       "value": "analyse des rasters dans les recherches spatiales : écriture de fichier côté serveur, pouvant mener à l'exécution de code"
+      },
+      {
+       "label": "CVE-2026-87890 (octobre 2026)",
+       "value": "requête falsifiée côté serveur (SSRF) via des charges GDAL Virtual Raster (VRT) ; correctif incomplet du précédent"
+      },
+      {
+       "label": "CVE-2026-124827 (décembre 2026)",
+       "value": "écriture de fichier arbitraire et exécution de code via l'affectation d'un `RasterField` ; correctif incomplet du précédent"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Comment l'exploitation fonctionne"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les protections antérieures ne couvraient pas le chemin d'affectation d'un `RasterField`. Selon l'avis de Django, l'exploitation suppose un paramètre de nom contrôlé par l'utilisateur et un pilote raster non standard : GDAL peut alors écrire un fichier à l'emplacement choisi. La preuve de concept de Fathy dépose un fichier `sitecustomize.py` (ou des fichiers `.pth` dans site-packages) dans le répertoire de travail du processus. Python les importe au démarrage de l'interpréteur ; la charge s'exécute donc au prochain rechargement du serveur de développement, à la création d'un processus fils par gunicorn, lors d'une tâche cron ou d'un sous-processus."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les conséquences décrites vont de l'écrasement du code de l'application au dépôt d'un *web shell*, en passant par la lecture des secrets et des variables d'environnement, avec un rebond possible vers le réseau. Aucune interaction avec la base de données n'est nécessaire."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Qui est réellement exposé"
+    },
+    {
+     "type": "paragraph",
+     "text": "Fathy énumère quatre conditions : utiliser `django.contrib.gis` avec un modèle comportant un `RasterField` ; exposer ce champ par un `ModelForm` ou l'administration par défaut (le champ retombe alors sur un champ de formulaire texte) ; disposer de GDAL avec le pilote EHdr, présent presque partout ; et avoir un chemin d'écriture accessible, comme la racine du projet présente dans le chemin d'import. Il précise que la condition principale est une authentification de niveau personnel (*staff*). Les déploiements GeoDjango avec rasters, administration standard et GDAL par défaut doivent donc se considérer exposés tant qu'ils ne sont pas corrigés."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les autres failles corrigées dans ces versions comprennent une injection SQL dans les recherches `range` et `in` (CVE-2026-132092), un script intersites potentiel dans le filtre `truncatechars_html` (CVE-2026-115868) et un empoisonnement de cache par segments de point dans les chemins de requête (CVE-2026-125673). La source ne décrit pas les trois dernières."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mise à jour vers Django 6.1.4, 6.0.11 ou 5.2.20. Pour la CVE-2026-87890, les valeurs raster fournies en octets doivent désormais être enveloppées dans `GDALRaster` : changement non rétrocompatible, à tester avant déploiement."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🗺️",
+       "title": "Application cartographique",
+       "text": "Une collectivité exploite un portail de données géographiques en Django. Elle met à jour le framework et vérifie que le champ raster n'est plus modifiable par des comptes d'administration peu surveillés."
+      },
+      {
+       "icon": "🔧",
+       "title": "Équipe d'exploitation",
+       "text": "Un administrateur recherche dans ses dépôts toute utilisation de `RasterField`, puis tranche : correctif immédiat si le champ est exposé, sinon mise à jour planifiée."
+      },
+      {
+       "icon": "🧱",
+       "title": "Défense en profondeur",
+       "text": "Une équipe retire les droits d'écriture du processus web sur le répertoire du projet : même en cas d'exploitation, la charge `sitecustomize.py` ne pourrait pas être déposée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Août 2026",
+       "text": "CVE-2026-15307 : première faille de la famille."
+      },
+      {
+       "label": "Octobre 2026",
+       "text": "CVE-2026-87890 : SSRF via VRT, correctif incomplet."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "CVE-2026-124827 : Django4Shell, corrigée dans 6.1.4, 6.0.11 et 5.2.20."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La répétition des correctifs montre la difficulté de sécuriser un composant qui délègue le traitement de formats complexes à une bibliothèque externe comme GDAL : fermer un chemin d'accès n'empêche pas d'en trouver un autre. L'exigence d'un compte *staff* limite le risque pratique, sans l'annuler dans les organisations où ces comptes sont nombreux ou mal protégés.",
+      "D'ici un à trois ans, on peut s'attendre à ce que les frameworks restreignent par défaut les pilotes de formats et les chemins d'écriture, plutôt que de colmater chaque variante. Cela relève de l'analyse, non d'une annonce du projet."
+     ],
+     "verdict": "Mettre à jour vite, et ne jamais laisser un processus web écrire dans son propre code."
+    }
+   ]
+  },
+  {
+   "id": "aws-strands-factory-agents-ingenierie-autonomes",
+   "category": "devops",
+   "icon": "🏭",
+   "title": "AWS publie Strands Factory : une architecture de référence pour des agents qui trient les tickets et relisent le code",
+   "summary": "Le projet libre déploie dans son propre compte AWS un système d'agents capables de reproduire des bogues, d'ouvrir des demandes de fusion et d'entretenir un dépôt, avec exécution des commandes dans un bac à sable séparé.",
+   "tags": [
+    "AWS",
+    "Strands",
+    "agents IA",
+    "Rust",
+    "GitHub"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-02T18:02:00+01:00",
+   "sourceDate": "2026-12-01",
+   "sources": [
+    {
+     "title": "AWS Strands Team Open Sources Factory Agents for Autonomously Driven Engineering Work",
+     "url": "https://www.infoq.com/news/2026/12/aws-strands-rust-preview/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(195,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"60\" fill=\"#fff\" opacity=\".92\"/><circle cx=\"320\" cy=\"180\" r=\"20\" fill=\"#0f9d75\"/><g stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M320 100v-35M320 260v35M240 180h-35M400 180h35M263 123l-25-25M377 237l25 25M263 237l-25 25M377 123l25-25\"/></g><circle cx=\"320\" cy=\"55\" r=\"12\" fill=\"#fff\"/><circle cx=\"195\" cy=\"180\" r=\"12\" fill=\"#fff\"/><circle cx=\"445\" cy=\"180\" r=\"12\" fill=\"#fff\"/><circle cx=\"320\" cy=\"305\" r=\"12\" fill=\"#fff\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "L'équipe Strands d'AWS a publié en logiciel libre Strands Factory, une architecture de référence pour un système d'agents autonomes chargés du travail d'ingénierie courant : tri des tickets, reproduction de bogues, rédaction de correctifs, relecture de demandes de fusion et entretien planifié du dépôt. InfoQ a rapporté l'annonce le 1er décembre 2026. Le projet repose sur le harnais Strands et son SDK, et il est présenté comme expérimental."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Déploiement et accès"
+    },
+    {
+     "type": "paragraph",
+     "text": "La fabrique se déploie dans le compte AWS du client, sur Amazon Bedrock AgentCore Runtime, avec une mémoire d'équipe et une mémoire personnelle dans AgentCore Memory. Les ingénieurs l'atteignent par des mentions et des Actions GitHub, par Slack, par une interface web, par un client en ligne de commande ou depuis leur éditeur via les protocoles ACP et MCP. Les sessions persistent par ticket, demande de fusion, fil Slack ou conversation."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'équipe utilise elle-même le dispositif : son déploiement, nommé Strandly, tourne sur la version Rust du harnais et du SDK. AgentCore est le mode d'exécution de la fabrique, et non une obligation des crates Rust. Morgan Willis, développeuse principale chez AWS, a précisé que le SDK peut être empaqueté et exécuté ailleurs, y compris sur Lambda."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"14\" fill=\"#f4f6fa\"/>\n<g font-size=\"13\" fill=\"#1b2430\" text-anchor=\"middle\">\n<rect x=\"16\" y=\"30\" width=\"130\" height=\"60\" rx=\"10\" fill=\"#e0ecff\" stroke=\"#1d4ed8\"/><text x=\"81\" y=\"55\" font-weight=\"700\">Entrées</text><text x=\"81\" y=\"73\">GitHub, Slack, CLI, ACP</text>\n<rect x=\"190\" y=\"30\" width=\"200\" height=\"110\" rx=\"10\" fill=\"#e6f4ea\" stroke=\"#1e7b3a\"/><text x=\"290\" y=\"55\" font-weight=\"700\">Runtime de l'agent</text><text x=\"290\" y=\"76\">AgentCore Runtime + Memory</text><text x=\"290\" y=\"96\">identifiants, sessions, mémoire</text><text x=\"290\" y=\"118\" font-weight=\"700\">aucun shell</text>\n<rect x=\"430\" y=\"30\" width=\"194\" height=\"110\" rx=\"10\" fill=\"#fff4d6\" stroke=\"#b7791f\"/><text x=\"527\" y=\"55\" font-weight=\"700\">Bac à sable isolé</text><text x=\"527\" y=\"76\">shell, git, espace persistant</text><text x=\"527\" y=\"96\">commandes générées</text><text x=\"527\" y=\"118\">refus de démarrer sans lui</text>\n<rect x=\"190\" y=\"190\" width=\"200\" height=\"70\" rx=\"10\" fill=\"#fde2e2\" stroke=\"#b42318\"/><text x=\"290\" y=\"215\" font-weight=\"700\">Critique (mêmes outils)</text><text x=\"290\" y=\"235\">revérifie, renvoie jusqu'à 3 fois</text>\n<rect x=\"430\" y=\"190\" width=\"194\" height=\"70\" rx=\"10\" fill=\"#e0ecff\" stroke=\"#1d4ed8\"/><text x=\"527\" y=\"215\" font-weight=\"700\">Dépôt GitHub</text><text x=\"527\" y=\"235\">fork, PR, approbation humaine</text></g>\n<g stroke=\"#44505f\" stroke-width=\"2\" fill=\"none\"><path d=\"M146 60h44M390 85h40M290 140v50M390 225h40M527 140v50\"/></g></svg>",
+     "alt": "Schéma d'architecture : les entrées (GitHub, Slack, CLI, ACP) alimentent le runtime de l'agent, qui n'a pas de shell ; les commandes générées s'exécutent dans un bac à sable isolé ; un critique revérifie le travail ; les changements arrivent sur GitHub par fork et demande de fusion avec approbation humaine.",
+     "caption": "Séparation des rôles dans Strands Factory : l'agent détient les secrets, le bac à sable exécute les commandes."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une conception orientée sécurité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le runtime de l'agent conserve les identifiants, les sessions et la mémoire, mais ne dispose d'aucun shell. Les commandes produites par le modèle s'exécutent dans un bac à sable distinct, doté d'un shell, de git et d'un espace de travail persistant (volumes de 40 Gio dans le déploiement de Strands). Sans bac à sable, l'agent refuse de démarrer. Côté GitHub, Strandly agit comme un contributeur externe : demandes de fusion issues de forks, approbation humaine avant la fusion et droits d'écriture limités par liste d'autorisation."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une orchestration sans graphe fixe"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Des sous-agents démarrent avec un contexte neuf et une courte consigne, de sorte que les relecteurs n'héritent pas du raisonnement de l'auteur.",
+      "Un orchestrateur décide quand créer des sous-agents, quel niveau de modèle employer et quel rôle assigner ; il synthétise les rapports et vérifie lui-même les affirmations les plus risquées.",
+      "Des compétences définissent les procédures et les rôles, avec un fichier `GOALS.md` de critères d'acceptation.",
+      "À l'arrêt de l'agent, un critique doté des mêmes outils revérifie ses affirmations et peut renvoyer le travail jusqu'à trois fois."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Parmi les usages prévus figurent aussi le portage de changements entre les langages du SDK, le contrôle des mises à jour de dépendances et la rédaction de notes de version. Les relecteurs peuvent rejouer la même expérience sur le commit de base et sur le commit modifié avant de publier un constat. Le code source et les piles CDK se trouvent dans le dépôt `strands-agents/devtools` ; la licence n'est pas indiquée dans l'article."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🐞",
+       "title": "Tri de tickets",
+       "text": "Un nouveau ticket arrive : l'agent tente de reproduire le bogue, joint le résultat puis propose un correctif sous forme de demande de fusion avec tests."
+      },
+      {
+       "icon": "🔍",
+       "title": "Relecture croisée",
+       "text": "Une demande de fusion est relue par des sous-agents indépendants, qui comparent le comportement avant et après modification avant de commenter."
+      },
+      {
+       "icon": "📦",
+       "title": "Entretien du dépôt",
+       "text": "Chaque semaine, l'agent contrôle les montées de version de dépendances et prépare un brouillon de notes de version pour validation humaine."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant décembre 2026",
+       "text": "L'équipe Strands développe une version Rust du harnais et déploie Strandly pour ses propres dépôts."
+      },
+      {
+       "label": "1er décembre 2026",
+       "text": "Publication de Strands Factory en logiciel libre, présentée comme expérimentale."
+      },
+      {
+       "label": "Ensuite",
+       "text": "La source ne donne ni calendrier ni chiffre d'adoption."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt du projet tient moins à l'autonomie des agents qu'à la discipline de leur encadrement : séparation entre secrets et exécution, contributeur traité comme externe, approbation humaine obligatoire. Ce sont des garde-fous qu'une équipe peut reprendre même si elle n'utilise pas AWS. En revanche, la sécurité de l'ensemble repose sur un compte AWS dédié, une identité GitHub restreinte et une protection de branche : une configuration négligée annulerait ces précautions.",
+      "Dans un à trois ans, la relecture et le tri par agents devraient devenir courants dans les équipes, avec des exigences d'audit proches de celles appliquées aux humains. C'est une analyse, pas une prévision certaine."
+     ],
+     "verdict": "Une référence utile surtout pour ses garde-fous, à adopter avec un périmètre étroit."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Strands Factory est expérimental : compte AWS dédié, identité GitHub à droits limités et branche protégée avec approbation humaine sont des prérequis de sécurité."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-kitesurf-moteur-navigateur-agents",
+   "category": "web",
+   "icon": "🏄",
+   "title": "Cloudflare publie Kitesurf, un moteur de navigateur libre pour agents d'IA qui tourne sur Workers",
+   "summary": "Sous licence Apache 2.0, Kitesurf exécute chaque page dans un Dynamic Worker et expose le protocole Chrome DevTools, sans conteneur Chromium. Vidéo, WebGL et sessions longues ne sont pas pris en charge.",
+   "tags": [
+    "Cloudflare",
+    "Kitesurf",
+    "navigateur headless",
+    "agents IA",
+    "Rust"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-02T17:59:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "Cloudflare Open-Sources Its Kitesurf Browser Engine for AI Agents",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-kitesurf-open-source/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(245,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M60 250c60-30 120 30 180 0s120 30 180 0 120 30 180 0\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" opacity=\".6\"/><path d=\"M260 235l65-150 65 150z\" fill=\"#fff\" opacity=\".9\"/><path d=\"M325 85v150\" stroke=\"#2563eb\" stroke-width=\"5\"/><rect x=\"210\" y=\"238\" width=\"230\" height=\"14\" rx=\"7\" fill=\"#fff\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Cloudflare a placé sous licence Apache 2.0 le code de Kitesurf, un moteur de navigateur conçu pour les agents d'IA. D'après InfoQ, l'entreprise l'avait présenté en août 2026 comme une alternative légère à Chromium pour les tâches automatisées. Sa particularité : au lieu de lancer un navigateur complet dans un conteneur, Kitesurf s'exécute sur Cloudflare Workers et expose le protocole Chrome DevTools (CDP), que les outils d'automatisation connaissent déjà."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une architecture sans Chromium"
+    },
+    {
+     "type": "paragraph",
+     "text": "Chaque page chargée tourne dans son propre *Dynamic Worker*. Le dépôt rassemble le Worker et le serveur CDP, un environnement d'exécution de page avec une couche de substitution du DOM, un cœur écrit en Rust et compilé en WebAssembly pour la mise en page, le rendu et le JavaScript, un rastériseur de scène et un client en terminal. Plutôt que de tout réécrire, Cloudflare assemble des composants libres existants :"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Blitz pour l'analyse du HTML, le DOM, la mise en page et le dessin ;",
+      "Stylo pour la cascade CSS ;",
+      "Boa comme moteur JavaScript ;",
+      "les bibliothèques Linebender pour le texte et le dessin 2D, et Krilla pour la sortie PDF."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le déroulement d'une navigation est simple : le moteur reçoit `Page.navigate` sur un WebSocket CDP, un isolat exécute le JavaScript de la page dans Blitz, puis, sur `Page.startScreencast`, un moteur de rendu produit des images JPEG. L'objectif affiché est de charger des pages, d'exécuter leur JavaScript et d'interagir avec elles en consommant moins de processeur et de mémoire que Chromium. L'article ne fournit toutefois aucun chiffre de performance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Utilisation et limites"
+    },
+    {
+     "type": "paragraph",
+     "text": "En local, il suffit de compiler le cœur Rust puis d'utiliser Wrangler pour servir un point d'accès CDP sur le port 8787 ; Puppeteer ou un harnais d'agent peut s'y connecter sans modification. Le déploiement sur l'infrastructure de Cloudflare exige un forfait Workers Paid. Le moteur est livré sans authentification, et le fichier README prévient : il ne faut pas le déployer sans authentification en amont."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Licence",
+       "value": "Apache 2.0"
+      },
+      {
+       "label": "Interface",
+       "value": "Chrome DevTools Protocol, port 8787 en local"
+      },
+      {
+       "label": "Non pris en charge",
+       "value": "vidéo, WebGL, poignées de main anti-robots exigeant une empreinte TLS réelle, sessions authentifiées de longue durée"
+      },
+      {
+       "label": "État du projet",
+       "value": "en développement actif ; résultats des Web Platform Tests publiés"
+      },
+      {
+       "label": "Contributions",
+       "value": "ouverture d'un ticket et accord préalable d'un mainteneur avant toute demande de fusion"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les réactions rapportées sont partagées. Un praticien conseille de séparer Kitesurf des tâches de navigation de production pour l'instant. Des utilisateurs d'agents se demandent si le moteur passera les protections anti-robots, tandis qu'un commentateur voit dans cette technologie un risque d'enfermement dans l'écosystème de Cloudflare."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔎",
+       "title": "Agent de veille",
+       "text": "Un agent lit des pages d'actualité, extrait le texte et suit des liens. Un moteur léger lui évite de faire tourner un navigateur complet par page."
+      },
+      {
+       "icon": "🧪",
+       "title": "Tests de rendu",
+       "text": "Une équipe vérifie que ses pages se chargent et produisent des captures d'écran, sans payer la mémoire d'un Chromium par test."
+      },
+      {
+       "icon": "📄",
+       "title": "Génération de PDF",
+       "text": "Un service transforme des pages HTML en PDF via la chaîne Krilla, au sein d'une même plateforme d'exécution."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Août 2026",
+       "text": "Cloudflare présente Kitesurf comme alternative légère à Chromium."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Le code est publié sous licence Apache 2.0, selon InfoQ."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Cloudflare indique que la couverture des standards et la fidélité du rendu sont encore en progression."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Kitesurf répond à un vrai problème : lancer un navigateur complet pour chaque tâche d'agent coûte cher. Mais un moteur neuf, bâti sur des composants hétérogènes, affichera longtemps une compatibilité inférieure à celle de Chromium. L'absence de WebGL et de vidéo le cantonne aux pages simples.",
+      "Dans un à trois ans, on peut imaginer un partage des rôles : un moteur léger pour la lecture de contenu, un navigateur complet quand la page l'exige. C'est une projection, pas une annonce. Le risque de dépendance vis-à-vis de la plateforme restera un point de vigilance, même avec un code ouvert."
+     ],
+     "verdict": "Une brique prometteuse pour les agents, à réserver aux pages simples pour l'instant."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Kitesurf est libre (Apache 2.0), tourne sur Workers, parle CDP et ne gère ni vidéo ni WebGL. L'authentification est à ajouter soi-même."
+    }
+   ]
+  },
+  {
+   "id": "gamemaker-adopte-politique-ia-godot",
+   "category": "dev",
+   "icon": "🎮",
+   "title": "GameMaker adopte la politique d'IA de Godot pour encadrer les contributions à son code",
+   "summary": "Alors que son code s'ouvre à la communauté, GameMaker interdit les textes, images, sons et documentations générés par IA, ainsi que les demandes de fusion soumises par un agent, au-delà de 15 lignes de code.",
+   "tags": [
+    "GameMaker",
+    "Godot",
+    "open source",
+    "IA générative",
+    "contributions"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T17:49:00+01:00",
+   "sourceDate": "2026-12-01",
+   "sources": [
+    {
+     "title": "GameMaker AI contribution guidelines",
+     "url": "https://gamemaker.io/en/blog/gamemaker-ai-contributions",
+     "publisher": "GameMaker"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(300,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"120\" y=\"100\" width=\"170\" height=\"130\" rx=\"12\" fill=\"#fff\" opacity=\".92\"/><rect x=\"350\" y=\"100\" width=\"170\" height=\"130\" rx=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M150 150h110M150 180h80\" stroke=\"#0e9f6e\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M380 140l35 35 55-60\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M300 165h40\" stroke=\"#fff\" stroke-width=\"7\"/><circle cx=\"260\" cy=\"270\" r=\"22\" fill=\"#fff\" opacity=\".85\"/><path d=\"M240 310c0-30 40-30 40 0\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "GameMaker a publié le 1er décembre 2026 des règles formelles pour les contributions assistées par IA, directement inspirées de celles du moteur libre Godot. L'éditeur ouvre davantage son code source à la communauté et veut maîtriser l'effet des outils d'IA générative sur ces contributions. Le principe affiché tient en une phrase : les humains doivent être « le premier et le dernier point de passage » de toute contribution, de l'architecture à l'approbation."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une position nuancée sur l'IA"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'entreprise ne rejette pas l'IA en bloc. Elle la juge utile pour les tâches répétitives, la recherche de bogues difficiles à localiser ou l'identification de zones oubliées. Elle constate toutefois que ces outils ont rendu faciles à produire des contributions de faible qualité. Son objectif est un code stable et maintenable, la qualité primant sur la vitesse de développement. GameMaker précise aussi qu'elle n'imposera pas de flux de travail fondés sur l'IA à ses utilisateurs et qu'elle ne remplacera pas ses éditeurs par des agents conversationnels."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les règles pour les contributeurs"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Échanges entre humains** : pas de texte généré par IA dans les discussions ; les contributions sont en anglais, la traduction automatique d'un texte rédigé par soi-même étant admise ; des contrôles automatiques préliminaires peuvent produire certaines réponses côté GameMaker.",
+      "**Soumissions automatisées** : un agent d'IA ne doit pas déposer de demande de fusion à la place du contributeur, qui doit relire et comprendre ce qu'il soumet.",
+      "**Code substantiel** : pas de code généré par IA que l'on ne saurait écrire et assumer soi-même ; les changements de 15 lignes ou moins sont jugés triviaux, les plus gros étant évalués au cas par cas selon le risque pour la stabilité, la maintenabilité ou l'architecture.",
+      "**Contenus visibles** : pas de documentation, d'images ou de sons générés par IA ; les images doivent être de vraies captures d'écran, et une traduction automatique n'est tolérée que comme premier jet."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces lignes directrices décrivent ce que GameMaker s'efforce de suivre en interne, et l'éditeur indique qu'elles pourront évoluer selon les retours de la communauté. En alignant son texte sur celui de Godot, il cherche aussi à uniformiser les attentes dans le secteur."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Contributeur occasionnel",
+       "text": "Un développeur propose un correctif de dix lignes qu'il a écrit lui-même avec l'aide d'une complétion : c'est un changement trivial, à signaler clairement dans la demande de fusion."
+      },
+      {
+       "icon": "🤖",
+       "title": "Amateur d'agents",
+       "text": "Une personne laisse un agent ouvrir des demandes de fusion automatiquement sur plusieurs projets : sur GameMaker, cette pratique est désormais exclue."
+      },
+      {
+       "icon": "📚",
+       "title": "Rédacteur de documentation",
+       "text": "Un membre de la communauté améliore un guide : il l'écrit lui-même, en traduisant au besoin son propre texte, mais sans le faire générer par un modèle."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant 2026",
+       "text": "Godot définit sa propre politique d'encadrement des contributions assistées par IA."
+      },
+      {
+       "label": "1er décembre 2026",
+       "text": "GameMaker adopte une version fondée sur celle de Godot."
+      },
+      {
+       "label": "Ensuite",
+       "text": "L'éditeur annonce des ajustements possibles selon les retours de la communauté, sans calendrier précis."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La règle des 15 lignes est pragmatique : elle protège les mainteneurs de la surcharge de relecture sans interdire les petits correctifs. Reste un point faible, commun à toutes les politiques de ce type : il est difficile de prouver qu'un texte ou un code n'a pas été généré, et la règle repose largement sur la bonne foi.",
+      "À un horizon d'un à trois ans, de nombreux projets ouverts devraient formaliser des règles voisines, avec des mentions obligatoires de l'usage d'outils d'IA dans les demandes de fusion. C'est une analyse, pas un fait établi."
+     ],
+     "verdict": "Une politique lisible et mesurée, dont l'efficacité dépendra de la confiance accordée aux contributeurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "GameMaker interdit les agents soumetteurs, les contenus visibles générés par IA et le code substantiel que l'on ne maîtrise pas ; seuil de trivialité : 15 lignes."
+    }
+   ]
+  },
+  {
+   "id": "copilot-business-autonome-sans-microsoft-365",
+   "category": "ia",
+   "icon": "🧩",
+   "title": "Microsoft vend désormais Copilot seul, sans abonnement Microsoft 365, à partir de 18 dollars par utilisateur",
+   "summary": "Le forfait Microsoft 365 Copilot Business s'adresse aux entreprises qui utilisent Google Workspace, avec des modules pour Drive, Sheets ou Agenda. Le tarif promotionnel court jusqu'au 31 décembre.",
+   "tags": [
+    "Microsoft",
+    "Copilot",
+    "Google Workspace",
+    "tarification",
+    "IA en entreprise"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T17:55:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "Microsoft will now sell you Copilot without the 365 baggage",
+     "url": "https://www.theregister.com/ai-and-ml/2026/12/02/microsoft-will-now-sell-you-copilot-without-the-365-baggage/5313973",
+     "publisher": "The Register"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(355,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"150\" y=\"100\" width=\"150\" height=\"150\" rx=\"16\" fill=\"#fff\" opacity=\".92\"/><rect x=\"340\" y=\"100\" width=\"150\" height=\"150\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><circle cx=\"225\" cy=\"175\" r=\"38\" fill=\"none\" stroke=\"#c026d3\" stroke-width=\"9\"/><path d=\"M225 137v76M187 175h76\" stroke=\"#c026d3\" stroke-width=\"6\"/><path d=\"M375 175h80M375 150h60M375 200h70\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"320\" y=\"300\" text-anchor=\"middle\" font-size=\"46\" font-family=\"system-ui\" fill=\"#fff\" font-weight=\"700\">18 $</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Microsoft change de stratégie commerciale pour son assistant d'IA : Copilot peut désormais être acheté sans souscrire à Microsoft 365. D'après The Register, le forfait baptisé Microsoft 365 Copilot Business vise les organisations qui travaillent avec des suites bureautiques concurrentes, en premier lieu Google Workspace. Jusqu'ici, l'assistant était vendu comme un complément de licences Microsoft 365 ; il devient un produit payant à part entière, qui doit faire ses preuves face à ses rivaux."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les offres et leurs tarifs"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Copilot Business seul",
+       "value": "21 dollars par utilisateur et par mois, facturation annuelle (prix normal)"
+      },
+      {
+       "label": "Tarif promotionnel",
+       "value": "18 dollars par utilisateur et par mois, valable jusqu'au 31 décembre, pour la première année d'abonnement"
+      },
+      {
+       "label": "Business Standard avec Copilot",
+       "value": "23,50 dollars par utilisateur et par mois, abonnement annuel ; inclut Word, Excel et les autres applications"
+      },
+      {
+       "label": "Contenu du forfait autonome",
+       "value": "sécurité de niveau entreprise et modules pour les services Google Workspace : Drive, Sheets, Tasks, Calendar et Contacts"
+      },
+      {
+       "label": "Option Work IQ",
+       "value": "réservée aux détenteurs d'une licence Microsoft 365 ; ancre les réponses dans le contexte de l'organisation (courriels, réunions, discussions, documents)"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les montants cités sont exprimés en dollars ; la source ne donne ni prix en euros ni calendrier de disponibilité par pays, et il convient donc de vérifier l'offre auprès de Microsoft ou d'un revendeur avant toute décision."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un argumentaire à lire avec prudence"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour soutenir son offre, Microsoft cite un rapport de GigaOm qu'elle a commandé, financé et coécrit. Celui-ci annonce des économies de 84 % face à Claude Enterprise et de 63 % face à ChatGPT Enterprise pour un « utilisateur d'IA courant ». Le rapport ne mentionne pas Gemini, l'assistant de Google, pourtant concurrent direct pour les clients de Workspace. Il s'agit donc d'une comparaison à but commercial, dont les hypothèses ne sont pas détaillées dans l'article."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le contexte européen est également rappelé : Microsoft informe les clients de l'Espace économique européen qu'ils peuvent acheter Microsoft 365 sans Teams, à un prix réduit, sous la pression de la Commission européenne. Aucune pression comparable ne s'exerce, pour l'instant, sur la vente groupée de Copilot."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏫",
+       "title": "PME sous Google Workspace",
+       "text": "Une agence de communication conserve sa messagerie et ses documents chez Google et teste Copilot pour la rédaction et la synthèse, sans migrer vers Microsoft 365."
+      },
+      {
+       "icon": "🧮",
+       "title": "Service financier mixte",
+       "text": "Une direction financière équipée d'Excel et de Google Agenda prend des licences Copilot seulement pour les équipes qui l'utiliseront vraiment."
+      },
+      {
+       "icon": "📊",
+       "title": "Comparaison d'offres",
+       "text": "Un responsable informatique met en regard le tarif de Copilot à 18 dollars avec celui d'un abonnement d'équipe à un assistant concurrent, en intégrant ses propres cas d'usage."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Jusqu'ici",
+       "text": "Copilot est proposé en complément de licences Microsoft 365."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Microsoft annonce un forfait Copilot Business autonome, avec modules Google Workspace."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Fin de l'offre promotionnelle à 18 dollars pour la première année."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Dissocier Copilot de Microsoft 365 est un aveu implicite : l'assistant doit se vendre sur sa valeur propre, et non grâce à l'attraction d'une suite déjà installée. À 18 dollars, il se place au niveau des abonnements d'équipe des grands assistants concurrents ; la différence se jouera sur l'intégration réelle aux outils de Google, qu'aucune comparaison sponsorisée ne peut établir à la place des utilisateurs.",
+      "Dans un à trois ans, la tarification des assistants devrait se rapprocher d'un modèle à l'usage ou à la tâche, plus lisible que les forfaits actuels. C'est une opinion argumentée, non une annonce."
+     ],
+     "verdict": "Un virage commercial logique, mais le bénéfice réel reste à démontrer hors du camp Microsoft."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Copilot Business seul : 21 dollars par mois et par utilisateur, 18 dollars en promotion jusqu'au 31 décembre. Le rapport de comparaison cité est commandé par Microsoft."
+    }
+   ]
+  },
+  {
+   "id": "e2e-0-23-tests-agent-abonnement-claude-codex",
+   "category": "devops",
+   "icon": "🧪",
+   "title": "e2e 0.23 : des tests pilotés par agent via un abonnement Claude Code ou Codex existant",
+   "summary": "Le framework libre de tests de bout en bout planifie le parcours une fois avec le modèle puis rejoue les étapes de façon déterministe. La version 0.23 ajoute le protocole ACP, BrowserStack et une commande de diagnostic.",
+   "tags": [
+    "tests",
+    "e2e",
+    "ACP",
+    "Claude Code",
+    "Codex"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T18:05:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "e2e: Runs Agent Test Steps Through Your Own Claude Code or Codex Login over ACP",
+     "url": "https://www.infoq.com/news/2026/12/e2e-agent-tests/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(195,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"150\" y=\"90\" width=\"340\" height=\"180\" rx=\"14\" fill=\"#fff\" opacity=\".92\"/><path d=\"M185 130h120M185 165h200M185 200h160\" stroke=\"#0f9d75\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"440\" cy=\"205\" r=\"34\" fill=\"#0f9d75\"/><path d=\"M424 205l12 13 22-27\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M330 70l25-25M370 80l30-20\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les tests de bout en bout pilotés par un agent d'IA séduisent, mais ils coûtent cher et durent longtemps. Le framework libre e2e, anciennement TesterArmy, propose une réponse dans sa version 0.23, décrite par InfoQ le 2 décembre 2026 : faire passer les étapes de test par l'abonnement Claude Code ou Codex que le développeur possède déjà, plutôt que par une clé d'API distincte facturée à l'usage."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le principe : planifier une fois, rejouer ensuite"
+    },
+    {
+     "type": "paragraph",
+     "text": "La position défendue par le projet est que le modèle devrait planifier le parcours une seule fois, puis laisser un rejeu déterministe gérer les exécutions suivantes. Les étapes mises en cache sont rejouées sans appeler le modèle. L'article rappelle, en citant une recherche d'ingénierie de Slack, que des tests de bout en bout menés par un agent qui pilote lui-même le navigateur coûtent de 15 à 30 dollars par exécution et durent plus de dix minutes. Rattacher la planification à un abonnement existant supprime le coût par exécution."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que contient la version 0.23"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**ACP (Agent Client Protocol)** : un nouveau paquet `@e2e-dev/acp` relie e2e à tout agent de code compatible. L'ACP est une spécification ouverte née chez Zed Industries pour faire communiquer éditeurs et agents. `codex()` cible l'agent d'OpenAI et `acp({ command, args })` les autres ; l'adaptateur limite l'agent à ses propres outils d'étape.",
+      "**Appareils réels** : le paquet `@e2e-dev/browserstack` permet de louer de vrais appareils iOS et Android via BrowserStack App Automate.",
+      "**MCP étendu** : `e2e mcp` gagne `run_tests`, `run_code` et `resize_viewport`.",
+      "**Diagnostic** : `e2e doctor` vérifie Node.js, la configuration, les cibles et chaque modèle configuré.",
+      "**Protocole de moteur** : un protocole JSON-RPC de type LSP, dans `e2e/engine`, permet d'exécuter les moteurs hors processus."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet est publié sous licence Apache 2.0 et tourne sur Node.js. Les projets existants peuvent migrer avec `npx e2e@latest upgrade`."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Rupture 1",
+       "value": "`inputValue()` et `isChecked()` lèvent désormais `ACTION_FAILED` sur les nœuds sans valeur ou sans état coché"
+      },
+      {
+       "label": "Rupture 2",
+       "value": "`app.baseUrl` ne se termine plus par une barre oblique"
+      },
+      {
+       "label": "Rupture 3",
+       "value": "`easSimulators()` est renommé `expoSimulators()`"
+      },
+      {
+       "label": "Secrets",
+       "value": "remplir un secret ne désactive plus les captures d'écran : l'article conseille des identifiants de test pour les champs sensibles"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les limites ne sont pas passées sous silence. Un commentateur de Hacker News se montre sceptique quant à la dépendance à un service tiers pour des tests critiques, et rappelle que les exécutions pilotées par agent échouent souvent quand un jeton d'authentification expire en cours de parcours."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Développeur indépendant",
+       "text": "Il réutilise son abonnement Claude Code pour la planification des tests et garde une facture mensuelle prévisible."
+      },
+      {
+       "icon": "📱",
+       "title": "Équipe mobile",
+       "text": "Elle exécute ses scénarios sur de vrais téléphones loués chez BrowserStack, sans maintenir un parc d'appareils."
+      },
+      {
+       "icon": "🔁",
+       "title": "Intégration continue",
+       "text": "Une équipe fait planifier ses parcours une fois par l'agent, puis rejoue le cache à chaque commit, sans appel au modèle."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant",
+       "text": "Les tests agentiques dépendent d'une clé d'API et d'une facturation à l'usage."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Version 0.23 : ACP, BrowserStack et diagnostic."
+      },
+      {
+       "label": "Ensuite",
+       "text": "La source ne détaille pas la feuille de route."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée de séparer planification et rejeu est la plus solide du lot : elle rend les tests reproductibles et peu coûteux, en cantonnant le modèle au moment où il est vraiment utile. En revanche, brancher un outil de test sur un abonnement personnel pose une question de conditions d'utilisation et de partage de comptes dans une équipe, que l'article n'aborde pas.",
+      "Dans un à trois ans, les tests de bout en bout assistés par agent devraient se normaliser, à condition de traiter la fragilité des sessions authentifiées. Il s'agit d'une analyse, non d'un fait établi."
+     ],
+     "verdict": "Une approche économe, à vérifier sur ses propres parcours authentifiés."
+    }
+   ]
+  },
+  {
+   "id": "hpe-cxl-reutiliser-memoire-ddr4-serveurs-ddr5",
+   "category": "electronique",
+   "icon": "🧠",
+   "title": "HPE veut réutiliser la mémoire DDR4 dans ses serveurs DDR5 grâce à une carte CXL, dès juillet 2027",
+   "summary": "Annoncée à HPE Discover Barcelone, la carte d'extension CXL doit permettre de recycler des barrettes DDR4 sur des ProLiant Gen12 et Gen13 sélectionnés, alors que la crise de la mémoire renchérit le matériel.",
+   "tags": [
+    "HPE",
+    "CXL",
+    "DDR4",
+    "mémoire",
+    "serveurs"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T18:08:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "HPE breathes new life into DDR4 memory in servers built for DDR5",
+     "url": "https://www.theregister.com/systems/2026/12/02/hpe-breathes-new-life-into-ddr4-memory-in-servers-built-for-ddr5/5313930",
+     "publisher": "The Register"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(65,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"190\" y=\"130\" width=\"260\" height=\"110\" rx=\"10\" fill=\"#fff\" opacity=\".92\"/><g fill=\"#d97706\"><rect x=\"215\" y=\"150\" width=\"40\" height=\"70\" rx=\"4\"/><rect x=\"270\" y=\"150\" width=\"40\" height=\"70\" rx=\"4\"/><rect x=\"325\" y=\"150\" width=\"40\" height=\"70\" rx=\"4\"/><rect x=\"380\" y=\"150\" width=\"40\" height=\"70\" rx=\"4\"/></g><g stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M215 250v25M270 250v25M325 250v25M380 250v25M215 125v-25M270 125v-25M325 125v-25M380 125v-25\"/></g><path d=\"M120 190h50M470 190h50\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M500 175l25 15-25 15\" stroke=\"#fff\" stroke-width=\"7\" fill=\"none\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Quand la mémoire devient chère, on cherche à réutiliser celle que l'on possède. C'est le pari de HPE, qui a annoncé lors de sa conférence HPE Discover à Barcelone une carte d'extension Compute Express Link (CXL) permettant de brancher de la mémoire DDR4 existante sur des serveurs conçus pour la DDR5. Selon The Register, qui rapporte l'annonce le 2 décembre 2026, le dispositif est présenté comme une alternative à l'achat de capacité DDR5, plus coûteuse."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que HPE annonce"
+    },
+    {
+     "type": "paragraph",
+     "text": "La carte CXL doit prendre en charge certaines configurations de serveurs ProLiant Gen12 et Gen13, à partir de juillet 2027. La mémoire réutilisée devra passer par un processus de remise à neuf, de test, d'assemblage et de certification. Le CXL est un protocole d'interconnexion qui permet d'ajouter de la mémoire par un bus de type PCIe, en dehors des emplacements de barrettes classiques de la carte mère."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article le souligne : le dispositif n'est pas disponible aujourd'hui, il ne concerne que des configurations sélectionnées, et aucun prix n'est donné pour la carte, ni pour la DDR4, la DDR5 ou le matériel remis à neuf."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un programme de reconditionnement et des offres de financement"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "HPE Recertified",
+       "value": "regroupe HPE Renew, HPE Certified Pre-Owned et Juniper Certified Pre-Owned ; couvre serveurs, stockage, réseau et infrastructures d'IA, de génération actuelle ou précédente ; vendu d'abord via des partenaires choisis"
+      },
+      {
+       "label": "Reprise de matériel ancien",
+       "value": "pour une migration vers ProLiant Gen13, jusqu'à la moitié de la valeur de revente estimée versée d'avance, le reste après revente ; offre valable jusqu'au 31 octobre 2027"
+      },
+      {
+       "label": "90/9 Advantage (ProLiant Gen13)",
+       "value": "aucun paiement pendant 90 jours, puis 1 % du coût initial par mois pendant neuf mois, puis paiements normaux"
+      },
+      {
+       "label": "Bundle ProLiant + Alletra Storage MP",
+       "value": "financement à 0 % sur trois ans, jusqu'au 30 avril 2027"
+      },
+      {
+       "label": "Commutateurs HPE Networking CX et EX",
+       "value": "financement à 0 % sur cinq ans pour certains modèles, jusqu'au 31 octobre 2027"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le contexte : une crise de la mémoire liée à l'IA"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article attribue la hausse des coûts à une crise de la mémoire alimentée par l'IA, qui a renchéri les appareils grand public, les PC et les serveurs, surtout les configurations riches en mémoire. Les acheteurs d'entreprise se montreraient de plus en plus ouverts au matériel reconditionné. Tony Lock, du cabinet Freeform Dynamics, estime que de telles solutions aident face aux difficultés d'approvisionnement en matières premières et rendent l'équipement accessible à des organisations qui n'y avaient pas accès. La discussion sur les prix reste qualitative : la source ne fournit aucun chiffre de hausse."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏥",
+       "title": "Hôpital ou collectivité",
+       "text": "Un service informatique dispose de centaines de barrettes DDR4 issues de serveurs retirés. Il les réaffecte comme mémoire d'extension sur de nouveaux serveurs, plutôt que de les mettre au rebut."
+      },
+      {
+       "icon": "🧮",
+       "title": "Charge gourmande en mémoire",
+       "text": "Une base de données en mémoire a besoin de plus de capacité que ce que le budget DDR5 permet : la carte CXL offre un palier intermédiaire."
+      },
+      {
+       "icon": "♻️",
+       "title": "Politique environnementale",
+       "text": "Une entreprise suit le volume de déchets électroniques évité en réemployant de la mémoire certifiée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2 décembre 2026",
+       "text": "Annonce à HPE Discover Barcelone."
+      },
+      {
+       "label": "30 avril 2027",
+       "text": "Fin de l'offre de financement à 0 % sur trois ans pour le bundle ProLiant et Alletra."
+      },
+      {
+       "label": "Juillet 2027",
+       "text": "Début annoncé de la prise en charge de la carte CXL sur certains ProLiant Gen12 et Gen13."
+      },
+      {
+       "label": "31 octobre 2027",
+       "text": "Fin de l'offre de reprise et du financement des commutateurs."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée est séduisante sur le papier, mais elle reste à valider sur le terrain : la mémoire sur un bus CXL est plus lente que celle de la carte mère, ce qui convient à des usages de capacité plutôt que de latence. Il faut aussi tenir compte du coût de reconditionnement et de certification, que HPE ne chiffre pas, et du fait que la solution ne concerne que des configurations choisies.",
+      "Dans un à trois ans, la mémoire étendue par CXL pourrait devenir une brique courante des serveurs, d'autant plus si les pénuries persistent. C'est une opinion, pas un engagement du constructeur."
+     ],
+     "verdict": "Une réponse pragmatique à la hausse des prix, dont la valeur dépendra du prix final de la carte."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Carte CXL pour DDR4 : juillet 2027, configurations ProLiant Gen12 et Gen13 sélectionnées, aucun prix annoncé."
+    }
+   ]
+  },
+  {
+   "id": "illustrations-par-le-code-svg-plutot-qu-images-ia",
+   "category": "ia",
+   "icon": "🖼️",
+   "title": "Illustrations générées par du code : pourquoi le SVG écrit par un modèle de langage séduit davantage que l'image bitmap",
+   "summary": "Le développeur Simon Willison soutient que les images décrites par du code (SVG, HTML, Canvas, Blender) sont plus utiles, car modifiables, que celles des modèles d'images dédiés, sauf pour le photoréalisme.",
+   "tags": [
+    "SVG",
+    "génération d'images",
+    "LLM",
+    "design",
+    "Simon Willison"
+   ],
+   "importance": 2,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T17:58:00+01:00",
+   "sourceDate": "2026-11-28",
+   "sources": [
+    {
+     "title": "Code-driven AI illustrations are more useful than images from image models",
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "publisher": "simonwillison.net"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(355,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"140\" y=\"80\" width=\"360\" height=\"200\" rx=\"12\" fill=\"#fff\" opacity=\".92\"/><circle cx=\"320\" cy=\"180\" r=\"48\" fill=\"#db2777\"/><circle cx=\"312\" cy=\"170\" r=\"14\" fill=\"#fff\"/><path d=\"M150 260c60-60 90 20 130-30M400 120l50-30M380 250l70-20\" stroke=\"#fb7185\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M470 70l12 28 28 12-28 12-12 28-12-28-28-12 28-12z\" fill=\"#fff\"/><text x=\"160\" y=\"105\" font-size=\"22\" font-family=\"monospace\" fill=\"#be185d\">&lt;svg&gt;</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faut-il demander à un modèle d'IA de dessiner une image ou de rédiger le code qui la produit ? Dans un billet publié le 28 novembre 2026, le développeur Simon Willison défend la seconde voie. Selon lui, les illustrations décrites par du code, qu'il s'agisse de SVG, de HTML et CSS, de Canvas 2D, de scripts Blender, de shaders WebGPU ou de PDF, constituent « un meilleur pari » que les images bitmap produites par des modèles dédiés, dès lors que l'on veut un résultat modifiable."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "La démonstration : une affiche de kākāpō"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour illustrer son propos, l'auteur a demandé à Gemini 4 Neon, dans Google AI Studio, une affiche en SVG promouvant le programme de sauvegarde du kākāpō, un perroquet néo-zélandais, dans un style graphique des années 1970. Il a ensuite enchaîné les demandes : un oiseau plus réaliste, un texte qui dépassait de sa bannière arrondie, d'autres défauts signalés. Il rapporte que les statistiques collectées par le modèle grâce à la recherche web étaient exactes."
+    },
+    {
+     "type": "paragraph",
+     "text": "La méthode tient en quelques étapes : un prompt détaillé demandant du SVG, des allers-retours en plusieurs tours de conversation, et l'apport humain de captures d'écran, car AI Studio n'affiche pas le SVG et le modèle ne voit donc pas ses propres erreurs visuelles. Pour partager la session, l'auteur a dû l'exporter en Markdown, le partage direct exigeant un compte Google."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que gagne celui qui choisit le code"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Modifiabilité** : un SVG se retouche dans Inkscape, Adobe Illustrator ou Boxy SVG, ce qu'une image bitmap ne permet pas.",
+      "**Texte exact** : les mots restent du texte, ce qui évite les lettres déformées des générateurs d'images.",
+      "**Large champ d'usage** : schémas explicatifs, affiches modifiables, composants d'interface, visualisations, ressources de jeu."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur affirme que des modèles tels que Claude Opus 5.5, GPT-6 Astra et Gemini 4 Neon peuvent produire, uniquement par du code, des modèles 3D, des textures et des sprites suffisants pour un jeu. Il reconnaît s'être trompé en pensant qu'Anthropic accusait un retard sérieux en génération d'images après Nano Banana et ChatGPT Images : les grands modèles de langage ont assez progressé pour gérer le design visuel par le code, ce qu'il présente comme une illustration de la « leçon amère »."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les limites sont claires. Pour le photoréalisme, les modèles d'images spécialisés gardent l'avantage. Le propos repose en outre sur les observations de l'auteur, non sur une comparaison systématique."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📐",
+       "title": "Schéma pédagogique",
+       "text": "Un enseignant fait générer un diagramme en SVG, change une légende à la main puis l'intègre à son support sans repasser par un logiciel de retouche d'image."
+      },
+      {
+       "icon": "🎨",
+       "title": "Affiche d'association",
+       "text": "Une association produit une affiche : le modèle écrit le SVG, un bénévole ajuste les couleurs et le texte dans Inkscape."
+      },
+      {
+       "icon": "🕹️",
+       "title": "Prototype de jeu",
+       "text": "Un développeur indépendant obtient des sprites et des textures sous forme de code, qu'il peut versionner et modifier comme n'importe quel fichier source."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant 2026",
+       "text": "Les générateurs d'images bitmap dominent l'imagerie par IA (Stable Diffusion, DALL-E, Midjourney)."
+      },
+      {
+       "label": "28 novembre 2026",
+       "text": "Simon Willison publie son plaidoyer pour les illustrations pilotées par le code."
+      },
+      {
+       "label": "Ensuite",
+       "text": "L'auteur n'annonce rien de précis, mais note l'essor de modèles généralistes capables de design visuel."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'argument est solide pour tout ce qui est schématique ou graphique : un fichier texte se corrige, se versionne et se réutilise. Il l'est moins pour les photographies ou les rendus riches, et il suppose que l'on sache relire un SVG. Le modèle ne voyant pas toujours le résultat, la boucle de vérification reste humaine.",
+      "À l'horizon d'un à trois ans, on peut penser que les outils intégreront un rendu immédiat du code graphique, ce qui rendra la boucle de correction plus automatique. C'est une opinion, pas un fait."
+     ],
+     "verdict": "Pour les visuels éditables, mieux vaut un code lisible qu'une image figée."
+    }
+   ]
+  },
+  {
+   "id": "lilygo-esp32-vga-carte-10-dollars-emulation",
+   "category": "electronique",
+   "icon": "🕹️",
+   "title": "Une carte ESP32 à environ 10 dollars émule plus de quinze micro-ordinateurs et consoles classiques",
+   "summary": "Le projet fait tourner Apple II, Atari 2600, ZX Spectrum, Commodore 64 ou Macintosh Classic sur une carte LILYGO ESP32 VGA dotée de ports PS/2 et d'un lecteur de carte SD, sans système d'exploitation.",
+   "tags": [
+    "ESP32",
+    "émulation",
+    "rétro-informatique",
+    "VGA",
+    "LILYGO"
+   ],
+   "importance": 2,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-02T18:10:00+01:00",
+   "sourceDate": "2026-12-02",
+   "sources": [
+    {
+     "title": "$10 Microcontroller Board Emulates Over 15 Classic Systems",
+     "url": "https://hackaday.com/2026/12/02/10-microcontroller-board-emulates-over-15-classic-systems/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(65,70%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"150\" y=\"120\" width=\"340\" height=\"140\" rx=\"12\" fill=\"#fff\" opacity=\".93\"/><rect x=\"175\" y=\"145\" width=\"100\" height=\"75\" rx=\"6\" fill=\"#d97706\"/><g fill=\"#d97706\"><rect x=\"300\" y=\"150\" width=\"30\" height=\"16\" rx=\"3\"/><rect x=\"340\" y=\"150\" width=\"30\" height=\"16\" rx=\"3\"/><rect x=\"300\" y=\"190\" width=\"30\" height=\"16\" rx=\"3\"/><rect x=\"340\" y=\"190\" width=\"30\" height=\"16\" rx=\"3\"/></g><g stroke=\"#fff\" stroke-width=\"6\"><path d=\"M200 120V90M240 120V90M280 120V90M200 260v30M240 260v30M280 260v30\"/></g><path d=\"M395 170h70M395 200h50\" stroke=\"#d97706\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les amateurs de rétro-informatique disposent d'une nouvelle machine à tout faire pour une dizaine de dollars. Hackaday présente le 2 décembre 2026 un projet qui transforme une carte LILYGO ESP32 VGA en émulateur de plus de quinze systèmes classiques. La carte regroupe un microcontrôleur ESP32, une sortie vidéo VGA, deux ports PS/2 pour clavier et souris, et un lecteur de carte SD : tout ce qu'il faut pour brancher un écran ancien et jouer ou programmer comme à l'époque."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une collection de machines sur un seul composant"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après l'article, l'émulation couvre notamment l'Apple II, l'Atari 2600, le ZX Spectrum, le MSX 2, le Commodore 64 et le Macintosh Classic. Il est aussi possible d'ajouter « à peu près n'importe quelle autre machine 8 bits » de cette période, sans que l'article en donne la liste complète. Le tout s'exécute directement sur le microcontrôleur, sans système d'exploitation et avec très peu de surcharge, selon le texte. Les fichiers du projet sont proposés sur le site alternativebits.com/esp32/."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Carte",
+       "value": "LILYGO ESP32 VGA"
+      },
+      {
+       "label": "Prix",
+       "value": "environ 10 dollars"
+      },
+      {
+       "label": "Vidéo",
+       "value": "sortie VGA intégrée"
+      },
+      {
+       "label": "Entrées",
+       "value": "ports PS/2 pour clavier et souris"
+      },
+      {
+       "label": "Stockage",
+       "value": "lecteur de carte SD"
+      },
+      {
+       "label": "Systèmes cités",
+       "value": "Apple II, Atari 2600, ZX Spectrum, MSX 2, Commodore 64, Macintosh Classic"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'article ne dit pas"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le texte n'aborde pas les limites du dispositif et ne précise pas la licence du projet : on ne peut donc pas affirmer qu'il est libre. Des commentaires de lecteurs, non vérifiés, apportent des éléments utiles : un ESP32 standard dispose d'environ 520 Ko de mémoire vive, ce qui peut être trop juste pour émuler certains systèmes comme DOS, la mémoire PSRAM supplémentaire aidant ; LILYGO vend d'ailleurs une variante avec 8 Mo de PSRAM. Un autre lecteur évoque un fonctionnement sur batterie 18650. Enfin, les avis divergent sur la fidélité de l'affichage : la sortie VGA évite le recours à un filtre de simulation de tube cathodique, mais certains regrettent l'aspect brut de l'image."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet s'inscrit dans une longue tradition de cartes à bas coût dédiées à l'émulation et à la préservation de logiciels anciens. Il montre qu'un microcontrôleur courant suffit aujourd'hui à restituer des machines dont les processeurs cadençaient à quelques mégahertz."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏫",
+       "title": "Atelier de découverte",
+       "text": "Un club d'informatique fait découvrir à des collégiens le Commodore 64 et le ZX Spectrum avec une seule carte et un écran VGA."
+      },
+      {
+       "icon": "💾",
+       "title": "Préservation",
+       "text": "Un collectionneur archive ses disquettes sur carte SD et les relance sans sortir ses machines fragiles."
+      },
+      {
+       "icon": "🧑‍🔧",
+       "title": "Bidouille",
+       "text": "Un amateur ajoute sa propre machine 8 bits au système et expérimente avec le code, sur un matériel peu coûteux."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 1970 à 1990",
+       "text": "Les machines émulées (Apple II, Atari 2600, Commodore 64, ZX Spectrum) apparaissent sur le marché."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Hackaday présente l'émulateur multi-systèmes sur carte ESP32 VGA."
+      },
+      {
+       "label": "Ensuite",
+       "text": "La source ne donne ni évolution prévue ni licence."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le projet rappelle que la puissance d'un microcontrôleur moderne dépasse largement celle des machines qu'il imite, ce qui rend la préservation accessible. Son intérêt pratique dépendra de détails que l'article n'éclaire pas : mémoire disponible, licence, qualité de l'affichage et possibilité réelle d'ajouter d'autres systèmes.",
+      "Dans un à trois ans, les cartes à quelques dollars devraient continuer à démocratiser l'émulation. L'obstacle principal restera juridique et documentaire : l'accès légal aux ROM et aux logiciels d'origine. Il s'agit d'une analyse, non d'un constat."
+     ],
+     "verdict": "Un joli outil de découverte et de préservation, à examiner de près avant de s'y fier."
+    }
+   ]
+  }
+ ]
+}
