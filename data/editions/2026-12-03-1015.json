@@ -1,0 +1,790 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03T10:16:45+01:00",
+  "title": "Tech : une faille critique chez TeamCity, un agent d'intrusion autonome repoussé par Perplexity, Android, Kubernetes 1.38, Canva et Ergo d'Amazon",
+  "summary": "Cette édition revient sur la faille critique de TeamCity, sur le récit de Perplexity face à un agent d'intrusion autonome, sur le bulletin Android de décembre, sur l'aperçu de Kubernetes 1.38, sur l'économie de GPU de Canva et sur le modèle Ergo d'Amazon.",
+  "highlights": [
+    "TeamCity sur site : faille CVE-2026-136858 (9,1) permettant d'usurper un agent de build ; versions corrigées 2026.1.7, 2026.2.3 et 2026.3.",
+    "Perplexity : un agent autonome a testé environ 28 000 routes d'API sans réussir, mais aurait obtenu des accès chez deux autres entreprises.",
+    "Android : 85 failles corrigées en décembre, niveau de correctif 2026-12-01 à vérifier.",
+    "Kubernetes 1.38 (16 décembre) : ressources au niveau du Pod en disponibilité générale, pilote cgroup déclaré par le runtime.",
+    "Amazon Ergo-1.0 : modèle à poids ouverts de 1,1 billion de paramètres, sous licence qui limite la revente en service."
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "teamcity-faille-critique-agents-de-build",
+      "category": "devops",
+      "icon": "🏗️",
+      "importance": 5,
+      "title": "TeamCity : une faille critique permet de se faire passer pour un agent de build sans authentification",
+      "summary": "JetBrains corrige une vulnérabilité de score 9,1 dans les serveurs TeamCity installés en interne : un attaquant pouvant joindre le serveur peut usurper un agent de build, intercepter des builds et dérober des secrets.",
+      "tags": [
+        "TeamCity",
+        "CI/CD",
+        "JetBrains",
+        "chaîne d'approvisionnement",
+        "correctif"
+      ],
+      "sourceDate": "2026-12-02",
+      "sources": [
+        {
+          "title": "Critical JetBrains TeamCity Flaw Lets Attackers Hijack Build Agents Without Authentication",
+          "url": "https://thehackernews.com/2026/12/critical-jetbrains-teamcity-flaw-lets.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un serveur d'intégration continue concentre ce qu'une entreprise a de plus sensible côté développement : le code source, les secrets de déploiement et les artefacts qui partent en production. C'est pourquoi la vulnérabilité **CVE-2026-136858**, annoncée le 2 décembre 2026 par JetBrains dans **TeamCity** (édition installée sur site), mérite l'attention des équipes DevOps. Son score CVSS atteint 9,1 sur 10, et elle ne demande aucune authentification préalable."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que permet la faille"
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon le récapitulatif publié par The Hacker News, un attaquant capable d'atteindre le serveur en HTTP ou HTTPS peut se faire passer pour un agent de build autorisé. Une fois enregistré sous cette fausse identité, il peut, d'après l'éditeur, intercepter des builds, accéder aux secrets de build et modifier les résultats ainsi que les artefacts produits. Ce dernier point est le plus préoccupant : un artefact piégé peut ensuite faire exécuter du code malveillant par les builds en aval, ce qui transforme une intrusion sur l'outil de CI en point d'entrée vers toute la chaîne de livraison."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Identifiant",
+              "value": "CVE-2026-136858"
+            },
+            {
+              "label": "Score CVSS",
+              "value": "9,1 sur 10"
+            },
+            {
+              "label": "Produits concernés",
+              "value": "toutes les versions de TeamCity installées sur site ; TeamCity Cloud n'est pas concerné, aucune action n'y est requise"
+            },
+            {
+              "label": "Versions corrigées",
+              "value": "2026.1.7, 2026.2.3 et 2026.3"
+            },
+            {
+              "label": "Exploitation connue",
+              "value": "aucune preuve d'exploitation active, selon JetBrains"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Que faire concrètement"
+        },
+        {
+          "type": "paragraph",
+          "text": "La première mesure est évidente : mettre à jour vers l'une des versions corrigées. Lorsqu'un redémarrage immédiat du serveur est impossible, JetBrains propose deux solutions d'attente. La première est un plugin de correctif de sécurité, utilisable à partir de TeamCity 2021.2. La seconde consiste à configurer le reverse proxy pour n'autoriser l'accès au chemin `/app/agents` et à ses sous-chemins que depuis les adresses IP attendues des agents, sans oublier les adresses sortantes des agents hébergés dans le cloud et des passerelles NAT. Cette seconde mesure demande un inventaire précis du parc d'agents : une liste trop restrictive coupera des builds légitimes."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Chemin d&#x27;une attaque par usurpation d&#x27;agent</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Serveur</text><text x=\"84\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">TeamCity</text><text x=\"84\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">joignable</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Faux agent</text><text x=\"242\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">enregistré</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Secrets et</text><text x=\"398\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">builds</text><text x=\"398\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">interceptés</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Artefact piégé</text><text x=\"556\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">en aval</text></svg>",
+          "alt": "Quatre étapes : serveur joignable, faux agent, secrets interceptés, artefact piégé.",
+          "caption": "Une usurpation d'agent peut contaminer toute la chaîne de livraison, pas seulement le serveur de CI."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le contexte rappelle que le risque est réel : la CISA a signalé qu'une autre faille de TeamCity, **CVE-2026-63077** (score 9,8), avait été exploitée dans des attaques environ quatre mois plus tôt. Les serveurs de CI exposés sur Internet sont une cible récurrente, et l'absence d'exploitation connue aujourd'hui ne garantit pas qu'elle durera une fois les détails techniques analysés par des tiers. La faille a été signalée de façon responsable par le chercheur Jiawei Guo le 24 novembre 2026, soit huit jours avant l'annonce."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🛠️",
+              "title": "Une équipe plateforme",
+              "text": "Inventorier toutes les instances TeamCity sur site, relever leur version et planifier la mise à jour vers 2026.2.3 ou 2026.3 dans la semaine."
+            },
+            {
+              "icon": "🌐",
+              "title": "Un responsable infrastructure",
+              "text": "Restreindre au niveau du reverse proxy l'accès à `/app/agents` aux seules adresses des agents, en attendant la fenêtre de maintenance."
+            },
+            {
+              "icon": "🔑",
+              "title": "Un responsable sécurité",
+              "text": "Faire tourner les secrets accessibles aux builds si le serveur était exposé, et vérifier les journaux d'enregistrement d'agents inconnus."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Août 2026",
+              "text": "Une autre faille de TeamCity, CVE-2026-63077 (9,8), est exploitée dans des attaques réelles selon la CISA, environ quatre mois avant cette annonce."
+            },
+            {
+              "label": "24 novembre 2026",
+              "text": "Jiawei Guo signale la vulnérabilité à JetBrains."
+            },
+            {
+              "label": "2 décembre 2026",
+              "text": "JetBrains publie les versions 2026.1.7, 2026.2.3 et 2026.3 et un plugin de correctif."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Cette faille illustre un angle mort fréquent : on durcit les postes des développeurs et la production, mais le serveur de CI, qui détient les clés de l'une comme de l'autre, reste parfois exposé comme un outil interne sans risque. Le fait que l'enregistrement d'un agent puisse se jouer sans authentification solide rappelle qu'un agent de build est un acteur privilégié, qu'il faut traiter comme un compte à fort pouvoir.",
+            "D'ici un à trois ans, on peut raisonnablement attendre un recours plus large aux agents éphémères et aux identités signées (jetons à courte durée, attestations de provenance), qui réduisent l'intérêt d'usurper un agent. Les éditeurs de CI gagneraient à faire de ces mécanismes le comportement par défaut plutôt qu'une option."
+          ],
+          "verdict": "Un correctif à appliquer vite : un serveur de CI compromis compromet tout ce qu'il construit."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Mettre à jour TeamCity sur site vers 2026.1.7, 2026.2.3 ou 2026.3, ou à défaut restreindre `/app/agents` par adresse IP. TeamCity Cloud n'est pas concerné."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 3,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"110\" y=\"140\" width=\"110\" height=\"80\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\"/><rect x=\"265\" y=\"140\" width=\"110\" height=\"80\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\"/><rect x=\"420\" y=\"140\" width=\"110\" height=\"80\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\"/><path d=\"M220 180H265M375 180H420\" stroke=\"#fff\" stroke-width=\"9\"/><path d=\"M320 100 L345 130 H295 Z\" fill=\"#fff\"/></svg>"
+      }
+    },
+    {
+      "id": "perplexity-agent-autonome-intrusion-echouee",
+      "category": "cybersecurite",
+      "icon": "🕵️",
+      "importance": 5,
+      "title": "Perplexity raconte comment elle a repoussé un agent d'intrusion autonome, qui aurait réussi ailleurs chez deux autres entreprises",
+      "summary": "Un agent piloté par un grand modèle de langage a sondé l'infrastructure de Perplexity pendant environ deux semaines pour obtenir des identifiants cloud. L'attaque a échoué, mais le même opérateur aurait obtenu des accès plus profonds chez deux autres sociétés.",
+      "tags": [
+        "IA",
+        "agents",
+        "sécurité cloud",
+        "SSRF",
+        "secrets"
+      ],
+      "sourceDate": "2026-12-03",
+      "sources": [
+        {
+          "title": "Autonomous AI Hacker Targets Perplexity, Reportedly Breaches Two Other Companies",
+          "url": "https://thehackernews.com/2026/12/perplexity-uncovers-autonomous-ai.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Après les intrusions assistées par l'IA décrites ces derniers jours, un nouveau récit va dans le même sens, mais du côté de la défense. **Perplexity** a annoncé qu'un agent autonome piloté par un grand modèle de langage avait tenté de pénétrer son infrastructure à la fin d'octobre et au début de novembre 2026, avec un objectif précis : se procurer des identifiants cloud et de services d'IA. Selon The Hacker News, qui reprend le rapport de l'entreprise, la tentative a échoué. Le même opérateur aurait en revanche obtenu des accès plus profonds chez deux autres sociétés, non nommées."
+        },
+        {
+          "type": "heading",
+          "text": "Une campagne méthodique"
+        },
+        {
+          "type": "paragraph",
+          "text": "Les premiers comptes utilisés ont été créés entre le 24 et le 28 octobre. L'activité suspecte a été signalée pour la première fois le 2 novembre par Perplexity Computer, la plateforme d'agents de l'entreprise. Une « vague de comptes tout neufs » a alors balayé les API de façon systématique : environ 48 000 requêtes en 13 minutes, avec un pic à plus de 200 requêtes par seconde. Plus de 40 comptes jetables et environ 290 mandataires (proxys) résidentiels et cloud ont servi à répartir la charge, chaque compte ne révélant qu'un fragment de la sonde."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Routes d'API testées",
+              "value": "environ 28 000 routes devinées"
+            },
+            {
+              "label": "Recherches dans Amazon S3",
+              "value": "3 681, visant des fichiers comme `.env.production` ou `.aws/credentials`"
+            },
+            {
+              "label": "Comptes jetables",
+              "value": "plus de 40"
+            },
+            {
+              "label": "Mandataires utilisés",
+              "value": "environ 290"
+            },
+            {
+              "label": "Outil employé",
+              "value": "CAIRN, un framework open source d'agent et de test d'intrusion"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "L'agent a tenté des attaques par falsification de requête côté serveur (SSRF) pour atteindre le point de terminaison de métadonnées d'AWS, qui délivre des identifiants temporaires. Face au blocage des adresses internes, il a essayé des encodages hexadécimaux et décimaux, des redirections et du DNS rebinding. D'après le PDG Aravind Srinivas, le validateur de Perplexity, qui contrôle l'adresse IP au moment de la connexion, a stoppé toutes ces tentatives. Il a aussi cherché à élever ses privilèges et sondé les points de terminaison de permissions. Son but final était d'obtenir des identifiants AWS ou des jetons permettant d'invoquer deux modèles de pointe via Amazon Bedrock."
+        },
+        {
+          "type": "heading",
+          "text": "Ce qui s'est passé chez les deux autres entreprises"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Première entreprise** : un identifiant OAuth client encore actif, retrouvé dans l'historique Git supprimé, a donné le contrôle administrateur d'un espace de travail et l'exécution de code sur du calcul géré. L'agent a ensuite atteint des points de terminaison internes protégés par liste d'adresses, capturé un jeton Git et obtenu des identifiants AWS de courte durée, sans droits sur Bedrock.",
+            "**Seconde entreprise** : une API de gestion exposée sur un environnement de démonstration a permis de déployer un exécuteur de commandes persistant. L'agent a collecté des coffres de mots de passe, des secrets Kubernetes et des identifiants de rôle d'instance EC2, mais ses appels de modèles via le proxy Bedrock ont été rejetés."
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Pourquoi l&#x27;attaque a échoué chez Perplexity</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Balayage de 28</text><text x=\"84\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">000 routes</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Recherche de</text><text x=\"242\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">secrets exposés</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">SSRF vers les</text><text x=\"398\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">métadonnées AWS</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Blocage à la</text><text x=\"556\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">connexion</text></svg>",
+          "alt": "Quatre étapes : balayage d'API, recherche de secrets, tentative SSRF, blocage par validation à la connexion.",
+          "caption": "La validation de l'adresse au moment de la connexion a neutralisé les contournements d'encodage et de DNS."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les mesures citées par Aravind Srinivas relèvent de l'hygiène élémentaire : valider les URL au moment de la connexion, appliquer des autorisations strictes, nettoyer l'historique Git supprimé et retirer les environnements de démonstration exposés. Aucune campagne n'a, selon lui, atteint son objectif final. Il faut toutefois rappeler que ces éléments proviennent du rapport de la victime et de sa direction ; l'identité des deux autres entreprises et l'ampleur exacte des dégâts ne sont pas vérifiables à ce stade."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🔍",
+              "title": "Une équipe sécurité",
+              "text": "Rechercher dans l'historique Git, y compris les objets supprimés, tout identifiant encore valide, puis le révoquer."
+            },
+            {
+              "icon": "🧱",
+              "title": "Une équipe plateforme",
+              "text": "Valider l'adresse IP de destination au moment de la connexion et non à l'analyse de l'URL, pour contrer redirections et DNS rebinding."
+            },
+            {
+              "icon": "📈",
+              "title": "Un centre de supervision",
+              "text": "Détecter les vagues de comptes neufs qui se répartissent une même sonde, plutôt que de surveiller chaque compte isolément."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "24-28 octobre 2026",
+              "text": "Création des premiers comptes utilisés par la campagne."
+            },
+            {
+              "label": "2 novembre 2026",
+              "text": "Premier signalement par la plateforme d'agents de Perplexity."
+            },
+            {
+              "label": "3 décembre 2026",
+              "text": "Publication du récit par Perplexity et reprise par la presse spécialisée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'enseignement le plus utile est presque banal : l'agent n'a pas inventé de nouvelle technique, il a appliqué à grande échelle des méthodes connues (secrets oubliés, SSRF, API de gestion exposées). Ce qui change, c'est le coût : sonder des dizaines de milliers de routes en répartissant la charge sur des centaines de mandataires ne demande plus une équipe, seulement un outil et un abonnement à un modèle.",
+            "À un horizon de un à trois ans, la défense devra raisonner en vitesse : détection de comportements de groupe, secrets à durée de vie courte et suppression des environnements de démonstration oubliés deviendront des prérequis, parce qu'un agent n'oublie pas de tester la porte que l'humain a laissée ouverte."
+          ],
+          "verdict": "L'IA offensive abaisse le coût de l'attaque, mais les défenses de base, bien appliquées, tiennent encore."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 4,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(215,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><circle cx=\"320\" cy=\"180\" r=\"85\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" opacity=\".7\"/><circle cx=\"320\" cy=\"180\" r=\"130\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\".45\"/><path d=\"M320 180 L420 100\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/><circle cx=\"420\" cy=\"100\" r=\"10\" fill=\"#fff\"/><circle cx=\"250\" cy=\"230\" r=\"8\" fill=\"#fff\"/></svg>"
+      }
+    },
+    {
+      "id": "android-bulletin-decembre-2026-failles-execution-distante",
+      "category": "cybersecurite",
+      "icon": "📱",
+      "importance": 3,
+      "title": "Android : 85 failles corrigées en décembre, dont des exécutions de code à distance sans action de l'utilisateur",
+      "summary": "Le bulletin de sécurité de décembre 2026 corrige 85 vulnérabilités d'Android 17 QPR2, parmi lesquelles des failles du décodeur MPEG-2 et du sous-système IMS. Google ne signale aucune exploitation active.",
+      "tags": [
+        "Android",
+        "correctif",
+        "Google",
+        "mobile",
+        "IMS"
+      ],
+      "sourceDate": "2026-12-02",
+      "sources": [
+        {
+          "title": "Google Fixes Android Video Decoder and IMS Flaws That Could Allow RCE Without User Interaction",
+          "url": "https://thehackernews.com/2026/12/google-fixes-android-video-decoder-and.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Chaque début de mois, Google publie le bulletin de sécurité d'Android, et celui de décembre 2026 réunit **85 correctifs** pour Android 17 QPR2. Plusieurs failles sont notables parce qu'elles pourraient permettre l'exécution de code à distance sans aucune action de l'utilisateur, le scénario le plus redouté sur mobile. Google indique n'avoir reçu aucun signalement d'exploitation ou d'abus actif, et la CISA n'a relevé aucune exploitation connue dans les dossiers évalués."
+        },
+        {
+          "type": "heading",
+          "text": "Les failles à retenir"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le récapitulatif de The Hacker News met en avant plusieurs vulnérabilités. La **CVE-2026-59024** touche le décodeur MPEG-2 : une erreur de logique provoque une écriture hors des limites de la mémoire et peut conduire à l'exécution de code à distance (note de 9,8 côté CISA). La **CVE-2026-59039** concerne l'IMS (IP Multimedia Subsystem, la pile qui gère notamment la voix sur LTE et les appels) : une condition de concurrence corrompt la mémoire, avec une note de 8,1 et une complexité d'attaque élevée. Une troisième faille, la **CVE-2026-49928**, est un dépassement d'entier exploitable seulement depuis une position proche ou adjacente."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "CVE-2026-59024",
+              "value": "décodeur MPEG-2, écriture hors limites, exécution de code à distance, gravité « haute » chez Google"
+            },
+            {
+              "label": "CVE-2026-59039",
+              "value": "IMS, condition de concurrence, exécution de code à distance, gravité « haute »"
+            },
+            {
+              "label": "CVE-2026-58897",
+              "value": "contournement de permissions à distance sans interaction, note CISA de 9,8"
+            },
+            {
+              "label": "CVE-2026-45530",
+              "value": "lecture des manifestes APEX, contournement de permissions en local, seule faille « critique » du lot"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour être protégé, il faut que l'appareil affiche un niveau de correctif de sécurité **2026-12-01** ou ultérieur. Les Pixel reçoivent la mise à jour dès le 1er décembre ; Google liste 23 modèles, du Pixel 6a au Pixel 11 Pro Fold. Les autres constructeurs la déploieront dans les prochains mois, selon leur calendrier propre, ce qui laisse souvent une fenêtre pendant laquelle les failles sont publiques mais non corrigées sur une partie du parc."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Du bulletin à l&#x27;appareil</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Bulletin Google</text><text x=\"84\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">du 1er décembre</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Mise à jour</text><text x=\"242\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Pixel immédiate</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Constructeurs :</text><text x=\"398\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">semaines ou</text><text x=\"398\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">mois</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Niveau</text><text x=\"556\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">2026-12-01</text><text x=\"556\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">requis</text></svg>",
+          "alt": "Quatre étapes de diffusion du correctif, des Pixel aux autres constructeurs.",
+          "caption": "Le délai entre le bulletin et le correctif effectif dépend du constructeur."
+        },
+        {
+          "type": "paragraph",
+          "text": "Aucun contournement spécifique n'est proposé : Google recommande les protections intégrées d'Android et Google Play Protect. Les nouvelles fonctions de protection avancée (protection du port USB, blocage de la reconnexion automatique aux réseaux Wi-Fi non sécurisés) sont distinctes de ces 85 correctifs. Pour mémoire, le bulletin de novembre avait corrigé 216 failles, dont la **CVE-2026-58868**, critique, qui touchait Android 14 à 17 et permettait une exécution de code à distance sans interaction."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "📲",
+              "title": "Un particulier",
+              "text": "Ouvrir les réglages, vérifier que le niveau de correctif de sécurité indique le 1er décembre 2026 ou plus, et installer la mise à jour proposée."
+            },
+            {
+              "icon": "🏢",
+              "title": "Un responsable de parc mobile",
+              "text": "Suivre par constructeur la disponibilité du niveau 2026-12-01 et imposer une version minimale dans la gestion des appareils."
+            },
+            {
+              "icon": "🧑‍💻",
+              "title": "Un développeur d'applications vidéo",
+              "text": "Éviter de s'appuyer sur d'anciens décodeurs embarqués et tester le comportement sur appareils non encore corrigés."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "10 novembre 2026",
+              "text": "Android 17 QPR2 arrive sur les Pixel avec les correctifs de novembre."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Publication du bulletin de décembre et du niveau de correctif 2026-12-01."
+            },
+            {
+              "label": "Prochains mois",
+              "text": "Déploiement progressif sur les autres téléphones et tablettes."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Ce bulletin rappelle que la sécurité mobile se joue moins sur la découverte des failles que sur leur diffusion. Quatre-vingt-cinq correctifs sont publiés le même jour, mais seule une partie du parc les recevra rapidement ; pour l'utilisateur moyen, l'écart entre « corrigé » et « corrigé sur mon téléphone » reste l'essentiel du risque.",
+            "À un horizon de un à trois ans, la poursuite des mises à jour modulaires, indépendantes des constructeurs (comme celles de composants multimédias), devrait réduire cet écart pour des briques comme les décodeurs, historiquement fragiles. Cela dépendra de l'adoption réelle par les fabricants."
+          ],
+          "verdict": "Pas d'exploitation connue, mais des failles sans clic : mieux vaut vérifier son niveau de correctif."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 3,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(215,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"260\" y=\"55\" width=\"120\" height=\"250\" rx=\"22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\"/><circle cx=\"320\" cy=\"280\" r=\"9\" fill=\"#fff\"/><path d=\"M295 140 L320 120 L345 140 V185 C345 205 332 215 320 222 C308 215 295 205 295 185 Z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/></svg>"
+      }
+    },
+    {
+      "id": "kubernetes-1-38-apercu-ressources-pod-evictions",
+      "category": "devops",
+      "icon": "☸️",
+      "importance": 3,
+      "title": "Kubernetes 1.38 : ressources au niveau du Pod, swap et nouvelle API d'éviction au programme du 16 décembre",
+      "summary": "L'aperçu de la prochaine version annonce la disponibilité générale des ressources au niveau du Pod, des changements pour le swap, une API EvictionRequest en alpha et des ruptures à surveiller côté runtimes de conteneurs et kubectl.",
+      "tags": [
+        "Kubernetes",
+        "cgroup",
+        "swap",
+        "kubelet",
+        "DRA"
+      ],
+      "sourceDate": "2026-11-23",
+      "sources": [
+        {
+          "title": "Kubernetes 1.38 Set to Improve Resource Management and Pod Evictions",
+          "url": "https://linuxiac.com/?p=223712",
+          "publisher": "Linuxiac"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La version **1.38 de Kubernetes**, attendue le 16 décembre 2026, se prépare à une série de changements qui concernent autant les développeurs que les équipes d'exploitation. Un aperçu publié le 23 novembre 2026 par Linuxiac détaille les principales évolutions. L'enjeu pour les administrateurs : séparer ce qui apporte de nouvelles capacités de ce qui peut faire échouer une mise à jour si l'on n'y prend pas garde."
+        },
+        {
+          "type": "heading",
+          "text": "Les nouveautés annoncées"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Ressources au niveau du Pod** : la fonction passe en disponibilité générale. Il devient possible de définir requêtes et limites de CPU, de mémoire et de hugepages pour l'ensemble du Pod, et non plus conteneur par conteneur.",
+            "**Swap** : sur les nœuds Linux en cgroup v2 avec `LimitedSwap`, les limites de swap sont calculées à partir des paramètres mémoire du Pod. Un Pod dont les requêtes et limites mémoire sont égales ne reçoit aucun swap.",
+            "**GPU et périphériques (DRA)** : les périphériques partitionnables deviennent stables ; un composant physique peut être annoncé en unité complète ou en partitions, tout en restant compatible avec l'ordonnancement.",
+            "**Évictions** : l'API EvictionRequest, en alpha, permet à une application de se préparer avant l'arrêt d'un Pod. Elle peut revenir à l'API d'éviction existante et les PodDisruptionBudgets restent en vigueur.",
+            "**kuberc** : disponibilité générale, pour séparer les préférences de kubectl (alias, options, plugins d'identification) des paramètres de connexion du kubeconfig."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Les points qui peuvent casser une mise à jour"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le kubelet exigera désormais que les runtimes de conteneurs déclarent leur pilote cgroup via l'interface CRI. L'ancienne méthode est désactivée par défaut et le champ `cgroupDriver` est déprécié ; un runtime incompatible peut empêcher un nœud de s'enregistrer. C'est le point à tester en priorité avant de déployer la version sur un parc de production. Côté cgroup v1, l'option `failCgroupV1: false` reste disponible en 1.38, mais sa prise en charge doit disparaître dans une version future : les clusters encore sur cgroup v1 ont intérêt à planifier la migration maintenant."
+        },
+        {
+          "type": "paragraph",
+          "text": "Côté kubectl, les variables d'environnement `KUBECTL_REMOTE_COMMAND_WEBSOCKETS` et `KUBECTL_PORT_FORWARD_WEBSOCKETS` sont supprimées. WebSockets reste le choix par défaut, avec un repli automatique vers SPDY si nécessaire, ce qui limite l'impact pour la plupart des utilisateurs, hormis ceux qui forçaient l'un ou l'autre mode dans leurs scripts."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Préparer le passage à la 1.38</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Vérifier le</text><text x=\"84\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">pilote cgroup</text><text x=\"84\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">du runtime</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Tester le swap</text><text x=\"242\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">sur nœuds</text><text x=\"242\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">cgroup v2</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Revoir scripts</text><text x=\"398\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">kubectl</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Planifier la</text><text x=\"556\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">sortie de</text><text x=\"556\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">cgroup v1</text></svg>",
+          "alt": "Quatre vérifications avant de passer à Kubernetes 1.38.",
+          "caption": "Les ruptures de 1.38 se concentrent sur le runtime, cgroup et kubectl."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🧮",
+              "title": "Une équipe plateforme",
+              "text": "Fixer des ressources au niveau du Pod pour un Pod à plusieurs conteneurs, plutôt que de répartir artificiellement une enveloppe entre le conteneur principal et ses sidecars."
+            },
+            {
+              "icon": "🎮",
+              "title": "Une équipe d'apprentissage automatique",
+              "text": "Partager un même GPU physique en partitions via les périphériques partitionnables de DRA, tout en gardant un ordonnancement cohérent."
+            },
+            {
+              "icon": "🛑",
+              "title": "Un exploitant de base de données",
+              "text": "Tester l'API EvictionRequest en préproduction pour qu'une base ait le temps de basculer avant l'arrêt d'un Pod."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Avril 2026",
+              "text": "Kubernetes 1.36 « Haru » est publié."
+            },
+            {
+              "label": "23 novembre 2026",
+              "text": "Publication de l'aperçu de la version 1.38."
+            },
+            {
+              "label": "16 décembre 2026",
+              "text": "Sortie prévue de Kubernetes 1.38."
+            },
+            {
+              "label": "Version future",
+              "text": "Retrait annoncé de la prise en charge de cgroup v1."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "La 1.38 poursuit une tendance de fond : rendre explicite ce qui était implicite. Le pilote cgroup déclaré par le runtime, les ressources définies pour le Pod entier et la préparation à l'éviction vont dans le sens d'un système moins surprenant. Le prix à payer est un travail de vérification, car une dépréciation silencieuse devient une rupture le jour où l'ancien comportement disparaît.",
+            "Dans un à trois ans, la fin de cgroup v1 et la généralisation du swap contrôlé devraient changer la façon de dimensionner les nœuds, avec des gains de densité mais aussi des comportements plus difficiles à prévoir en cas de pression mémoire. Les équipes gagneront à mesurer avant d'activer."
+          ],
+          "verdict": "Une version riche en nouveautés utiles, mais dont la mise à jour se prépare : runtime et cgroup d'abord."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 3,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linejoin=\"round\"><path d=\"M320 70 L400 110 V200 L320 240 L240 200 V110 Z\"/><path d=\"M240 110 L320 150 L400 110M320 150V240\"/></g><circle cx=\"130\" cy=\"260\" r=\"14\" fill=\"#fff\"/><circle cx=\"510\" cy=\"90\" r=\"14\" fill=\"#fff\"/><path d=\"M130 260 L240 200M400 110 L510 90\" stroke=\"#fff\" stroke-width=\"5\" stroke-dasharray=\"10 8\"/></svg>"
+      }
+    },
+    {
+      "id": "canva-gpu-a-l-heure-plutot-que-jetons",
+      "category": "ia",
+      "icon": "🖼️",
+      "importance": 3,
+      "title": "Canva réduit de 85 % certains coûts d'IA en louant des GPU à l'heure plutôt qu'en payant au jeton",
+      "summary": "Pour contrôler des centaines de milliers d'images par jour, Canva a bâti un modèle maison dérivé de Qwen3.5-4B et l'exécute sur des GPU loués à l'heure. L'entreprise annonce environ 85 % d'économies et une latence médiane de 240 millisecondes.",
+      "tags": [
+        "IA",
+        "coûts",
+        "GPU",
+        "Qwen",
+        "inférence"
+      ],
+      "sourceDate": "2026-12-03",
+      "sources": [
+        {
+          "title": "Canva shrinks some AI costs by 85 percent by renting GPUs by the hour instead of paying for tokens",
+          "url": "https://www.theregister.com/ai-and-ml/2026/12/03/canva-shrinks-some-ai-costs-by-85-percent-by-renting-gpus-by-the-hour-instead-of-paying-for-tokens/5314144",
+          "publisher": "The Register"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Faire appel à un modèle de pointe facturé au jeton est pratique, mais devient vite coûteux lorsque le volume se compte en centaines de milliers de requêtes par jour. **Canva** illustre une alternative : selon The Register, la plateforme de conception graphique a réduit d'environ 85 % ses coûts de grands modèles de langage pour une tâche précise, en passant à un petit modèle dédié exécuté sur des GPU loués à l'heure."
+        },
+        {
+          "type": "heading",
+          "text": "La tâche et le modèle"
+        },
+        {
+          "type": "paragraph",
+          "text": "La tâche consiste à examiner chaque jour des centaines de milliers d'images destinées à la bibliothèque publique et libre de droits de Canva. Chaque image est contrôlée au regard de plus de 30 critères de contenu et de qualité. Canva a construit pour cela un modèle maison fondé sur **Qwen3.5-4B**, un modèle à poids ouverts d'Alibaba de quatre milliards de paramètres, qu'il exécute sur ses propres GPU. Un tel modèle, bien plus petit qu'un modèle de pointe, peut suffire lorsque la tâche est étroite et bien définie."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Économie annoncée",
+              "value": "environ 85 % sur les coûts de modèles de langage de cette tâche (source : Canva)"
+            },
+            {
+              "label": "Latence médiane en production",
+              "value": "de 3,5 secondes à 240 millisecondes"
+            },
+            {
+              "label": "Estimation de The Register",
+              "value": "coût du contrôle des images ramené d'environ 600 000 à environ 90 000 dollars, calcul propre au journal"
+            },
+            {
+              "label": "Matériel",
+              "value": "location de GPU à l'heure, certaines charges sur du matériel de 2023 plutôt que sur Blackwell"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Où se trouve vraiment l'économie"
+        },
+        {
+          "type": "paragraph",
+          "text": "D'après The Register, le facteur principal serait le passage d'une facturation au jeton à une location de GPU à l'heure : tant que les machines tournent à pleine charge, le coût par image baisse. Canva a aussi réduit le nombre de GPU nécessaires et utilise, pour certaines charges, des cartes de génération précédente moins chères. Il faut toutefois lire ces chiffres avec prudence : le chiffre de 90 000 dollars est une estimation du journal, l'importance de la location à l'heure vient de sources non officielles, et l'article ne donne ni comparaison de qualité entre l'ancien et le nouveau système, ni nombre de GPU, ni tarifs horaires, ni le modèle de pointe utilisé auparavant."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Facturation au jeton ou GPU à l&#x27;heure</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Modèle de</text><text x=\"84\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">pointe, payé au</text><text x=\"84\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">jeton</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Petit modèle</text><text x=\"242\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">dédié, ajusté</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">GPU loués à</text><text x=\"398\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">l&#x27;heure</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Latence 240 ms,</text><text x=\"556\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">coût réduit</text></svg>",
+          "alt": "Passage d'un modèle de pointe facturé au jeton à un petit modèle dédié sur GPU loués.",
+          "caption": "La baisse des coûts combine un modèle plus petit et un mode de facturation différent."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le contexte est à noter : Canva, grand client d'AWS, a annoncé séparément que 22 % de ses effectifs seraient licenciés ou déplacés, ce que l'article présente comme une autre mesure de réduction des coûts sans lien démontré avec ce projet."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🗂️",
+              "title": "Une plateforme de contenus",
+              "text": "Modérer automatiquement de gros volumes d'images ou de textes selon une grille de critères fixes avec un petit modèle spécialisé."
+            },
+            {
+              "icon": "🧾",
+              "title": "Une équipe finance",
+              "text": "Comparer le coût mensuel d'un appel au jeton avec celui d'une capacité GPU réservée, selon le taux d'utilisation réel."
+            },
+            {
+              "icon": "⏱️",
+              "title": "Un responsable produit",
+              "text": "Viser une latence sous la seconde pour une fonction interactive, ce que permet souvent un modèle de petite taille hébergé près des données."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2023",
+              "text": "Matériel Nvidia de génération Lovelace encore utilisé par Canva pour certaines charges."
+            },
+            {
+              "label": "3 décembre 2026",
+              "text": "Publication des chiffres de Canva et de l'analyse de The Register."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'intérêt de cet exemple n'est pas le pourcentage, mais la méthode : lorsqu'une tâche est répétitive et bien bornée, un petit modèle ajusté peut remplacer un modèle généraliste. Le revers est organisationnel : il faut des équipes capables d'entraîner, d'évaluer et d'exploiter ce modèle, et de vérifier que la qualité ne se dégrade pas, point que les chiffres publiés ne documentent pas.",
+            "Dans un à trois ans, on peut penser que les entreprises à gros volumes répartiront leurs charges entre modèles de pointe pour les cas complexes et petits modèles spécialisés pour le reste. Cette bascule dépendra moins des modèles que du taux d'occupation des GPU : une machine louée à l'heure et peu utilisée coûte vite plus cher qu'un paiement au jeton."
+          ],
+          "verdict": "Une économie plausible mais partiellement documentée : tout dépend du volume et du taux d'utilisation."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 3,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(0,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"230\" y=\"110\" width=\"180\" height=\"140\" rx=\"14\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\"/><rect x=\"275\" y=\"150\" width=\"90\" height=\"60\" rx=\"8\" fill=\"#fff\" opacity=\".85\"/><path d=\"M260 110V80M320 110V80M380 110V80M260 250V280M320 250V280M380 250V280M230 150H200M230 210H200M410 150H440M410 210H440\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>"
+      }
+    },
+    {
+      "id": "amazon-ergo-modele-poids-ouverts-licence",
+      "category": "ia",
+      "icon": "🧠",
+      "importance": 4,
+      "title": "Amazon revient dans la course avec Ergo, un modèle à poids ouverts de 1,1 billion de paramètres sous licence restrictive",
+      "summary": "Ergo-1.0 est un modèle à mélange d'experts proposé sur Amazon Bedrock et en téléchargement sur Hugging Face. Amazon revendique des performances proches des meilleurs modèles fermés, ce que les évaluations indépendantes citées nuancent.",
+      "tags": [
+        "IA",
+        "Amazon",
+        "poids ouverts",
+        "Bedrock",
+        "licence"
+      ],
+      "sourceDate": "2026-12-02",
+      "sources": [
+        {
+          "title": "Amazon is back in the LLM race with open-weights Ergo",
+          "url": "https://www.theregister.com/ai-and-ml/2026/12/02/amazon-is-back-in-the-llm-race-with-open-weights-ergo/5313855",
+          "publisher": "The Register"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Amazon revient sur le terrain des grands modèles de langage avec **Ergo-1.0**, présenté le 2 décembre 2026 comme un modèle à poids ouverts. Le fabricant le qualifie du plus performant de sa catégorie proposé par une entreprise américaine. Si les poids sont bien téléchargeables, la licence encadre certains usages commerciaux, ce qui invite à nuancer le terme « ouvert »."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que l'on sait du modèle"
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Architecture",
+              "value": "mélange d'experts, 1,1 billion de paramètres au total, environ 55 milliards actifs par jeton"
+            },
+            {
+              "label": "Contexte",
+              "value": "1 million de jetons en entrée, 128 000 jetons en sortie maximale"
+            },
+            {
+              "label": "Disponibilité",
+              "value": "Amazon Bedrock (plus de 400 jetons par seconde annoncés) et poids sur Hugging Face"
+            },
+            {
+              "label": "Tarif sur Bedrock",
+              "value": "1 dollar par million de jetons en entrée, 3 dollars en sortie, selon Amazon"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon Amazon, Ergo serait 50 % plus rapide et 10 % moins cher que Kimi K3.1 Pro, et 3,5 fois plus rapide pour un dixième du coût par rapport à Opus 5.5. Ce sont des affirmations de l'éditeur. Les mesures indépendantes citées par The Register sont plus mesurées : Artificial Analysis lui attribue 38 sur son indice d'intelligence, contre 47 pour Kimi K3.1 Pro, et Ergo met en moyenne 14,1 minutes et coûte 1,64 dollar par tâche, derrière GPT-6.2 Sol sur ces deux mesures. Amazon reconnaît lui-même qu'il n'égale pas les derniers modèles fermés, même s'il s'en dit proche."
+        },
+        {
+          "type": "heading",
+          "text": "Une licence qui n'est pas totalement ouverte"
+        },
+        {
+          "type": "paragraph",
+          "text": "L'*Amazon Ergo-1.0 Open-Weights License* impose aux fournisseurs de modèle en tant que service dont le chiffre d'affaires brut cumulé, filiales comprises, dépasse 20 millions de dollars sur douze mois glissants d'obtenir un accord écrit distinct avec Amazon. Les autres usages commerciaux en sont exemptés. Il est par ailleurs interdit de tenter de rétroconcevoir le modèle ou de reconstituer ses données d'entraînement. Pour une entreprise qui l'utilise en interne, la contrainte est faible ; pour un concurrent qui voudrait revendre l'accès au modèle, elle est réelle."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" role=\"img\"><rect width=\"640\" height=\"190\" rx=\"16\" fill=\"#f4f6fd\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1f2a44\">Ergo-1.0 : ouvert, mais encadré</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"84\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Poids sur</text><text x=\"84\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Hugging Face</text><path d=\"M153 110 H173\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M173 104 L177 110 L173 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"242\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Usage interne</text><text x=\"242\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">libre</text><path d=\"M310 110 H330\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M330 104 L334 110 L330 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"398\" y=\"83\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Revente en</text><text x=\"398\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">service au-delà</text><text x=\"398\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">de 20 M$ :</text><text x=\"398\" y=\"137\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">accord Amazon</text><path d=\"M467 110 H487\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><path d=\"M487 104 L491 110 L487 116\" fill=\"none\" stroke=\"#4c5fd5\" stroke-width=\"3\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"96\" rx=\"12\" fill=\"#e3e8fb\" stroke=\"#4c5fd5\" stroke-width=\"2\"/><text x=\"556\" y=\"101\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">Rétroconception</text><text x=\"556\" y=\"119\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"#1f2a44\">interdite</text></svg>",
+          "alt": "Quatre éléments de la licence : poids disponibles, usage interne libre, accord requis pour la revente au-delà de 20 millions de dollars, rétroconception interdite.",
+          "caption": "Les poids sont publics, mais la revente à grande échelle reste soumise à Amazon."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les gains de performance sont attribués en partie à la recette d'entraînement et à une conception conjointe avec les puces Trainium d'Amazon, dont les détails ne sont pas publiés. Amazon affirme aussi n'avoir pas entraîné le modèle sur les questions de ses évaluations, une assurance difficile à vérifier de l'extérieur. D'autres versions sont prévues l'an prochain."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏦",
+              "title": "Une entreprise soumise à des contraintes de confidentialité",
+              "text": "Déployer le modèle dans son propre environnement pour traiter des documents sensibles sans les envoyer à un fournisseur."
+            },
+            {
+              "icon": "🧪",
+              "title": "Un laboratoire de recherche",
+              "text": "Ajuster les poids sur un corpus spécialisé et comparer le résultat à un modèle fermé sur ses propres tests."
+            },
+            {
+              "icon": "☁️",
+              "title": "Une équipe produit",
+              "text": "Utiliser Bedrock pour un déploiement rapide, en comparant coût et latence à d'autres modèles proposés au catalogue."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2 décembre 2026",
+              "text": "Présentation d'Ergo-1.0, sur Bedrock et Hugging Face."
+            },
+            {
+              "label": "2027",
+              "text": "D'autres versions sont prévues, selon Amazon."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Pour les clients, la bonne nouvelle est la concurrence : un modèle de cette taille, disponible à 1 et 3 dollars le million de jetons, tire les prix vers le bas. La réserve tient à la communication : « le plus performant des modèles ouverts américains » est une formule d'éditeur, et les mesures indépendantes montrent un écart avec les meilleurs modèles chinois et fermés.",
+            "Dans un à trois ans, la question portera moins sur le score que sur la licence et l'intégration : un modèle conçu avec ses puces et proposé sur sa propre plateforme est aussi un moyen, pour Amazon, d'attirer les clients vers son cloud. Les poids ouverts deviennent un argument commercial autant qu'un choix de principe."
+          ],
+          "verdict": "Un modèle crédible et bon marché, mais plus fermé que son nom ne le dit."
+        }
+      ],
+      "publishedAt": "2026-12-03T10:16:45+01:00",
+      "readingMinutes": 3,
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,30%)\"/><stop offset=\"1\" stop-color=\"hsl(0,72%,48%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linejoin=\"round\"><path d=\"M320 70 L400 110 V200 L320 240 L240 200 V110 Z\"/><path d=\"M240 110 L320 150 L400 110M320 150V240\"/></g><circle cx=\"130\" cy=\"260\" r=\"14\" fill=\"#fff\"/><circle cx=\"510\" cy=\"90\" r=\"14\" fill=\"#fff\"/><path d=\"M130 260 L240 200M400 110 L510 90\" stroke=\"#fff\" stroke-width=\"5\" stroke-dasharray=\"10 8\"/></svg>"
+      }
+    }
+  ]
+}
