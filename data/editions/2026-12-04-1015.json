@@ -1,0 +1,731 @@
+{
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T10:15:26+01:00",
+  "title": "Tech : Zimbra et ses failles persistantes, interdiction britannique des rançons, Chrome et Cloudflare face au post-quantique, Prelude 9B",
+  "summary": "Une édition centrée sur la sécurité et l'IA ouverte : cinq failles Zimbra sans correctif, le projet britannique d'interdire le paiement des rançons au secteur public, le calendrier post-quantique de Chrome et de Cloudflare, et deux jalons des modèles ouverts.",
+  "highlights": [
+    "Zimbra : un accès loginAs survit à la réinitialisation du mot de passe, cinq failles restent sans correctif.",
+    "Royaume-Uni : projet d'interdiction de payer les rançons pour le secteur public, avec signalement sous 72 heures.",
+    "Chrome rejettera les AC à clé ECDSA P-256 le 15 mars 2027 ; Cloudflare vise le tout post-quantique fin 2027.",
+    "Prelude 9B : premier modèle de base d'OpenEuroLLM, sous licence Apache 2.0.",
+    "Selon Raschka, les modèles ouverts ont de deux à six mois de retard."
+  ],
+  "schemaVersion": "1.0",
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "zimbra-loginas-persistance-rapid7",
+      "category": "cybersecurite",
+      "icon": "📧",
+      "importance": 5,
+      "title": "Zimbra : Rapid7 détaille neuf failles dont cinq sans correctif, avec un accès aux boîtes qui survit au changement de mot de passe",
+      "summary": "Selon Rapid7, la suite de collaboration Zimbra présente une technique de persistance fondée sur le droit « loginAs » : un accès accordé à un compte contrôlé par l'attaquant reste valable après la réinitialisation du mot de passe de la victime. La version 10.1.22 ne corrige aucune de ces failles.",
+      "tags": [
+        "Zimbra",
+        "Rapid7",
+        "XSS",
+        "messagerie",
+        "persistance"
+      ],
+      "sourceDate": "2026-12-04",
+      "publishedAt": "2026-12-04T10:15:26+01:00",
+      "readingMinutes": 5,
+      "sources": [
+        {
+          "title": "New Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
+          "url": "https://thehackernews.com/2026/12/new-unpatched-zimbra-flaw-lets-hackers.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"120\">📧</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les administrateurs de messageries Zimbra Collaboration Suite ont de quoi s'inquiéter : selon une publication de Rapid7 relayée par The Hacker News le 4 décembre 2026, neuf vulnérabilités ont été documentées, dont cinq sans correctif public. La plus préoccupante n'est pas la plus spectaculaire sur le papier : il s'agit d'une technique de persistance qui permet de conserver l'accès à la boîte d'une victime même après un changement de mot de passe et la révocation de ses sessions."
+        },
+        {
+          "type": "heading",
+          "text": "Le droit « loginAs » détourné"
+        },
+        {
+          "type": "paragraph",
+          "text": "Zimbra propose un droit de boîte aux lettres nommé `loginAs`, qui permet à un compte d'ouvrir la boîte d'un autre utilisateur avec ses propres identifiants. D'après Rapid7, un script exécuté dans la session webmail d'une victime peut accorder ce droit à un compte local contrôlé par l'attaquant. Comme celui-ci se connecte ensuite avec ses propres identifiants, son accès ne dépend ni de la session ni du mot de passe de la victime. Le rapport l'exprime ainsi : les changements de mot de passe et les révocations de session ne suffisent pas à y mettre fin."
+        },
+        {
+          "type": "paragraph",
+          "text": "La version 10.1.20, publiée le 20 juillet, avait bloqué le principal chemin d'attribution de ce droit. Mais un chemin plus ancien continuait d'accepter la même opération. Ce contournement, suivi sous la référence CVE-2026-137843 et noté 8,1 sur 10, ne dispose d'aucun correctif annoncé. Dans les essais de Rapid7, l'interface Classic n'affichait pas non plus cette délégation dans la vue des délégués, ce qui complique la détection."
+        },
+        {
+          "type": "heading",
+          "text": "Un point d'entrée par scripts intersites"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour poser cette délégation, il faut d'abord exécuter du code dans la session de la victime. Quatre failles de scripts intersites (XSS) stockés, chacune notée 9,3, y pourvoient dans les clients web Classic et Modern : un courriel ou une invitation de calendrier piégés suffisent lorsque l'utilisateur interagit avec eux. Trois de ces quatre failles ont été corrigées dans la version 10.1.21 du 24 septembre. La quatrième (CVE-2026-93648), qui touche le planificateur de l'interface Classic, reste ouverte : elle se déclenche quand un destinataire dont le calendrier de groupe est activé ouvre une invitation et choisit « Proposer un autre horaire »."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Persistance loginAs",
+              "value": "CVE-2026-137843, CVSS 8,1, aucun correctif listé"
+            },
+            {
+              "label": "XSS stockés",
+              "value": "4 failles notées 9,3 ; 3 corrigées en 10.1.21, 1 ouverte (CVE-2026-93648)"
+            },
+            {
+              "label": "Falsification de calendrier",
+              "value": "3 failles notées 5,3 (CVE-2026-93627, -93628, -93629), sans interaction ni compte"
+            },
+            {
+              "label": "Versions concernées",
+              "value": "10.1.0 à 10.1.21 selon les fiches CVE du planificateur et de la délégation"
+            },
+            {
+              "label": "Version 10.1.22",
+              "value": "correctifs de cinq failles du proxy NGINX embarqué, rien sur les trouvailles de Rapid7"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Fausses invitations sans aucune action"
+        },
+        {
+          "type": "paragraph",
+          "text": "Trois autres failles, notées 5,3, permettent à un expéditeur extérieur de faire traiter automatiquement de faux messages iCalendar à la réception. L'une permet d'annuler ou de modifier une réunion existante, une autre de falsifier la réponse d'un participant, la troisième d'insérer une fausse réunion en usurpant l'organisateur, lorsque l'insertion automatique des invitations est activée. Leur gravité est moindre, mais elles peuvent servir à des manœuvres d'ingénierie sociale crédibles."
+        },
+        {
+          "type": "paragraph",
+          "text": "Rapid7 indique avoir signalé plus de 80 vulnérabilités à l'éditeur depuis avril et avoir rendu public du code de démonstration pour les neuf trouvailles. Deux autres volets de cette série sont annoncés pour les 9 et 16 décembre. À titre de contexte, une autre faille de Zimbra (CVE-2026-73570, injection de commandes dans la supervision SNMP) a déjà été exploitée pour déposer des webshells ; elle ne fait pas partie de cette étude."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🛡️",
+              "title": "Administrateur d'un Zimbra auto-hébergé",
+              "text": "Il passe à la version 10.1.22, puis examine la liste de contrôle d'accès de chaque boîte pour repérer des droits loginAs qu'il n'a pas attribués lui-même."
+            },
+            {
+              "icon": "🚨",
+              "title": "Équipe de réponse à incident",
+              "text": "Après une compromission supposée, elle ne se contente pas de réinitialiser les mots de passe : elle recherche et supprime les délégations suspectes et surveille les connexions inhabituelles."
+            },
+            {
+              "icon": "🏫",
+              "title": "Établissement public avec messagerie interne",
+              "text": "Il limite temporairement l'affichage des invitations de calendrier externes et sensibilise ses agents aux messages inattendus en attendant les correctifs."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "20 juillet 2026",
+              "text": "Zimbra 10.1.20 bloque le principal chemin d'attribution du droit loginAs."
+            },
+            {
+              "label": "24 septembre 2026",
+              "text": "La version 10.1.21 corrige trois des quatre XSS stockés."
+            },
+            {
+              "label": "4 décembre 2026",
+              "text": "Publication de la 10.1.22, sans correctif pour les trouvailles de Rapid7."
+            },
+            {
+              "label": "9 et 16 décembre 2026",
+              "text": "Deux volets supplémentaires de la série de Rapid7 sont annoncés."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'intérêt de cette étude est de rappeler qu'un compte compromis n'est pas « réparé » par une simple réinitialisation. Quand une fonction de délégation survit au changement de mot de passe, la remédiation doit porter sur les droits eux-mêmes, et peu d'équipes pensent à les auditer. Publier du code de démonstration alors que cinq failles restent ouvertes place toutefois les défenseurs dans une situation inconfortable.",
+            "D'ici un ou deux ans, on peut raisonnablement attendre que les éditeurs de messageries traitent les droits de délégation comme des secrets à journaliser et à expirer. En attendant, l'auto-hébergement d'une messagerie suppose une veille et un durcissement réguliers que toutes les organisations ne peuvent pas assurer : c'est un argument de plus pour examiner des offres gérées."
+          ],
+          "verdict": "Une réinitialisation de mot de passe ne suffit plus : il faut auditer les droits de délégation."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Mettez Zimbra à jour, auditez les droits `loginAs` de chaque boîte et ne considérez pas un compte comme assaini après un simple changement de mot de passe. Les détails techniques proviennent de Rapid7, rapportés par The Hacker News."
+        }
+      ]
+    },
+    {
+      "id": "royaume-uni-interdiction-rancons-secteur-public",
+      "category": "cybersecurite",
+      "icon": "🏥",
+      "importance": 4,
+      "title": "Rançongiciels : le Royaume-Uni veut interdire aux hôpitaux, écoles et opérateurs d'infrastructures critiques de payer les rançons",
+      "summary": "Le gouvernement britannique prévoit d'interdire le paiement de rançons aux organismes publics et aux infrastructures nationales critiques, et d'imposer un signalement des attaques sous 72 heures. Le dispositif, adossé à 90 millions de livres, doit être détaillé dans le plan national d'action cyber attendu en décembre.",
+      "tags": [
+        "rançongiciel",
+        "Royaume-Uni",
+        "NCSC",
+        "réglementation",
+        "infrastructures critiques"
+      ],
+      "sourceDate": "2026-12-04",
+      "publishedAt": "2026-12-04T10:15:26+01:00",
+      "readingMinutes": 5,
+      "sources": [
+        {
+          "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
+          "url": "https://thehackernews.com/2026/12/uk-to-ban-hospitals-schools-and.html",
+          "publisher": "The Hacker News"
+        }
+      ],
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"120\">🏥</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le Royaume-Uni s'apprête à franchir un cap que peu de pays ont osé : interdire à certaines organisations de payer les groupes de rançongiciels. Selon The Hacker News, qui s'appuie sur les annonces du gouvernement britannique, la mesure viserait les organismes du secteur public (hôpitaux, collectivités, écoles) et les opérateurs d'infrastructures nationales critiques. Il s'agit d'une annonce de projet : aucun texte définitif ni date d'entrée en vigueur n'ont été précisés."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que prévoit le projet"
+        },
+        {
+          "type": "paragraph",
+          "text": "L'objectif affiché est de réduire l'intérêt financier des attaques, en supprimant le débouché lucratif que représentent des cibles dont l'arrêt d'activité met des vies ou des services essentiels en danger. L'interdiction s'accompagnerait d'obligations de déclaration : les entités concernées devraient signaler une attaque sous 72 heures après sa découverte, puis remettre un rapport détaillé au bout de 28 jours. Les entreprises privées de taille moyenne ou grande seraient aussi tenues de déclarer les attaques."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les organisations hors du périmètre de l'interdiction devraient, elles, informer le gouvernement dans les 24 heures suivant un éventuel paiement de rançon. Les petites structures non soumises à l'obligation seraient simplement encouragées à signaler les incidents. Ces mesures sont rattachées à une déclaration écrite au Parlement datée du 3 décembre 2026 et au futur plan national d'action cyber, attendu plus tard en décembre."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Périmètre de l'interdiction",
+              "value": "secteur public et opérateurs d'infrastructures nationales critiques"
+            },
+            {
+              "label": "Délais de signalement",
+              "value": "72 heures, puis rapport détaillé à 28 jours"
+            },
+            {
+              "label": "Hors périmètre",
+              "value": "notification sous 24 heures en cas de paiement"
+            },
+            {
+              "label": "Financement annoncé",
+              "value": "90 millions de livres (environ 116,5 millions de dollars) pour l'accès des PME aux services du NCSC"
+            },
+            {
+              "label": "Éléments non précisés",
+              "value": "sanctions, date d'entrée en vigueur, définition exacte des entreprises « moyennes » et « grandes »"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Un contexte chiffré"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le gouvernement indique que les cyberattaques coûtent près de 15 milliards de livres par an aux organisations britanniques et qu'il a sanctionné 63 cybercriminels russophones depuis 2024. Le ministre de la sécurité, Dan Jarvis, affirme que le plan doit mettre fin à ce qu'il qualifie de racket. Plus de 300 organisations ont par ailleurs déclaré une attaque au cours de l'année écoulée via l'initiative Report Fraud."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les données d'activité citées par la source donnent la mesure du phénomène : plus de 1 100 attaques de rançongiciel recensées en novembre 2026, contre 1 040 en octobre, avec les groupes N0n (124 revendications), The Gentlemen (116), INC (82) et Qilin (78) en tête. Les États-Unis concentrent 543 de ces cas, devant le Canada (60), l'Allemagne (49) et le Royaume-Uni (35)."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏥",
+              "title": "Un hôpital victime d'une attaque",
+              "text": "Plutôt que de négocier, il active son plan de continuité, déclare l'incident dans les 72 heures et s'appuie sur les experts du NCSC pour restaurer ses systèmes."
+            },
+            {
+              "icon": "🏫",
+              "title": "Une collectivité locale",
+              "text": "Elle sait à l'avance qu'elle ne pourra pas payer, ce qui l'incite à investir dans des sauvegardes hors ligne testées régulièrement."
+            },
+            {
+              "icon": "🏭",
+              "title": "Une entreprise privée de taille moyenne",
+              "text": "Hors interdiction, elle doit tout de même déclarer l'attaque et, si elle paie, le notifier sous 24 heures, ce qui suppose une procédure interne de crise claire."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2024",
+              "text": "Début des sanctions britanniques contre des cybercriminels russophones, au nombre de 63 depuis."
+            },
+            {
+              "label": "3 décembre 2026",
+              "text": "Déclaration écrite au Parlement sur les obligations de signalement."
+            },
+            {
+              "label": "Décembre 2026",
+              "text": "Présentation attendue du plan national d'action cyber."
+            },
+            {
+              "label": "Après la consultation",
+              "text": "Calendrier et sanctions à préciser dans un texte législatif."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Interdire de payer présente une logique cohérente : si les victimes les plus sensibles ne paient plus, la rentabilité baisse. Mais la mesure place un hôpital paralysé devant un dilemme moral et pratique, notamment si des données de patients sont menacées. Sans financement de la résilience et sans sanction proportionnée, l'interdiction peut pousser à payer en cachette. Le volet signalement, lui, apporte une vraie visibilité aux autorités.",
+            "À un horizon de un à trois ans, l'efficacité dépendra de la capacité des organismes à restaurer rapidement leurs systèmes. Les attaquants pourraient aussi se reporter vers des cibles privées non couvertes. D'autres États, dont la France, observeront sans doute ce dispositif avant de choisir leur propre voie."
+          ],
+          "verdict": "Une interdiction crédible exige de financer la résilience, pas seulement de punir le paiement."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Il s'agit d'un projet gouvernemental britannique, pas d'une règle en vigueur, et il ne concerne pas la France. Les détails (sanctions, entrée en vigueur) restent à publier."
+        }
+      ]
+    },
+    {
+      "id": "chrome-p256-cloudflare-post-quantique-2027",
+      "category": "web",
+      "icon": "🔒",
+      "importance": 5,
+      "title": "HTTPS : Chrome cessera de faire confiance aux autorités à clé ECDSA P-256 en mars 2027 et Cloudflare avance son virage post-quantique à 2027",
+      "summary": "Deux annonces rapprochent l'échéance de la cryptographie post-quantique sur le web : Chrome prévoit de ne plus reconnaître les autorités de certification à clé ECDSA P-256 à partir du 15 mars 2027, et Cloudflare ramène de 2029 à 2027 son objectif d'être entièrement post-quantique.",
+      "tags": [
+        "HTTPS",
+        "Chrome",
+        "Cloudflare",
+        "post-quantique",
+        "certificats",
+        "ML-KEM"
+      ],
+      "sourceDate": "2026-12-03",
+      "publishedAt": "2026-12-04T10:15:26+01:00",
+      "readingMinutes": 6,
+      "sources": [
+        {
+          "title": "Keeping HTTPS Connections Safe in Chrome",
+          "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+          "publisher": "Google"
+        },
+        {
+          "title": "Cloudflare : projet « Quantum Leap »",
+          "url": "https://blog.cloudflare.com/project-quantum-leap/",
+          "publisher": "Cloudflare"
+        }
+      ],
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(235,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"120\">🔒</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "En quelques jours, les acteurs les plus influents de l'infrastructure web ont publié des calendriers qui bousculent les habitudes en matière de chiffrement. Google a annoncé que Chrome retirerait sa confiance aux autorités de certification (AC) dont la clé repose sur ECDSA P-256, tandis que Cloudflare a avancé de 2029 à 2027 la date à laquelle l'ensemble de ses produits devra être post-quantique. Ces annonces font suite à la déclaration commune de la NSA, de la CISA et du bureau du directeur national de la cybersécurité américain, qui évoque des découvertes ayant un effet sur la sécurité de certaines cryptographies actuellement utilisées, sans menace « immédiate et généralisée »."
+        },
+        {
+          "type": "heading",
+          "text": "Chrome : l'échéance du 15 mars 2027"
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon l'article publié le 3 décembre 2026, Chrome prévoit de ne plus faire confiance aux clés d'AC ECDSA P-256 (secp256r1) à compter du 15 mars 2027. Les sites dont les certificats remontent à une telle AC afficheraient alors, par défaut, une page d'avertissement plein écran. Les exploitants doivent donc vérifier chaque certificat de leur chaîne et, en cas de clé P-256 au niveau de l'AC, obtenir un remplacement auprès de leur autorité ou de leur hébergeur avant cette date. Google précise avoir contacté toutes les AC concernées."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le billet recommande aussi d'abandonner ECDSA P-256 pour les clés des serveurs eux-mêmes et d'activer l'échange de clés hybride ML-KEM (X25519MLKEM768). La migration complète passera par l'authentification post-quantique, avec les certificats à arbres de Merkle (MTC), que Chrome prévoit de prendre en charge dès le début de 2027 ; l'essentiel des autres navigateurs ont annoncé les soutenir."
+        },
+        {
+          "type": "heading",
+          "text": "Cloudflare : tout post-quantique d'ici fin 2027"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cloudflare indique que 73 % des connexions générées par des navigateurs vers son réseau sont déjà chiffrées avec des algorithmes post-quantiques, une protection active par défaut pour les visiteurs depuis 2022. Le chantier vise désormais l'authentification : prouver l'identité du serveur est devenu plus urgent que prévu, car le renouvellement des certificats à l'échelle d'Internet peut prendre des années. L'entreprise reconnaît que la tâche mobilise toutes ses équipes et dépend de partenaires extérieurs (organismes de normalisation, fournisseurs, projets libres)."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 250\" font-family=\"system-ui,sans-serif\"><rect width=\"600\" height=\"250\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"300\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Calendrier de la transition post-quantique</text><line x1=\"50\" y1=\"130\" x2=\"550\" y2=\"130\" stroke=\"#5b6b82\" stroke-width=\"3\"/><g fill=\"#1f6feb\"><circle cx=\"90\" cy=\"130\" r=\"9\"/><circle cx=\"230\" cy=\"130\" r=\"9\"/><circle cx=\"370\" cy=\"130\" r=\"9\"/><circle cx=\"510\" cy=\"130\" r=\"9\"/></g><g font-size=\"12\" fill=\"#1b2433\" text-anchor=\"middle\"><text x=\"90\" y=\"105\" font-weight=\"700\">Fin 2026</text><text x=\"90\" y=\"160\">AC interne de</text><text x=\"90\" y=\"176\">Cloudflare prête</text><text x=\"230\" y=\"105\" font-weight=\"700\">T1 2027</text><text x=\"230\" y=\"160\">Premiers certificats</text><text x=\"230\" y=\"176\">MTC gratuits</text><text x=\"370\" y=\"105\" font-weight=\"700\">15 mars 2027</text><text x=\"370\" y=\"160\">Chrome rejette les AC</text><text x=\"370\" y=\"176\">à clé ECDSA P-256</text><text x=\"510\" y=\"105\" font-weight=\"700\">Fin 2027</text><text x=\"510\" y=\"160\">Cloudflare 100 %</text><text x=\"510\" y=\"176\">post-quantique</text></g><text x=\"300\" y=\"225\" text-anchor=\"middle\" font-size=\"11\" fill=\"#445066\">Sources : Google, Cloudflare (annonces de décembre 2026)</text></svg>",
+          "alt": "Frise des échéances : fin 2026, premier trimestre 2027, 15 mars 2027 et fin 2027.",
+          "caption": "Les échéances annoncées par Google et Cloudflare se concentrent sur 2027."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Part post-quantique côté Cloudflare",
+              "value": "environ 73 % des connexions de navigateurs"
+            },
+            {
+              "label": "Chrome",
+              "value": "rejet des AC ECDSA P-256 à partir du 15 mars 2027"
+            },
+            {
+              "label": "Cloudflare T1 2027",
+              "value": "émission de certificats MTC prévue, gratuits"
+            },
+            {
+              "label": "Cloudflare T2 2027",
+              "value": "JWT, TLS et SSH post-quantiques côté interfaces"
+            },
+            {
+              "label": "Fin 2027",
+              "value": "produits et infrastructure internes entièrement post-quantiques"
+            }
+          ]
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🌍",
+              "title": "Responsable d'un site e-commerce",
+              "text": "Il demande à son autorité de certification quelle clé elle utilise et planifie un remplacement de certificat bien avant mars 2027."
+            },
+            {
+              "icon": "🛠️",
+              "title": "Administrateur d'une infrastructure interne",
+              "text": "Il inventorie ses AC privées et ses serveurs en ECDSA P-256 et teste l'échange hybride X25519MLKEM768 sur ses frontaux."
+            },
+            {
+              "icon": "📱",
+              "title": "Éditeur d'application mobile",
+              "text": "Il vérifie que les connexions de son application ne s'appuient pas sur un épinglage de certificat incompatible avec un changement d'autorité."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2016-2017",
+              "text": "Cloudflare commence ses travaux sur le post-quantique et publie du code libre."
+            },
+            {
+              "label": "2019",
+              "text": "Début de la migration de TLS vers le chiffrement post-quantique."
+            },
+            {
+              "label": "2022",
+              "text": "Chiffrement post-quantique activé par défaut pour les visiteurs ; refonte du WebPKI."
+            },
+            {
+              "label": "2027",
+              "text": "Calendrier de Chrome (15 mars) et de Cloudflare (fin d'année)."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Ces deux annonces envoient un message net : la migration cryptographique n'est plus un exercice de laboratoire. Le plus fort, c'est la date butoir de Chrome, qui transforme un risque abstrait en tâche d'inventaire concrète pour chaque exploitant. Le plus fragile, c'est l'hétérogénéité du parc : appareils embarqués, AC privées et applications anciennes ne suivront pas au même rythme.",
+            "À un horizon de un à trois ans, les certificats MTC devraient devenir courants, ce qui allégera les poignées de main TLS mais obligera à revoir les outils d'émission et de supervision. Le risque est une transition en deux vitesses, avec les grandes plateformes prêtes et de nombreux sites mal préparés."
+          ],
+          "verdict": "Mars 2027 est assez proche pour qu'il faille faire l'inventaire de ses certificats dès maintenant."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Vérifiez la clé de l'autorité de certification de votre chaîne avant le 15 mars 2027. Ces calendriers sont des annonces d'éditeurs : ils peuvent évoluer, et la déclaration américaine invoquée ne concerne pas directement la France."
+        }
+      ]
+    },
+    {
+      "id": "prelude-9b-openeurollm",
+      "category": "ia",
+      "icon": "🇪🇺",
+      "importance": 4,
+      "title": "Prelude 9B : le consortium OpenEuroLLM publie son premier modèle de base européen, entièrement sous licence Apache 2.0",
+      "summary": "Entraîné sur environ 10 000 milliards de jetons dans 35 langues, Prelude 9B est un modèle de base texte seul dont les poids, les données d'entraînement et le code sont ouverts. Il n'est pas encore adapté à la conversation : une version post-entraînée est attendue dans quelques semaines.",
+      "tags": [
+        "IA",
+        "modèle ouvert",
+        "OpenEuroLLM",
+        "Europe",
+        "multilingue",
+        "Apache 2.0"
+      ],
+      "sourceDate": "2026-12",
+      "publishedAt": "2026-12-04T10:15:26+01:00",
+      "readingMinutes": 5,
+      "sources": [
+        {
+          "title": "Prelude : annonce du premier modèle OpenEuroLLM",
+          "url": "https://openeurollm.eu/blog/prelude-announcement",
+          "publisher": "OpenEuroLLM"
+        }
+      ],
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(345,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"120\">🇪🇺</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le consortium OpenEuroLLM, cofinancé par le programme Europe numérique de l'Union européenne, vient de publier Prelude 9B, présenté comme « la première note d'une nouvelle famille de modèles ». Il s'agit d'un modèle de base dense, uniquement textuel, d'environ 9 milliards de paramètres. La page d'annonce ne donne pas de date précise, mais le projet a été remonté parmi les sujets les plus discutés de Hacker News début décembre 2026."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que contient le modèle"
+        },
+        {
+          "type": "paragraph",
+          "text": "Prelude suit de près l'architecture de Qwen 3 : décodeur dense, 36 couches, plongements non liés, encodage de position RoPE et planification d'apprentissage WSD. Il a été entraîné sur le supercalculateur Leonardo, au centre CINECA, avec 1 024 GPU et environ 10 000 milliards de jetons. Son tokeniseur, entraîné par l'équipe, couvre les langues européennes avec un vocabulaire de 256 000 entrées (une variante à 128 000 existe). Le contexte, de 4 000 jetons à l'entraînement, a été étendu à 256 000."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les données couvrent 35 langues et proviennent de corpus comme DCLM, Nemotron-CC, FinePDFs, HPLT 3.0, Starcoder, MegaMath ou FineMath. Environ 80 % du mélange est composé d'anglais, de mathématiques et de code, et 20 % d'autres langues. Les évaluations publiées placent Prelude parmi les modèles ouverts les plus solides sur des tests multilingues tels que Belebele, Global MMLU, INCLUDE ou xHellaSwag, et à un niveau comparable à celui de modèles entièrement ouverts de taille voisine sur des tests anglophones décontaminés."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Taille et architecture",
+              "value": "modèle dense, environ 9 milliards de paramètres, 36 couches"
+            },
+            {
+              "label": "Entraînement",
+              "value": "1 024 GPU sur Leonardo, environ 10 000 milliards de jetons"
+            },
+            {
+              "label": "Langues",
+              "value": "35 langues, tokeniseur de 256 000 entrées"
+            },
+            {
+              "label": "Contexte",
+              "value": "étendu à 256 000 jetons"
+            },
+            {
+              "label": "Licence",
+              "value": "Apache 2.0 : poids, points de contrôle, données, code, journaux et évaluations"
+            },
+            {
+              "label": "Formats",
+              "value": "transformers, vLLM et SGLang"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Des limites assumées"
+        },
+        {
+          "type": "paragraph",
+          "text": "Les auteurs précisent que le modèle n'est ni adapté aux instructions, ni aligné, ni filtré pour la sécurité : il ne sait pas refuser ni converser et ne doit pas servir de robot conversationnel sans réglage supplémentaire. Ses performances sont meilleures dans les langues bien dotées, sa connaissance s'arrête fin 2025 et il n'a ni accès au temps réel ni outils. Il est destiné à la recherche, pas à des décisions à enjeu élevé. Une version instruite est annoncée « dans les prochaines semaines », et les données de la phase de recuit sont encore en cours de préparation."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🔬",
+              "title": "Laboratoire universitaire",
+              "text": "Il reprend les points de contrôle intermédiaires pour étudier comment les capacités apparaissent au fil de l'entraînement, ce que les modèles fermés rendent impossible."
+            },
+            {
+              "icon": "🏛️",
+              "title": "Administration souhaitant un modèle maîtrisé",
+              "text": "Elle teste Prelude après réglage sur ses propres documents, en vérifiant la provenance des données et la licence."
+            },
+            {
+              "icon": "🌐",
+              "title": "Éditeur de logiciels multilingues",
+              "text": "Il affine le modèle pour une langue européenne moins bien servie par les modèles anglo-centrés, par exemple le finnois ou le norvégien."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Projet OpenEuroLLM",
+              "text": "Lancement d'un consortium européen cofinancé par le programme Europe numérique."
+            },
+            {
+              "label": "Fin 2025",
+              "text": "Date limite des connaissances du modèle."
+            },
+            {
+              "label": "Décembre 2026",
+              "text": "Publication de Prelude 9B et de ses données de pré-entraînement."
+            },
+            {
+              "label": "Dans quelques semaines",
+              "text": "Version post-entraînée annoncée par les auteurs."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Le point le plus intéressant n'est pas le score, mais la transparence : publier les données, les points de contrôle et les journaux d'entraînement donne enfin à la recherche européenne un socle reproductible. En revanche, un modèle de 9 milliards de paramètres calqué sur une architecture chinoise ne règle pas la question de la souveraineté : il montre surtout qu'il est possible de rattraper le niveau des modèles ouverts de cette taille.",
+            "Dans un à trois ans, la valeur dépendra de l'écosystème : modèles instruits, outils d'évaluation, adaptation par langue. Si le consortium tient son calendrier et élargit la taille, Prelude peut devenir une base de référence pour les usages publics ; sinon il restera un jalon académique."
+          ],
+          "verdict": "Une base ouverte et documentée, utile à la recherche, mais pas encore un modèle prêt à l'emploi."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Prelude 9B est un modèle de base : à n'utiliser qu'après réglage et évaluation de sécurité. Les chiffres proviennent de l'annonce du consortium."
+        }
+      ]
+    },
+    {
+      "id": "raschka-retard-modeles-ouverts",
+      "category": "ia",
+      "icon": "📏",
+      "importance": 3,
+      "title": "Modèles à poids ouverts : selon Sebastian Raschka, le retard sur les modèles propriétaires se mesure en mois, pas en années",
+      "summary": "En comparant les dates de sortie à l'indice de progression d'Artificial Analysis, le chercheur Sebastian Raschka estime à deux à six mois l'écart entre les modèles ouverts et les modèles propriétaires. Kimi K3.1 Pro mène les modèles ouverts, devant l'Ergo d'Amazon côté américain.",
+      "tags": [
+        "IA",
+        "modèles ouverts",
+        "benchmarks",
+        "Kimi",
+        "Ergo",
+        "analyse"
+      ],
+      "sourceDate": "2026-12-03",
+      "publishedAt": "2026-12-04T10:15:26+01:00",
+      "readingMinutes": 4,
+      "sources": [
+        {
+          "title": "How Far Behind Are Open-Weight Models?",
+          "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+          "publisher": "Sebastian Raschka"
+        }
+      ],
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(345,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"120\">📏</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La question revient à chaque sortie d'un modèle ouvert : à quelle distance se situe-t-il des systèmes propriétaires les plus avancés ? Dans un billet daté du 3 décembre 2026, le chercheur Sebastian Raschka propose une mesure simple : le nombre de jours qui séparent la publication des poids d'un modèle ouvert du premier jour où un modèle propriétaire accessible au public atteint ou dépasse son score. La comparaison repose sur l'indice de progression d'Artificial Analysis, version 1."
+        },
+        {
+          "type": "heading",
+          "text": "Des retards de deux à six mois"
+        },
+        {
+          "type": "paragraph",
+          "text": "Les résultats montrent un retard variable mais jamais très long. Au lancement, Llama 3.1 405B accusait 71 jours de retard, DeepSeek-R1 130 jours, Kimi K3 95 jours, Amazon Ergo 175 jours et Kimi K3.1 Pro 64 jours, lors de sa sortie du 4 novembre. Au 3 décembre 2026, le meilleur modèle propriétaire de l'indice est Claude Fable 5.2, avec un score de 368."
+        },
+        {
+          "type": "paragraph",
+          "text": "Chez les modèles ouverts, Kimi K3.1 Pro mène avec 337 points : un modèle propriétaire (Claude Fable 5.1) avait atteint ce niveau environ 93 jours plus tôt, soit à peu près trois mois. Du côté américain, Amazon Ergo, dont les poids sont sortis le 1er décembre, arrive en tête avec 323 points ; Claude Fable 5 avait ce niveau 177 jours auparavant, soit environ six mois. Les leaders chinois et américains des modèles ouverts sont donc séparés d'environ trois mois."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Meilleur modèle propriétaire",
+              "value": "Claude Fable 5.2, 368 points (3 décembre 2026)"
+            },
+            {
+              "label": "Meilleur modèle ouvert",
+              "value": "Kimi K3.1 Pro, 337 points, retard d'environ 93 jours"
+            },
+            {
+              "label": "Meilleur modèle ouvert américain",
+              "value": "Amazon Ergo, 323 points, retard d'environ 177 jours"
+            },
+            {
+              "label": "Retards à la sortie",
+              "value": "Llama 3.1 405B : 71 j ; DeepSeek-R1 : 130 j ; Kimi K3 : 95 j"
+            }
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 250\" font-family=\"system-ui,sans-serif\"><rect width=\"600\" height=\"250\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"300\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Retard à la sortie (jours)</text><g font-size=\"12\" fill=\"#1b2433\"><text x=\"20\" y=\"72\">Llama 3.1 405B</text><rect x=\"150\" y=\"58\" width=\"71\" height=\"20\" rx=\"4\" fill=\"#7a3fd6\"/><text x=\"228\" y=\"73\">71</text><text x=\"20\" y=\"104\">DeepSeek-R1</text><rect x=\"150\" y=\"90\" width=\"130\" height=\"20\" rx=\"4\" fill=\"#7a3fd6\"/><text x=\"287\" y=\"105\">130</text><text x=\"20\" y=\"136\">Kimi K3</text><rect x=\"150\" y=\"122\" width=\"95\" height=\"20\" rx=\"4\" fill=\"#7a3fd6\"/><text x=\"252\" y=\"137\">95</text><text x=\"20\" y=\"168\">Amazon Ergo</text><rect x=\"150\" y=\"154\" width=\"175\" height=\"20\" rx=\"4\" fill=\"#7a3fd6\"/><text x=\"332\" y=\"169\">175</text><text x=\"20\" y=\"200\">Kimi K3.1 Pro</text><rect x=\"150\" y=\"186\" width=\"64\" height=\"20\" rx=\"4\" fill=\"#7a3fd6\"/><text x=\"221\" y=\"201\">64</text></g><text x=\"300\" y=\"237\" text-anchor=\"middle\" font-size=\"11\" fill=\"#445066\">Source : S. Raschka, indice Artificial Analysis v1</text></svg>",
+          "alt": "Diagramme en barres du retard des modèles ouverts à leur sortie, de 64 à 175 jours.",
+          "caption": "Le retard à la sortie va de 64 à 175 jours selon les modèles."
+        },
+        {
+          "type": "paragraph",
+          "text": "L'auteur formule lui-même une réserve : les laboratoires ont pu atteindre ces scores plus tôt avec des modèles non publiés, de sorte que les écarts mesurés pourraient être sous-estimés. L'indice choisi et le principe de comparaison par date introduisent en outre un biais : ils ne disent rien du coût d'usage, des licences ni de la facilité de déploiement."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "💶",
+              "title": "Entreprise sensible aux coûts",
+              "text": "Elle retient un modèle ouvert quelques mois derrière le frontier, qu'elle héberge elle-même, pour les tâches où ce retard est acceptable."
+            },
+            {
+              "icon": "🔐",
+              "title": "Organisation soumise à des contraintes de confidentialité",
+              "text": "Elle exécute un modèle à poids ouverts sur ses propres serveurs afin que les données ne quittent pas son périmètre."
+            },
+            {
+              "icon": "📚",
+              "title": "Équipe de recherche",
+              "text": "Elle utilise cette métrique de retard pour suivre l'évolution de l'écart plutôt que de se fier à un classement ponctuel."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2024",
+              "text": "Llama 3.1 405B ouvre la voie des grands modèles ouverts, avec 71 jours de retard."
+            },
+            {
+              "label": "Avant 2026",
+              "text": "DeepSeek-R1 sort avec 130 jours de retard."
+            },
+            {
+              "label": "4 novembre 2026",
+              "text": "Kimi K3.1 Pro est publié, avec 64 jours de retard."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Les poids d'Amazon Ergo sont disponibles."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "La mesure par durée est plus parlante qu'un score isolé, et elle tempère les discours extrêmes, qu'ils annoncent la fin des modèles ouverts ou leur rattrapage complet. Elle reste cependant fragile : un seul indice, des laboratoires qui retiennent des modèles internes, et aucune prise en compte des usages réels.",
+            "Sur un à trois ans, l'écart de trois mois entre leaders chinois et américains ouverts suggère une compétition rapprochée, où la licence et le coût pèseront autant que le score. Il sera utile de refaire cette mesure avec d'autres indices."
+          ],
+          "verdict": "Un retard de quelques mois, à vérifier avec d'autres mesures avant d'en tirer des conclusions définitives."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Les chiffres sont ceux de Raschka, tirés d'un indice unique, et valables au 3 décembre 2026."
+        }
+      ]
+    }
+  ]
+}
