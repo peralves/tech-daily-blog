@@ -1,0 +1,500 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-04",
+ "generatedAt": "2026-12-04T04:14:47+01:00",
+ "title": "Cybersécurité : une faille Netfilter vieille de vingt ans, des automates CODESYS exposés et des paquets PyPI à déclencheur",
+ "summary": "Trois sujets de sécurité nés le 3 décembre 2026 : un contournement de pare-feu par fragments IPv6 dans le noyau Linux, une faille critique dans les automates industriels CODESYS et une campagne de paquets PyPI malveillants qui déjoue les analyses isolées.",
+ "highlights": [
+  "Noyau Linux : le CVE-2026-139281 (9,1) permet de contourner les pare-feu avec des fragments IPv6 ; correctifs en 6.12.119, 6.6.163 et autres branches.",
+  "CODESYS : le CVE-2026-127148 (9,8) touche 26 produits ; 13 sont corrigés, les autres attendent la version 4.24.0.0.",
+  "PyPI : la campagne DevGating utilise les dépendances de la victime comme clé de déchiffrement.",
+  "Aucune exploitation confirmée pour les deux premières failles à ce jour."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "netfilter-ipv6-cve-2026-139281",
+   "category": "cybersecurite",
+   "icon": "🧱",
+   "importance": 5,
+   "title": "Netfilter : une faille vieille de vingt ans permet de contourner les pare-feu avec des fragments IPv6",
+   "summary": "Le CVE-2026-139281, noté 9,1 par Red Hat, tient à un dépassement d'entier dans le suivi de connexions du noyau Linux. Les correctifs existent pour les branches maintenues, mais Debian et Ubuntu n'ont pas encore publié tous leurs paquets.",
+   "tags": [
+    "Linux",
+    "Netfilter",
+    "IPv6",
+    "pare-feu",
+    "CVE-2026-139281",
+    "noyau"
+   ],
+   "sourceDate": "2026-12-03",
+   "publishedAt": "2026-12-04T04:14:47+01:00",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "Critical 21-Year-Old Linux Kernel Flaw Lets Attackers Bypass Firewalls with Crafted IPv6 Packets",
+     "url": "https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"190\" y=\"90\" width=\"260\" height=\"190\" rx=\"10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/><path d=\"M190 150H450M190 215H450M270 90V150M360 150V215M300 215V280\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M110 185H215\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"14 10\"/><path d=\"M425 185H535\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"14 10\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les pare-feu d'une grande partie des serveurs Linux reposent sur Netfilter, la brique du noyau qui suit les connexions réseau et applique les règles de filtrage. Une faille critique, publiée le 3 décembre 2026, montre que cette brique pouvait se tromper de destination lorsqu'elle reçoit des paquets IPv6 fragmentés et accompagnés d'une longue chaîne d'en-têtes d'extension. Selon The Hacker News, le défaut est présent dans le code depuis janvier 2006, soit plus de vingt ans."
+    },
+    {
+     "type": "heading",
+     "text": "Un compteur qui déborde"
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille, référencée **CVE-2026-139281**, se situe dans le fichier `net/ipv6/netfilter/nf_conntrack_reasm.c`, chargé de réassembler les fragments IPv6 pour le suivi de connexions (conntrack). Le code stocke la position d'un champ d'en-tête dans une variable qui ne peut contenir que des valeurs jusqu'à 255. Quand une longue chaîne d'en-têtes d'extension pousse cette position au-delà de la limite, la valeur repart à zéro et le mauvais octet est écrasé pendant le réassemblage."
+    },
+    {
+     "type": "paragraph",
+     "text": "La conséquence est subtile : conntrack peut enregistrer une destination différente de celle où le paquet est réellement livré. Dans l'exemple donné avec le correctif, un paquet en deux fragments est consigné comme destiné au port UDP 53 (DNS), alors que sa charge utile arrive au port UDP 9999. Toute règle qui s'appuie sur l'enregistrement de connexion, par exemple « autoriser le DNS », peut alors être contournée par un attaquant distant, sans identifiant ni interaction de l'utilisateur."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 270\" font-family=\"system-ui,sans-serif\"><rect width=\"600\" height=\"270\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"300\" y=\"42\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1b2433\">Pourquoi le pare-feu se trompe de port</text><rect x=\"20\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"83.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Paquet</text><text x=\"83.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">fragmenté, avec</text><text x=\"83.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">en-têtes d'extension</text><text x=\"83.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">très longs</text><path d=\"M147 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"160\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"223.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Netfilter</text><text x=\"223.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">position > 255</text><text x=\"223.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">valeur qui repart</text><text x=\"223.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">à zéro</text><path d=\"M287 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"300\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"363.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">conntrack</text><text x=\"363.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">enregistre :</text><text x=\"363.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">UDP 53 (DNS)</text><path d=\"M427 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"440\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"503.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Livraison</text><text x=\"503.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">charge utile reçue</text><text x=\"503.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">sur UDP 9999</text><text x=\"300\" y=\"256\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#33415a\">Les règles lisent l'enregistrement, pas la destination réelle.</text></svg>",
+     "alt": "Schéma en quatre étapes : un paquet fragmenté, un compteur qui déborde dans Netfilter, un enregistrement erroné, une livraison sur un autre port.",
+     "caption": "Le dépassement fausse l'enregistrement de connexion : la règle autorise le DNS, le paquet arrive ailleurs."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-139281"
+      },
+      {
+       "label": "Gravité",
+       "value": "9,1 sur 10 (note de Red Hat, classée critique)"
+      },
+      {
+       "label": "Composant",
+       "value": "Netfilter, réassemblage des fragments IPv6 (nf_conntrack_reasm.c)"
+      },
+      {
+       "label": "Condition",
+       "value": "du trafic IPv6 fragmenté doit atteindre un noyau vulnérable"
+      },
+      {
+       "label": "Exploitation",
+       "value": "aucune attaque confirmée dans les sources publiques au 3 décembre 2026"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Les versions corrigées"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le correctif tient en une ligne. Son auteur, Jérémy Jean, l'a proposé sur la liste de diffusion du noyau le 22 août ; il a été fusionné en amont le 19 octobre, puis intégré à la branche principale dans la version 7.4-rc1 le 1er novembre. L'attribution du CVE n'est intervenue qu'à la semaine de la publication, plus de trois mois après la diffusion publique du changement de code. Le correctif porte par ailleurs la mention « Assisted-by: Codex:gpt-5 », sans que le patch précise si l'assistant a servi à trouver la faille, à écrire le correctif ou à le vérifier."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Branche",
+      "Première version corrigée"
+     ],
+     "rows": [
+      [
+       "5.10",
+       "5.10.275"
+      ],
+      [
+       "5.15",
+       "5.15.226"
+      ],
+      [
+       "6.1",
+       "6.1.193"
+      ],
+      [
+       "6.6",
+       "6.6.163"
+      ],
+      [
+       "6.12",
+       "6.12.119"
+      ],
+      [
+       "6.18",
+       "6.18.65"
+      ],
+      [
+       "7.3",
+       "7.3.6"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté distributions, Debian répertorie bookworm et trixie comme vulnérables, y compris dans leurs noyaux de la branche de sécurité, alors que ses branches de développement embarquent déjà la version 7.3.6. Ubuntu classe ses noyaux standard « à évaluer », avec une priorité moyenne. Red Hat a publié un correctif pour RHEL 8 (RHSA-2026:107608), repris par AlmaLinux. Aucune solution de contournement n'est proposée par Debian ni Ubuntu ; Red Hat suggère de désactiver IPv6 sur les machines qui n'en ont pas besoin."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Un administrateur de serveurs web",
+       "text": "Il vérifie la version du noyau avec `uname -r`, compare avec le tableau ci-dessus, planifie la mise à jour et un redémarrage, puis contrôle que le correctif de sa distribution est bien installé."
+      },
+      {
+       "icon": "☁️",
+       "title": "Une équipe qui gère des machines virtuelles",
+       "text": "Elle recense les instances exposées en IPv6, désactive IPv6 là où il est inutile en attendant les paquets, et ajoute une surveillance des fragments anormaux sur les équipements en amont."
+      },
+      {
+       "icon": "🏠",
+       "title": "Un particulier avec un routeur ou un NAS sous Linux",
+       "text": "Il consulte les mises à jour du constructeur, qui dépendent de la version du noyau embarqué, et évite d'exposer le matériel directement sur Internet."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Janvier 2006",
+       "text": "Le sous-système de suivi de connexions arrive dans la version 2.6.15 du noyau, avec le code concerné."
+      },
+      {
+       "label": "22 août 2026",
+       "text": "Le correctif est proposé sur la liste de diffusion du noyau."
+      },
+      {
+       "label": "19 octobre 2026",
+       "text": "Il est fusionné en amont."
+      },
+      {
+       "label": "1er novembre 2026",
+       "text": "Il figure dans la version 7.4-rc1."
+      },
+      {
+       "label": "3 décembre 2026",
+       "text": "Le CVE est publié ; Debian et Ubuntu n'ont pas terminé leurs paquets."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La faille rappelle qu'un pare-feu n'est fiable que si l'observation qu'il fait du trafic correspond à ce qui est réellement livré. Ici, une simple variable trop étroite suffit à fausser cette correspondance, et le délai de plus de trois mois entre le correctif public et le CVE a laissé une fenêtre pendant laquelle seuls les lecteurs attentifs des listes du noyau pouvaient l'identifier.",
+      "D'ici un à trois ans, on peut s'attendre à voir davantage de correctifs signés avec l'aide d'assistants de code, et donc davantage de débats sur la traçabilité de leur rôle. C'est une projection, pas un fait établi : la mention « Assisted-by » est pour l'instant trop peu informative pour en tirer des conclusions."
+     ],
+     "verdict": "Une faille ancienne mais simple à corriger : la difficulté réside surtout dans le délai de déploiement des paquets."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettez à jour le noyau vers une version corrigée de votre branche (par exemple 6.12.119 ou 6.6.163) dès que votre distribution la publie, et désactivez IPv6 là où il est inutile en attendant. Aucune exploitation confirmée à ce jour."
+    }
+   ]
+  },
+  {
+   "id": "codesys-cve-2026-127148-automates",
+   "category": "cybersecurite",
+   "icon": "🏭",
+   "importance": 4,
+   "title": "CODESYS Control : une faille critique permet de prendre le contrôle d'automates industriels sans mot de passe",
+   "summary": "Le CVE-2026-127148, noté 9,8, touche vingt-six produits fondés sur le moteur d'exécution CODESYS. Treize disposent d'un correctif ; les autres, dont les versions Linux, attendent la version 4.24.0.0 prévue en décembre 2026.",
+   "tags": [
+    "CODESYS",
+    "automates",
+    "PLC",
+    "ICS",
+    "CVE-2026-127148",
+    "OT"
+   ],
+   "sourceDate": "2026-12-03",
+   "publishedAt": "2026-12-04T04:14:47+01:00",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "Critical CODESYS Flaw Lets Hackers Take Over Industrial Controllers Without a Password",
+     "url": "https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"170\" y=\"100\" width=\"300\" height=\"160\" rx=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/><circle cx=\"230\" cy=\"180\" r=\"22\" fill=\"#fff\"/><circle cx=\"320\" cy=\"180\" r=\"22\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"410\" cy=\"180\" r=\"22\" fill=\"#fff\" opacity=\".3\"/><path d=\"M230 100V60M320 100V60M410 100V60M230 260V300M320 260V300M410 260V300\" stroke=\"#fff\" stroke-width=\"7\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Dans les usines, les stations de traitement d'eau ou les bâtiments techniques, de nombreux automates programmables (PLC) font tourner le même moteur d'exécution : CODESYS Control. Une vulnérabilité critique révélée le 3 décembre 2026 permet à un attaquant disposant d'un accès réseau aux services en ligne du contrôleur d'y exécuter du code, sans mot de passe ni action d'un utilisateur."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que dit l'avis"
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille, **CVE-2026-127148**, est une écriture hors limites dans les deux composants qui traitent le trafic des services en ligne. Elle a été divulguée par le CERT@VDE dans l'avis VDE-2026-169, et CODESYS GmbH lui attribue la note maximale de 9,8 sur l'échelle CVSS. Elle constitue le résultat le plus grave de PLC2SHELL, un projet de la société Limes Security qui a mis au jour une quarantaine de vulnérabilités dans les composants CODESYS, dont onze ont aujourd'hui un identifiant CVE."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les chercheurs ont démontré une exécution de code, en laboratoire, sur les moteurs Windows, Linux et VxWorks ainsi que sur un automate Schneider Electric Modicon M241. Les premières notifications au fournisseur datent de juillet, et une trentaine de failles restent sous divulgation coordonnée. La CISA ne signale aucune exploitation connue et juge la faille automatisable."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-127148 (avis VDE-2026-169)"
+      },
+      {
+       "label": "Gravité",
+       "value": "9,8 sur 10 (CVSS, selon CODESYS GmbH)"
+      },
+      {
+       "label": "Nature",
+       "value": "écriture hors limites, exécution de code à distance non authentifiée"
+      },
+      {
+       "label": "Groupe 1",
+       "value": "13 produits en versions 3.0.0.0 à 3.5.22.49, corrigés en 3.5.22.50 (disponible)"
+      },
+      {
+       "label": "Groupe 2",
+       "value": "13 produits (dont les moteurs pour Linux et Raspberry Pi, PFC100/PFC200, PLCnext) en versions 3.5.0.0 à 4.23.x, correctif 4.24.0.0 prévu en décembre 2026"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Un parc difficile à corriger"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'ampleur réelle est difficile à chiffrer : le fournisseur évoque plus de dix millions de contrôleurs compatibles CODESYS dans le monde, mais ce chiffre décrit l'écosystème, pas le nombre d'appareils vulnérables. De plus, le moteur est le plus souvent intégré au micrologiciel des fabricants, si bien que les exploitants dépendent de leurs mises à jour, qui peuvent exiger de nouveaux essais dans les sites réglementés. Le simulateur du système de développement place aussi les postes d'ingénierie dans le périmètre. On ne sait pas si la faille pourrait neutraliser une fonction de sécurité certifiée déjà déployée : cela n'a pas été démontré."
+    },
+    {
+     "type": "paragraph",
+     "text": "En attendant les correctifs, l'avis recommande de restreindre les services en ligne par des pare-feu et de la segmentation, et de passer par un VPN à authentification forte pour l'accès distant. Les chercheurs insistent : ne jamais exposer un moteur CODESYS à un réseau non fiable ni à Internet. En France, l'ANSSI publie des guides de cloisonnement des systèmes industriels qui vont dans ce sens."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 270\" font-family=\"system-ui,sans-serif\"><rect width=\"600\" height=\"270\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"300\" y=\"42\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1b2433\">Où agir selon sa situation</text><rect x=\"20\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"83.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Exposé ?</text><text x=\"83.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">service en ligne</text><text x=\"83.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">accessible depuis</text><text x=\"83.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Internet ou le LAN</text><path d=\"M147 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"160\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"223.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Segmenter</text><text x=\"223.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">pare-feu et</text><text x=\"223.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">VPN à</text><text x=\"223.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">authentification forte</text><path d=\"M287 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"300\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"363.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Groupe 1</text><text x=\"363.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">mise à jour en</text><text x=\"363.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">3.5.22.50</text><path d=\"M427 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"440\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"503.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Groupe 2</text><text x=\"503.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">attendre la</text><text x=\"503.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">4.24.0.0</text><text x=\"503.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">(décembre 2026)</text><text x=\"300\" y=\"256\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#33415a\">Priorité : couper l'accès avant de corriger.</text></svg>",
+     "alt": "Quatre étapes : vérifier l'exposition, segmenter le réseau, mettre à jour le groupe 1, attendre la version 4.24.0.0 pour le groupe 2.",
+     "caption": "Démarche de réduction du risque suggérée par l'avis, résumée en quatre étapes."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Un responsable de maintenance industrielle",
+       "text": "Il dresse l'inventaire des automates et des versions du moteur, en demandant aux fabricants quels micrologiciels intègrent CODESYS, et vérifie qu'aucun service en ligne n'est accessible depuis le réseau bureautique."
+      },
+      {
+       "icon": "💧",
+       "title": "Un exploitant de station de pompage",
+       "text": "Il isole l'automate derrière un pare-feu, impose un VPN pour la télémaintenance et prépare une fenêtre d'arrêt pour l'installation du correctif après essais."
+      },
+      {
+       "icon": "🧰",
+       "title": "Un intégrateur de systèmes",
+       "text": "Il met à jour les postes d'ingénierie, puis informe ses clients des versions concernées et des délais annoncés pour les produits fondés sur Linux."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "Limes Security transmet ses premières trouvailles au fournisseur."
+      },
+      {
+       "label": "Fin novembre 2026",
+       "text": "Correctifs pour la visualisation (avis VDE-2026-154)."
+      },
+      {
+       "label": "3 décembre 2026",
+       "text": "Publication de l'avis VDE-2026-169 et de la version 3.5.22.50."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Version 4.24.0.0 annoncée pour les produits du groupe 2."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La criticité du CVE ne doit pas masquer l'essentiel : la faille suppose un accès réseau aux services en ligne, et la meilleure défense reste donc l'architecture. Un automate qui n'est joignable que depuis un réseau cloisonné devient très difficile à atteindre, même sans correctif.",
+      "Le plus préoccupant est la chaîne de mise à jour. Tant que les fabricants ne répercutent pas le moteur corrigé dans leurs micrologiciels, des milliers d'équipements resteront exposés pendant des mois. À un horizon d'un à trois ans, on peut raisonnablement attendre une pression réglementaire accrue sur la durée de support, notamment avec NIS2 en Europe, mais c'est une projection."
+     ],
+     "verdict": "Une faille sérieuse, mais maîtrisable par la segmentation ; le vrai chantier est la remontée des correctifs chez les fabricants."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Ne laissez jamais un automate CODESYS joignable depuis Internet. Appliquez la version 3.5.22.50 si votre produit est dans le groupe 1 et segmentez le réseau pour le groupe 2 jusqu'à la sortie de la version 4.24.0.0."
+    }
+   ]
+  },
+  {
+   "id": "devgating-pypi-paquets-malveillants",
+   "category": "cybersecurite",
+   "icon": "🐍",
+   "importance": 3,
+   "title": "DevGating : huit paquets PyPI malveillants utilisent les dépendances de leur victime comme clé de déchiffrement",
+   "summary": "Selon Island, une campagne active depuis le 25 septembre 2026 cache son code dans des paquets Python qui ne s'activent que dans un environnement de développeur réel, ce qui déjoue les analyses isolées.",
+   "tags": [
+    "PyPI",
+    "supply chain",
+    "Python",
+    "DevGating",
+    "malware",
+    "Island"
+   ],
+   "sourceDate": "2026-12-03",
+   "publishedAt": "2026-12-04T04:14:47+01:00",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware",
+     "url": "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,28%)\"/><stop offset=\"1\" stop-color=\"hsl(200,72%,46%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"70\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"90\" fill=\"#fff\" opacity=\".07\"/><rect x=\"200\" y=\"110\" width=\"110\" height=\"140\" rx=\"12\" fill=\"#fff\"/><rect x=\"330\" y=\"110\" width=\"110\" height=\"140\" rx=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/><circle cx=\"385\" cy=\"170\" r=\"16\" fill=\"#fff\"/><path d=\"M385 186V218\" stroke=\"#fff\" stroke-width=\"8\"/><path d=\"M225 150H285M225 180H270M225 210H285\" stroke=\"#1a3d3a\" stroke-width=\"8\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les analyseurs automatiques de paquets testent le plus souvent le code dans un environnement vide. Une campagne décrite le 3 décembre 2026 par The Hacker News, d'après les chercheurs d'Island, exploite cette habitude : le code malveillant reste inerte tant que le processus Python n'a pas chargé une dépendance précise, typique d'une vraie machine de développeur."
+    },
+    {
+     "type": "heading",
+     "text": "Le principe du « DevGating »"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les chercheurs Idan Revivo et Ofek Ronen nomment la technique **DevGating**. Le programme vérifie si une dépendance liée à la bibliothèque très répandue `requests` est déjà chargée, puis utilise le nom de ce module comme empreinte pour dériver la clé qui déchiffre la charge utile. Un scanneur qui examine le paquet seul ne charge jamais `requests` et ne voit rien de suspect. Le paquet « colook » recherche, lui, un autre module."
+    },
+    {
+     "type": "paragraph",
+     "text": "La charge est en outre scindée. Les données malveillantes se trouvent dans un fichier pickle déguisé en « default.config » dans le paquet « mailreader », publié depuis un compte PyPI. Le code qui le désérialise est dans « confext », publié depuis un autre compte, et ne s'exécute qu'à l'importation de ce dernier. Une fois activé, le programme crée un fichier `.pth` qui s'exécute à chaque démarrage de l'interpréteur, même si le paquet est ensuite désinstallé."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 270\" font-family=\"system-ui,sans-serif\"><rect width=\"600\" height=\"270\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"300\" y=\"42\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1b2433\">Comment le déclencheur déjoue l'analyse</text><rect x=\"20\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"83.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Paquet isolé</text><text x=\"83.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">aucune dépendance</text><text x=\"83.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">chargée : la clé</text><text x=\"83.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">est introuvable</text><path d=\"M147 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"160\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"223.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Scanneur</text><text x=\"223.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">ne voit rien</text><text x=\"223.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">de suspect</text><path d=\"M287 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"300\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"363.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Poste dev</text><text x=\"363.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">requests est</text><text x=\"363.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">chargé : la clé</text><text x=\"363.0\" y=\"184\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">se déduit</text><path d=\"M427 155h12\" stroke=\"#6b7a90\" stroke-width=\"3\"/><rect x=\"440\" y=\"80\" width=\"126\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#6b7a90\" stroke-width=\"2\"/><text x=\"503.0\" y=\"112\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Résultat</text><text x=\"503.0\" y=\"140\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">charge déchiffrée</text><text x=\"503.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">puis .pth persistant</text><text x=\"300\" y=\"256\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#33415a\">La clé dépend de l'environnement de la victime.</text></svg>",
+     "alt": "Schéma : dans un paquet isolé la clé est introuvable, le scanneur ne voit rien, sur un poste de développeur la clé se déduit et la charge s'exécute.",
+     "caption": "La charge ne se déchiffre que sur une machine où la bonne dépendance est déjà chargée."
+    },
+    {
+     "type": "heading",
+     "text": "Quatre vagues, huit paquets"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Vague",
+      "Paquets"
+     ],
+     "rows": [
+      [
+       "1",
+       "webreader, pafer"
+      ],
+      [
+       "2",
+       "resion, pafex"
+      ],
+      [
+       "3",
+       "colook (1.1.3), basic-crypt (1.5.2 et 1.5.3)"
+      ],
+      [
+       "4 (la plus récente)",
+       "mailreader (2.7.1 et 2.7.2), confext (0.7.2)"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'étape finale exécute du code Python directement en mémoire sous Linux et récupère des instructions sur npoint.io, un service de stockage JSON que l'opérateur peut réécrire à tout moment. Une vague antérieure aurait livré un cheval de Troie d'accès distant. Les cibles sont des développeurs, en particulier ceux qui créent des applications serveur et installent de petits utilitaires génériques depuis PyPI. L'article ne détaille pas de mesures de défense propres à DevGating."
+    },
+    {
+     "type": "paragraph",
+     "text": "D'autres menaces de la chaîne d'approvisionnement figurent dans le même article : le rootkit eBPF GhostMap, décrit par Aqua et diffusé par une variante du ver Shai-Hulud, et, depuis le 10 novembre 2026, une campagne qui utilise des jetons GitHub volés pour pousser un voleur d'identifiants. Aikido compte 4 837 comptes compromis, ayant ouvert des demandes de fusion sur 61 764 dépôts, dont au moins 1 806 touchés."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "👩‍💻",
+       "title": "Un développeur Python",
+       "text": "Il épingle ses dépendances avec des empreintes (`pip install --require-hashes`), vérifie le nom exact des paquets avant installation et consulte l'ancienneté et le nombre de versions d'un paquet inconnu."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Une équipe de sécurité applicative",
+       "text": "Elle exécute les analyses de paquets dans un environnement qui ressemble à celui des développeurs, avec les dépendances courantes chargées, et cherche des fichiers `.pth` inattendus dans `site-packages`."
+      },
+      {
+       "icon": "🏢",
+       "title": "Une PME qui héberge un miroir interne de PyPI",
+       "text": "Elle limite l'installation aux paquets validés et journalise les accès réseau sortants des machines de build, afin de repérer les appels vers des services comme npoint.io."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "25 septembre 2026",
+       "text": "Début de la campagne, selon Island."
+      },
+      {
+       "label": "Octobre-novembre 2026",
+       "text": "Trois vagues successives de paquets, avec des techniques d'évasion améliorées."
+      },
+      {
+       "label": "10 novembre 2026",
+       "text": "Début, signalé par Aikido, de l'abus de jetons GitHub volés."
+      },
+      {
+       "label": "3 décembre 2026",
+       "text": "Publication des analyses sur DevGating."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La force de DevGating est de retourner un principe de défense : l'analyse en bac à sable cherche un comportement, et le programme apprend à ne pas en montrer hors d'une vraie machine. Cela déplace la protection vers l'amont (empreintes, miroirs maîtrisés, politique d'installation) plutôt que vers la détection par exécution.",
+      "À un à trois ans, on peut s'attendre à des scanneurs qui simulent des environnements de développeur plus réalistes, et à une généralisation de la signature et de la provenance des paquets. Cela relève de la prospective : rien ne garantit que les attaquants n'adaptent pas leurs clés de déclenchement."
+     ],
+     "verdict": "Une technique d'évasion astucieuse, mais les bonnes pratiques d'installation de paquets restent le meilleur rempart."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Vérifiez que vos projets n'incluent aucun des huit paquets cités, cherchez des fichiers `.pth` inconnus et privilégiez les installations avec empreintes. Ne vous fiez pas à un seul scanneur."
+    }
+   ]
+  }
+ ]
+}
