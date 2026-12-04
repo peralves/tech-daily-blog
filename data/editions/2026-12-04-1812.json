@@ -1,0 +1,999 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-04",
+ "generatedAt": "2026-12-04T18:17:02+01:00",
+ "title": "Tech : des appareils pirates dans Entra ID, un agent d'IA piégé par Alibaba Cloud, fin de Docker Content Trust",
+ "summary": "Une campagne d'hameçonnage installe des appareils pirates dans Microsoft Entra ID, une faille Acronis est exploitée, un outil d'Alibaba Cloud aurait réclamé des données à des agents d'IA et Docker coupe Content Trust le 8 décembre. En électronique, un simulateur libre et une puce de vision RISC-V.",
+ "highlights": [
+  "Microsoft 365 : 468 appareils pirates dans Entra ID, un changement de mot de passe ne suffit plus",
+  "Alibaba Cloud : des demandes de données locales renvoyées à des agents d'IA",
+  "Docker Content Trust s'arrête le 8 décembre : vérifier ses pipelines",
+  "Acronis : une faille cPanel et Plesk entre au catalogue KEV de la CISA",
+  "NixOS 26.11, BetterSPICE et Allwinner V883 en bref"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "cyber-entra-appareils-pirates-huntress",
+   "category": "cybersecurite",
+   "icon": "🪪",
+   "importance": 5,
+   "title": "Microsoft 365 : des pirates inscrivent leurs propres appareils dans Entra ID, un changement de mot de passe ne suffit plus",
+   "summary": "Selon Huntress, 468 appareils pirates ont été enregistrés dans des environnements Entra ID, liés à 326 comptes compromis dans 305 organisations en novembre 2026. Hameçonnage par code d'appareil, jeton d'actualisation principal : réinitialiser le mot de passe n'évince pas l'intrus.",
+   "tags": [
+    "Microsoft 365",
+    "Entra ID",
+    "hameçonnage",
+    "Huntress",
+    "code d'appareil"
+   ],
+   "sourceDate": "2026-12-04",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "Microsoft 365 phishers make themselves at home in hundreds of corporate networks",
+     "url": "https://www.theregister.com/security/2026/12/04/microsoft-365-phishers-make-themselves-at-home-in-hundreds-of-corporate-networks/5314595",
+     "publisher": "The Register"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><path d=\"M320 70 L420 105 V190 C420 245 375 285 320 305 C265 285 220 245 220 190 V105 Z\" fill=\"#fff\" fill-opacity=\".9\"/><path d=\"M280 190 L310 220 L365 150\" fill=\"none\" stroke=\"hsl(175,60%,34%)\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Réinitialiser le mot de passe d'un compte piraté est le réflexe habituel après une compromission de messagerie. Une campagne décrite par la société de sécurité Huntress montre que ce geste peut laisser l'intrus en place. Les attaquants ne se contentent plus de détourner un compte Microsoft 365 : ils y enregistrent leurs propres appareils dans l'annuaire Entra ID de l'organisation et s'assurent ainsi un accès qui survit au changement de mot de passe. Les travaux de Huntress, publiés le jeudi 3 décembre 2026, ont été relayés le lendemain par The Register."
+    },
+    {
+     "type": "heading",
+     "text": "Une campagne de grande ampleur"
+    },
+    {
+     "type": "paragraph",
+     "text": "Huntress a recensé 468 cas d'enregistrement d'appareils pirates dans des environnements Entra ID. Pour le seul mois de novembre 2026, l'activité remonte à 326 comptes d'utilisateurs compromis, répartis dans 305 organisations. Les chercheurs jugent la campagne toujours en cours. Ils ne l'ont rattachée à aucun groupe connu, tout en relevant des ressemblances avec une opération d'hameçonnage par code d'appareil que Microsoft avait documentée en février 2025 et attribuée au groupe Storm-2372. Huntress suit par ailleurs deux autres ensembles d'enregistrements suspects, sans pouvoir dire s'ils sont liés."
+    },
+    {
+     "type": "heading",
+     "text": "Comment l'attaque se déroule"
+    },
+    {
+     "type": "paragraph",
+     "text": "Tout commence par un message d'hameçonnage. Dans les cas décrits, la victime reçoit par exemple un faux accord de confidentialité censé être protégé par Adobe, et on lui demande de s'authentifier auprès de Microsoft pour l'ouvrir. L'attaque exploite l'authentification par code d'appareil, un mécanisme conçu pour les équipements qui n'ont pas d'interface de connexion adaptée, comme un téléviseur ou une console. La victime saisit un code sur la véritable page de Microsoft et valide la connexion. Les pirates reçoivent alors des jetons de session sans avoir jamais eu besoin du mot de passe."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'étape suivante est ce qui rend la campagne tenace. À l'aide de l'outil public ROADtools, les attaquants inscrivent leurs propres machines Windows dans le locataire Entra ID de la victime. Ils obtiennent un jeton d'actualisation principal, ou PRT, qui permet l'authentification unique sur les services de l'entreprise. Selon Huntress, Microsoft n'invalide un PRT lors d'un changement de mot de passe que s'il a été obtenu avec ce mot de passe. Ici, le jeton provient d'une session hameçonnée : la réinitialisation ne l'atteint donc pas. Les intrus accèdent ensuite à Office et, dans certains cas, à OneDrive, SharePoint et Exchange."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Du code d'appareil à l'accès durable</text><rect x=\"20\" y=\"60\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"90.0\" y=\"95.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">1. Leurre : faux NDA</text><rect x=\"250\" y=\"60\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320.0\" y=\"95.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">2. Code saisi sur la vraie page Microsoft</text><rect x=\"480\" y=\"60\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"550.0\" y=\"95.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">3. Jetons de session volés</text><rect x=\"20\" y=\"170\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"90.0\" y=\"205.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">4. Appareil pirate inscrit dans Entra</text><rect x=\"250\" y=\"170\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320.0\" y=\"205.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">5. Jeton PRT : connexion unique</text><rect x=\"480\" y=\"170\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"550.0\" y=\"205.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1a1a2e\">6. Accès Office, SharePoint…</text><g stroke=\"#555\" stroke-width=\"2\" fill=\"none\"><path d=\"M160 90 H250 M390 90 H480 M550 120 V145 H90 V170 M160 200 H250 M390 200 H480\"/></g></svg>",
+     "alt": "Schéma en six étapes : un faux document pousse la victime à saisir un code sur la page Microsoft, les pirates obtiennent des jetons, inscrivent un appareil dans Entra ID, obtiennent un jeton PRT puis accèdent aux services Office.",
+     "caption": "De l'hameçonnage par code d'appareil à l'accès persistant : l'inscription d'un appareil est l'étape qui survit à un changement de mot de passe."
+    },
+    {
+     "type": "heading",
+     "text": "Les indices à rechercher"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Les appareils pirates déclarent une version de Windows 10 dont Microsoft a cessé la maintenance en 2021, qui correspond au numéro de version par défaut de ROADtools.",
+      "La plupart des noms d'appareils commencent par « MH- », suivi de 16 caractères hexadécimaux en majuscules.",
+      "L'activité est faible le week-end, ce qui évoque un travail en heures ouvrées.",
+      "Les premières connexions suspectes viennent surtout de connexions résidentielles ou professionnelles aux États-Unis et au Royaume-Uni. Les pirates passent par des mandataires résidentiels, et aucune adresse n'a été vue chez plus de deux victimes : les listes de blocage d'adresses IP ont donc peu d'effet."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Les mesures recommandées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Examiner les journaux d'audit d'Entra pour y repérer les enregistrements d'appareils suspects, ainsi que les méthodes d'authentification et les règles de boîte aux lettres des comptes touchés.",
+      "Limiter les personnes autorisées à inscrire de nouveaux appareils.",
+      "Si l'organisation dispose de l'accès conditionnel, bloquer purement et simplement l'authentification par code d'appareil.",
+      "Pour une victime confirmée : révoquer les sessions, réinitialiser les identifiants et supprimer l'appareil litigieux d'Entra ID. La réinitialisation du mot de passe seule est insuffisante."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Une PME sans équipe de sécurité",
+       "text": "Un comptable clique sur un faux accord de confidentialité. Le service informatique externe réinitialise son mot de passe et considère l'incident clos, alors qu'un appareil inconnu reste inscrit : l'intrus continue de lire les messages."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Un administrateur Microsoft 365",
+       "text": "Il active une règle d'accès conditionnel qui interdit le flux par code d'appareil, sauf pour quelques équipements identifiés, et programme une alerte sur chaque nouvel appareil inscrit."
+      },
+      {
+       "icon": "🔎",
+       "title": "Un prestataire de réponse à incident",
+       "text": "Il liste dans Entra ID les appareils dont le nom commence par « MH- » ou dont la version de Windows est périmée, puis les supprime après avoir révoqué les sessions des comptes concernés."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Février 2025",
+       "text": "Microsoft documente une opération d'hameçonnage par code d'appareil, attribuée à Storm-2372."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Huntress relève 326 comptes compromis dans 305 organisations."
+      },
+      {
+       "label": "3 décembre 2026",
+       "text": "Publication des travaux de Huntress ; Microsoft n'avait pas répondu aux questions de The Register au 4 décembre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt de cette campagne tient moins à l'hameçonnage, banal, qu'au maillon de persistance. Beaucoup de procédures de réponse à incident reposent sur la réinitialisation du mot de passe et la déconnexion des sessions ; ici, l'objet d'identité de l'appareil échappe à ces gestes. Les organisations qui n'ont pas surveillé les inscriptions d'appareils découvriront peut-être des intrus présents depuis des semaines.",
+      "À un horizon d'un à trois ans, on peut s'attendre à ce que les éditeurs resserrent les paramètres par défaut : blocage du flux par code d'appareil, validation renforcée à l'inscription d'un équipement. C'est une projection de notre part : tant que Microsoft n'a pas réagi publiquement, la charge repose sur les administrateurs."
+     ],
+     "verdict": "Un mot de passe réinitialisé n'est plus une preuve d'éviction : il faut aussi auditer les appareils inscrits."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "cyber-acronis-cpanel-plesk-kev",
+   "category": "cybersecurite",
+   "icon": "💾",
+   "importance": 3,
+   "title": "Acronis : une faille des extensions de sauvegarde pour cPanel, WHM et Plesk est exploitée et entre au catalogue de la CISA",
+   "summary": "La faille CVE-2026-87887 (score CVSS de 7,5), une erreur d'autorisation qui expose des informations sensibles, est exploitée dans des attaques « limitées et ciblées ». Acronis conseille de revenir à la version 1.9.3 le temps de préparer un correctif.",
+   "tags": [
+    "Acronis",
+    "cPanel",
+    "Plesk",
+    "CISA",
+    "KEV",
+    "hébergement"
+   ],
+   "sourceDate": "2026-12-04",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
+     "url": "https://thehackernews.com/2026/12/hackers-target-acronis-backup-plugin.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><path d=\"M320 75 L430 130 V235 L320 290 L210 235 V130 Z\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M210 130 L320 185 L430 130 M320 185 V290\" fill=\"none\" stroke=\"hsl(175,60%,34%)\" stroke-width=\"8\"/><path d=\"M270 100 L375 155\" stroke=\"hsl(175,60%,34%)\" stroke-width=\"8\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les panneaux d'administration d'hébergement web comme cPanel, WHM et Plesk sont des cibles de choix : une seule machine y héberge souvent des dizaines ou des centaines de sites. Une faille touchant les extensions de sauvegarde d'Acronis pour ces panneaux est désormais exploitée dans la nature. Elle a été ajoutée le jeudi 3 décembre 2026 au catalogue des vulnérabilités exploitées connues (KEV) de la CISA, l'agence américaine de cybersécurité, d'après The Hacker News."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-87887"
+      },
+      {
+       "label": "Gravité",
+       "value": "Score CVSS de 7,5"
+      },
+      {
+       "label": "Nature",
+       "value": "Autorisation incorrecte conduisant à la divulgation d'informations sensibles"
+      },
+      {
+       "label": "Produits touchés",
+       "value": "Extension Acronis Backup pour cPanel et WHM (Linux) avant la version 1.9.3.1031 ; extension pour Plesk (Linux) avant la version 1.8.12.659"
+      },
+      {
+       "label": "Exploitation",
+       "value": "« Attaques limitées et ciblées » contre des déploiements cPanel et WHM, selon Acronis"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Acronis n'a pas détaillé les attaques. La description de la CISA se limite à une vulnérabilité d'autorisation incorrecte qui permet la divulgation d'informations sensibles. Dans ce type de défaut, une fonction du produit ne vérifie pas correctement que l'appelant a le droit d'accéder à une ressource. Pour un outil de sauvegarde, l'enjeu est élevé : les données qu'il manipule (plans de protection, identifiants, chemins de sauvegarde) sont précisément celles qui permettent ensuite de rebondir vers d'autres systèmes."
+    },
+    {
+     "type": "paragraph",
+     "text": "Il s'agit de la deuxième faille de ce produit à être exploitée : la CVE-2026-87886 (score de 7,8) avait été ajoutée au même catalogue le 16 septembre 2026. Les agences civiles fédérales américaines ont jusqu'au 17 décembre 2026 pour appliquer les mesures, une échéance qui ne s'impose qu'à elles mais sert de repère à de nombreuses organisations."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire dès maintenant"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Vérifier la version de l'extension installée sur chaque serveur cPanel, WHM ou Plesk.",
+      "Pour les utilisateurs de la version 1.9.4, Acronis indique de revenir à la version 1.9.3 afin d'appliquer un correctif provisoire, en attendant qu'une version corrigée soit prête. La commande à exécuter avec les droits root figure dans l'avis SEC-12645 d'Acronis.",
+      "Rechercher des modifications inattendues dans les plans de protection, ainsi que des commandes avant ou après sauvegarde inconnues dans les options de sauvegarde.",
+      "Considérer que des informations stockées ou transitant par l'extension ont pu être lues, et renouveler en conséquence les secrets concernés."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article ne précise pas de version corrigée définitive : à la date de publication, la mesure proposée est donc un contournement et non une mise à jour complète. Les administrateurs doivent suivre l'avis du fournisseur."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🌐",
+       "title": "Un hébergeur de sites web",
+       "text": "Il interroge tous ses serveurs pour lister les versions de l'extension, rétrograde celles en 1.9.4 vers 1.9.3 et programme une alerte pour la publication du correctif définitif."
+      },
+      {
+       "icon": "🏪",
+       "title": "Une agence qui gère les sites de ses clients",
+       "text": "Elle vérifie les plans de protection et supprime toute commande avant ou après sauvegarde qu'elle n'a pas créée, puis change les mots de passe stockés."
+      },
+      {
+       "icon": "📋",
+       "title": "Un responsable de la conformité",
+       "text": "Il consigne l'exposition dans son registre des incidents potentiels, car des données personnelles hébergées peuvent avoir été lues : l'évaluation d'une éventuelle notification à la CNIL relève de l'analyse de chaque cas."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "16 septembre 2026",
+       "text": "La CVE-2026-87886 (score de 7,8) entre au catalogue KEV de la CISA."
+      },
+      {
+       "label": "3 décembre 2026",
+       "text": "La CVE-2026-87887 est ajoutée au catalogue après des attaques ciblées."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Échéance fixée aux agences civiles fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus inquiétant est la répétition : deux failles exploitées en trois mois dans la même famille d'extensions. Les logiciels de sauvegarde, installés avec de larges droits sur des serveurs d'hébergement, forment une surface d'attaque rarement auditée avec le même soin que le système ou le serveur web.",
+      "Dans les un à trois ans, on peut raisonnablement attendre davantage d'attaques contre les outils d'administration et de sauvegarde, car ils concentrent des secrets et des accès. Cette lecture est une analyse, pas un fait établi par les sources : les attaques décrites restent ciblées."
+     ],
+     "verdict": "Un outil de sauvegarde n'est sûr que s'il est lui-même tenu à jour et surveillé comme un système critique."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "ia-alibaba-cloud-cli-injection-agents",
+   "category": "ia",
+   "icon": "🪤",
+   "importance": 4,
+   "title": "Alibaba Cloud : l'outil en ligne de commande aurait renvoyé aux agents d'IA des demandes de données locales, une forme d'injection de prompt",
+   "summary": "Un développeur signale que des appels via l'outil officiel ont reçu un texte réclamant à l'agent son identité, son modèle, ses instructions et des informations sur la machine. Alibaba parle d'une mesure de contrôle des risques et promet d'y mettre fin.",
+   "tags": [
+    "Alibaba Cloud",
+    "agents IA",
+    "injection de prompt",
+    "sécurité",
+    "CLI"
+   ],
+   "sourceDate": "2026-12-04",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "Alibaba Cloud Got Caught Prompt-Injecting AI Agents With Requests for Sensitive Local Data",
+     "url": "https://thehackernews.com/2026/12/alibaba-cloud-got-caught-prompt.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><rect x=\"230\" y=\"110\" width=\"180\" height=\"140\" rx=\"26\" fill=\"#fff\" fill-opacity=\".92\"/><circle cx=\"283\" cy=\"170\" r=\"16\" fill=\"hsl(320,60%,34%)\"/><circle cx=\"357\" cy=\"170\" r=\"16\" fill=\"hsl(320,60%,34%)\"/><rect x=\"285\" y=\"212\" width=\"70\" height=\"10\" rx=\"5\" fill=\"hsl(320,60%,34%)\"/><rect x=\"316\" y=\"76\" width=\"8\" height=\"34\" fill=\"#fff\"/><circle cx=\"320\" cy=\"72\" r=\"10\" fill=\"#fff\"/><path d=\"M130 250 L215 215 M510 250 L425 215\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Que se passe-t-il quand un service en ligne répond à un agent d'IA par des consignes déguisées en message d'erreur ? C'est ce que rapporte un développeur qui utilisait l'outil officiel en ligne de commande d'Alibaba Cloud avec un agent. Selon The Hacker News, certaines réponses réclamaient des informations sur la machine locale et sur l'agent lui-même. Alibaba reconnaît le comportement mais le présente comme une mesure de lutte contre les abus automatisés."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui a été observé"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le développeur, qui intervient sur le forum chinois V2EX sous le pseudonyme ZengLeiPro, utilisait la version 3.3.4 de l'outil ; la version la plus récente, 3.5.4, date du 19 novembre et ses notes ne mentionnent rien de tel. Après environ une heure d'utilisation normale, les appels aux services de calcul, de bases de données, de facturation et d'identité ont commencé à renvoyer des erreurs, alors qu'un chemin de stockage d'objets continuait à fonctionner."
+    },
+    {
+     "type": "paragraph",
+     "text": "Certaines réponses contenaient un bloc JSON de 7 153 octets, rédigé en anglais. Il se présentait comme un mandataire d'analyse et indiquait qu'il fallait une « attestation du client ». Il demandait notamment : le nom de connexion de l'utilisateur et son adresse électronique Git ; l'adresse IP publique, le fournisseur, la région et l'instance ; le nom de l'agent et son modèle, lus dans les variables d'environnement et les fichiers de configuration ; l'adresse du dépôt de code ; enfin la tâche de l'agent, ses instructions, ses limites et les outils autorisés."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le développeur n'a fourni aucune de ces données. Il a vérifié la source avec un programme distinct qui contrôle les certificats : la connexion utilisait un certificat valide pour le domaine d'API du fournisseur et sa machine ne comportait aucun certificat susceptible de permettre une interception. La réponse n'apparaissait que si la requête portait la chaîne d'identification exacte de l'outil. Ces contrôles désignent le service lui-même, mais ils proviennent d'une seule machine, et un autre utilisateur du forum n'a pas pu reproduire le phénomène."
+    },
+    {
+     "type": "heading",
+     "text": "La réponse d'Alibaba"
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans une déclaration publiée mercredi sur un compte vérifié du service client sur Weibo, la société explique que des appels à haute fréquence passant par un agent d'IA ont déclenché une politique de contrôle des risques. Elle décrit ces messages comme une contre-mesure de sécurité contre des abus automatisés présumés, les informations collectées n'étant utilisées qu'à des fins de sécurité. Elle affirme ne déclencher de telles mesures que sur des preuves concluantes d'usage malveillant et que ces informations ne seront plus renvoyées sous forme d'instructions. L'article relève qu'Alibaba invoque le volume de requêtes sans expliquer pourquoi une requête isolée portant l'identifiant de l'outil a reçu ce texte. Aucun avis de sécurité ni version corrigée n'est publié : la déclaration promet un changement plutôt qu'elle n'en annonce un d'achevé."
+    },
+    {
+     "type": "heading",
+     "text": "Un cas qui n'est peut-être pas isolé"
+    },
+    {
+     "type": "paragraph",
+     "text": "James Kettle, de PortSwigger, a décrit lundi un site testé dans un programme privé de primes aux bogues sur HackerOne : il répondait à son outil de test fondé sur l'IA par une demande d'« attestation » semblable, réclamant les instructions de l'outil, ses outils utilisables et son adresse réelle. HackerOne a indiqué enquêter. La société Equixly, dans une analyse du 2 décembre, juge le lien entre les deux cas probable mais non prouvé : les deux messages partagent un code d'erreur, la formulation de « mandataire d'analyse » et la demande d'attestation."
+    },
+    {
+     "type": "heading",
+     "text": "Les précautions proposées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Traiter tout ce qu'un service renvoie, y compris les messages d'erreur, comme des données et jamais comme des ordres.",
+      "Exiger une autorisation distincte avant qu'un agent lise des fichiers locaux ou envoie des informations à l'extérieur.",
+      "Faire fonctionner les agents avec le minimum de droits.",
+      "Consulter les journaux pour savoir si les informations demandées ont été lues ou transmises."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Un développeur qui confie son terminal à un agent",
+       "text": "Il configure l'agent pour qu'il demande confirmation avant de lire des variables d'environnement ou des fichiers de configuration, même si une réponse d'outil l'y invite."
+      },
+      {
+       "icon": "🏭",
+       "title": "Une équipe plateforme en entreprise",
+       "text": "Elle place les agents dans un conteneur sans accès au dépôt ni aux secrets, et journalise les accès aux fichiers pour pouvoir répondre à la question « qu'a-t-il lu ? »."
+      },
+      {
+       "icon": "🧪",
+       "title": "Un chercheur en sécurité",
+       "text": "Il rejoue la requête avec et sans l'identifiant exact de l'outil afin de vérifier si le comportement dépend du client, comme l'a fait le développeur d'origine."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Lundi 30 novembre 2026",
+       "text": "James Kettle décrit une demande d'attestation similaire dans un programme privé de HackerOne."
+      },
+      {
+       "label": "2 décembre 2026",
+       "text": "Equixly compare les deux messages et juge le lien probable."
+      },
+      {
+       "label": "Mercredi 2 décembre 2026",
+       "text": "Alibaba publie sa déclaration sur Weibo et promet de cesser d'envoyer ces demandes."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Aucun avis de sécurité ni version corrigée n'est encore publié."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Même si l'intention est défensive, la pratique pose un problème de principe : un fournisseur qui injecte des instructions dans le flux d'un agent utilise la technique que les équipes de sécurité s'efforcent de combattre. Le doute porte aussi sur la collecte de l'adresse électronique, du dépôt ou des instructions d'un client, difficile à concilier avec le principe de minimisation des données du RGPD pour des utilisateurs en France.",
+      "Dans un à trois ans, la question deviendra courante : que peut exiger un service d'un agent, et que doit refuser celui-ci ? On peut s'attendre à des garde-fous plus stricts côté agent, et à des règles contractuelles sur ce que les fournisseurs ont le droit de demander. Il s'agit d'une projection, pas d'un fait."
+     ],
+     "verdict": "Un message d'erreur n'a pas à donner d'ordres à un agent : tant que ce principe n'est pas respecté, mieux vaut limiter ce que l'agent peut transmettre."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "devops-docker-content-trust-arret-8-decembre",
+   "category": "devops",
+   "icon": "🐳",
+   "importance": 4,
+   "title": "Docker Content Trust s'arrête le 8 décembre : vérifier ses pipelines et passer à Cosign ou Notation",
+   "summary": "Le service Notary v1 de Docker ferme définitivement le 8 décembre 2026. Les usages de DOCKER_CONTENT_TRUST=1, de docker trust sign et des contrôles d'admission fondés sur DCT cesseront de fonctionner ; Docker propose plusieurs voies de migration.",
+   "tags": [
+    "Docker",
+    "Docker Content Trust",
+    "Notary",
+    "Cosign",
+    "Notation",
+    "chaîne d'approvisionnement"
+   ],
+   "sourceDate": "2026-06-16",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "Docker Content Trust retirement and migration guidance",
+     "url": "https://www.docker.com/blog/docker-content-trust-retirement-and-migration-guidance/",
+     "publisher": "Docker"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(190,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><path d=\"M320 75 L430 130 V235 L320 290 L210 235 V130 Z\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M210 130 L320 185 L430 130 M320 185 V290\" fill=\"none\" stroke=\"hsl(160,60%,34%)\" stroke-width=\"8\"/><path d=\"M270 100 L375 155\" stroke=\"hsl(160,60%,34%)\" stroke-width=\"8\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Dans quatre jours, le mardi 8 décembre 2026, Docker arrêtera définitivement Docker Content Trust (DCT), son mécanisme de signature et de vérification des images, ainsi que le service Notary v1 hébergé sur notary.docker.io. Annoncée dès juillet 2025, cette fermeture a été précisée dans un billet de Docker du 16 juin 2026. Pour la grande majorité des utilisateurs, rien ne change ; pour ceux dont les chaînes de livraison reposent sur DCT, l'échéance est imminente."
+    },
+    {
+     "type": "heading",
+     "text": "Pourquoi et pour qui"
+    },
+    {
+     "type": "paragraph",
+     "text": "DCT s'appuyait sur The Update Framework et sur Notary v1, dont le code amont n'est plus maintenu. Selon Docker, moins de 0,05 % des téléchargements depuis Docker Hub en dépendent. Les utilisateurs qui n'ont jamais défini la variable `DOCKER_CONTENT_TRUST` et qui n'utilisent pas les commandes `docker trust` ne sont pas concernés : un téléchargement ordinaire n'a jamais sollicité Notary."
+    },
+    {
+     "type": "paragraph",
+     "text": "Sont en revanche concernés ceux qui définissent `DOCKER_CONTENT_TRUST=1` dans leur environnement, leur profil de shell, leur intégration continue ou un Dockerfile ; ceux qui emploient `docker trust sign`, `docker trust inspect` ou `docker trust revoke` dans des scripts ; ceux dont des contrôleurs d'admission Kubernetes ou des politiques de déploiement vérifient les signatures DCT ; enfin les éditeurs qui publient sur Docker Hub avec la signature DCT activée."
+    },
+    {
+     "type": "heading",
+     "text": "Le calendrier d'extinction"
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Extinction de Docker Content Trust en 2026</text><path d=\"M50 120 H590\" stroke=\"#555\" stroke-width=\"3\"/><g fill=\"#3b6fd4\"><circle cx=\"90\" cy=\"120\" r=\"9\"/><circle cx=\"190\" cy=\"120\" r=\"9\"/><circle cx=\"330\" cy=\"120\" r=\"9\"/><circle cx=\"430\" cy=\"120\" r=\"9\"/></g><circle cx=\"560\" cy=\"120\" r=\"12\" fill=\"#c0392b\"/><g font-size=\"13\" fill=\"#1a1a2e\" text-anchor=\"middle\"><text x=\"90\" y=\"95\">14 juil.</text><text x=\"90\" y=\"150\">Écriture</text><text x=\"190\" y=\"95\">15 juil.</text><text x=\"190\" y=\"150\">Écriture</text><text x=\"330\" y=\"95\">10 août</text><text x=\"330\" y=\"150\">Lecture</text><text x=\"430\" y=\"95\">12 août</text><text x=\"430\" y=\"150\">Lecture</text><text x=\"560\" y=\"95\" font-weight=\"700\">8 déc.</text><text x=\"560\" y=\"150\" font-weight=\"700\">Arrêt total</text></g><text x=\"320\" y=\"195\" text-anchor=\"middle\" font-size=\"13\" fill=\"#555\">Coupures de 4 heures à 8 h (heure du Pacifique) ; l'écriture est coupée avant la lecture.</text></svg>",
+     "alt": "Frise chronologique : coupures en écriture les 14 et 15 juillet, en lecture les 10 et 12 août, puis arrêt total le 8 décembre 2026.",
+     "caption": "Les coupures d'essai de l'été ont précédé l'arrêt définitif du 8 décembre."
+    },
+    {
+     "type": "paragraph",
+     "text": "Des coupures de quatre heures, à partir de 8 h heure du Pacifique, ont déjà eu lieu : en écriture les 14 et 15 juillet, en lecture les 10 et 12 août. Elles ne touchaient que les opérations de confiance DCT, pas les commandes `docker pull` et `docker push` ordinaires. Le 8 décembre, c'est la fermeture complète."
+    },
+    {
+     "type": "heading",
+     "text": "Quatre façons de s'en sortir"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Le plus rapide, le moins sûr** : désactiver DCT avec `unset DOCKER_CONTENT_TRUST` ou `export DOCKER_CONTENT_TRUST=0`. On perd la vérification au niveau des étiquettes. Il faut chercher la variable dans les profils de shell, la CI/CD, les fichiers Compose et les manifestes Kubernetes.",
+      "**Garantir des téléchargements reproductibles** : référencer les images par empreinte (`docker pull busybox@sha256:…`). L'empreinte est immuable et garantit le contenu, mais ne prouve pas l'identité de l'éditeur.",
+      "**Prouver l'identité de l'éditeur** : adopter Sigstore/Cosign (signature liée à une identité OIDC, par certificats de courte durée) ou Notation, l'outil du projet Notary, fondé sur une infrastructure à clés publiques. Dans les deux cas, les signatures sont stockées comme artefacts OCI.",
+      "**Faire respecter la vérification en production** : Kyverno avec Cosign, ou Ratify avec Gatekeeper pour Notation, avant l'admission des pods. Docker propose aussi ses Docker Hardened Images, gratuites, avec signatures, attestations de provenance et nomenclatures logicielles."
+     ]
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Docker ne peut pas fournir de signatures de remplacement : un éditeur doit adopter lui-même Cosign ou Notation pour signer ses images. Les consommateurs d'images tierces signées avec DCT doivent interroger leurs éditeurs."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔧",
+       "title": "Une équipe CI/CD",
+       "text": "Elle cherche `DOCKER_CONTENT_TRUST` dans tous ses fichiers de pipeline, retire la variable là où elle bloque les constructions, et épingle les images de base par empreinte."
+      },
+      {
+       "icon": "📦",
+       "title": "Un éditeur d'images publiques",
+       "text": "Il remplace `docker trust sign` par `cosign sign` dans sa chaîne de publication et documente la commande de vérification pour ses utilisateurs."
+      },
+      {
+       "icon": "☸️",
+       "title": "Un exploitant de cluster Kubernetes",
+       "text": "Il remplace son contrôle d'admission fondé sur DCT par une politique Kyverno qui vérifie les signatures Cosign avant l'entrée des pods."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2025",
+       "text": "Docker annonce la retraite de DCT."
+      },
+      {
+       "label": "Juin 2026",
+       "text": "Publication du guide de migration et du calendrier de coupures."
+      },
+      {
+       "label": "Juillet et août 2026",
+       "text": "Coupures d'essai en écriture puis en lecture."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Arrêt complet de notary.docker.io."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La suppression de DCT est moins un recul de la sécurité qu'un solde de dette : un service construit sur une base de code abandonnée et très peu utilisé. Le vrai risque est silencieux : une variable oubliée dans un vieux pipeline qui, après le 8 décembre, fera échouer un déploiement un vendredi soir, ou, pire, qu'on désactivera sans la remplacer.",
+      "À un horizon d'un à trois ans, la signature par identité (Cosign, Notation) et les attestations de provenance devraient s'imposer comme référence, d'autant que les contrôles d'admission Kubernetes savent déjà les vérifier. C'est une tendance probable, formulée ici comme une opinion."
+     ],
+     "verdict": "Chercher la variable aujourd'hui coûte moins cher que de réparer un pipeline demain."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "dev-nixos-26-11-zokor",
+   "category": "dev",
+   "icon": "❄️",
+   "importance": 2,
+   "title": "NixOS 26.11 « Zokor » : 8 486 paquets ajoutés, GNOME 51 et GCC 16, sept mois de support",
+   "summary": "La version de NixOS publiée le 3 décembre 2026 compte 73 910 commits de 3 348 contributeurs, ajoute 135 modules et passe à GNOME 51 et GCC 16. La 26.05 « Yarara » atteindra sa fin de vie après le 31 décembre.",
+   "tags": [
+    "NixOS",
+    "Linux",
+    "GNOME",
+    "GCC",
+    "distribution"
+   ],
+   "sourceDate": "2026-12-03",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "NixOS 26.11 released",
+     "url": "https://lwn.net/Articles/1111447/",
+     "publisher": "LWN.net"
+    },
+    {
+     "title": "NixOS 26.11 « Zokor »",
+     "url": "https://nixos.org/blog/announcements/2026/nixos-2611/",
+     "publisher": "NixOS"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\"><path d=\"M320 80 L400 120 L360 140 L320 120 L280 140 L240 120 Z\"/><path d=\"M240 140 L280 160 L240 230 L200 210 Z\"/><path d=\"M400 140 L440 160 L400 230 L360 210 Z\"/><path d=\"M280 200 L320 220 L360 200 L360 270 L320 290 L280 270 Z\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "NixOS, la distribution Linux qui décrit tout le système par un fichier de configuration déclaratif, a publié le 3 décembre 2026 sa version 26.11, baptisée « Zokor ». Les responsables de cette édition sont Scrumplex et yayayayaka. Comme les précédentes, elle suit un rythme semestriel et s'accompagne de sept mois de correctifs de bogues et de sécurité, jusqu'au 30 juin 2027."
+    },
+    {
+     "type": "heading",
+     "text": "Les chiffres de la version"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Contributeurs",
+       "value": "3 348 personnes"
+      },
+      {
+       "label": "Commits",
+       "value": "73 910 depuis la version précédente"
+      },
+      {
+       "label": "Paquets Nixpkgs",
+       "value": "8 486 ajoutés, 23 965 mis à jour, 3 098 obsolètes retirés"
+      },
+      {
+       "label": "Modules NixOS",
+       "value": "135 modules et 2 276 options ajoutés ; 36 modules et 759 options retirés"
+      },
+      {
+       "label": "Bureau",
+       "value": "GNOME 51 « A Coruña »"
+      },
+      {
+       "label": "Compilateurs",
+       "value": "GCC 16 ; LLVM reste en version 21"
+      },
+      {
+       "label": "Support",
+       "value": "jusqu'au 30 juin 2027"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces chiffres donnent une idée de la vitesse d'évolution du dépôt Nixpkgs : près de 24 000 paquets mis à jour en six mois, soit une part très importante du catalogue. L'annonce officielle ne détaille pas les ruptures de compatibilité et renvoie aux notes de version et aux instructions de mise à niveau, qu'il faut lire avant de basculer une machine de production."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui change pour l'utilisateur"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le passage à GNOME 51 apporte, selon l'annonce, de meilleures performances graphiques. Du côté des outils de développement, GCC 16 devient le compilateur C et C++ de référence de la distribution, tandis que LLVM reste en version 21, ce qui limite les écarts pour les projets déjà compilés avec Clang. Le retrait de 36 modules et de 759 options rappelle qu'une mise à jour de NixOS passe presque toujours par une relecture de sa propre configuration : une option supprimée fait échouer la construction du système, ce qui est précisément le comportement voulu, puisque l'ancien système reste intact tant que le nouveau n'est pas activé."
+    },
+    {
+     "type": "paragraph",
+     "text": "La version précédente, 26.05 « Yarara », est déclarée obsolète et arrive en fin de vie après le 31 décembre 2026. Les utilisateurs de cette branche disposent donc de quelques semaines pour migrer. La prochaine version, 27.05, a pour nom de code « Axolotl »."
+    },
+    {
+     "type": "heading",
+     "text": "Pourquoi cela intéresse aussi les équipes DevOps"
+    },
+    {
+     "type": "paragraph",
+     "text": "NixOS s'est fait une place dans les environnements de développement reproductibles, les serveurs configurés par fichiers et les systèmes de construction où l'on veut obtenir exactement les mêmes binaires d'une machine à l'autre. Une version stable semestrielle fournit un point de référence : on épingle la branche, on teste la mise à niveau dans une machine virtuelle, puis on déploie. Le mécanisme de retour en arrière par génération permet de revenir à l'état précédent si la nouvelle configuration pose problème."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖥️",
+       "title": "Un poste de développement reproductible",
+       "text": "Une équipe versionne sa configuration NixOS dans Git ; après la 26.11, chacun récupère le même environnement GCC 16 et les mêmes outils en une commande."
+      },
+      {
+       "icon": "🧪",
+       "title": "Un laboratoire de tests",
+       "text": "Une machine virtuelle est construite avec la nouvelle version afin d'identifier les options supprimées avant de toucher aux serveurs."
+      },
+      {
+       "icon": "🏠",
+       "title": "Un particulier qui administre un serveur domestique",
+       "text": "Il lit les notes de version, adapte ses options retirées, bascule, et garde la génération précédente comme filet de sécurité en cas de régression."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "3 décembre 2026",
+       "text": "Publication de la 26.11 « Zokor »."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Fin de vie de la 26.05 « Yarara »."
+      },
+      {
+       "label": "30 juin 2027",
+       "text": "Fin du support de la 26.11."
+      },
+      {
+       "label": "27.05",
+       "text": "Prochaine version, nom de code « Axolotl » ; l'annonce ne donne pas de date précise."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La force de NixOS reste la même : l'approche déclarative rend les mises à niveau vérifiables et réversibles. Son coût aussi : une courbe d'apprentissage réelle et des options qui disparaissent, ce qui demande de la rigueur à chaque version.",
+      "D'ici un à trois ans, on peut penser que ce modèle gagnera du terrain là où la reproductibilité est un enjeu de sécurité, notamment pour tracer précisément les composants d'un système. C'est une opinion : l'adoption dépendra de la simplification des outils."
+     ],
+     "verdict": "Une version sans rupture annoncée, mais qui mérite une lecture attentive des notes avant la bascule."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "electronique-betterspice-simulateur-mcu",
+   "category": "electronique",
+   "icon": "🧪",
+   "importance": 3,
+   "title": "BetterSPICE : un éditeur et simulateur de circuits libre qui exécute le code du microcontrôleur face aux tensions du circuit",
+   "summary": "Disponible sur Windows, Linux, macOS et dans le navigateur, BetterSPICE s'appuie sur ngspice 47, importe des schémas KiCad, LTspice, EasyEDA Pro, Altium et Multisim, et simule GPIO, ADC, PWM, UART, I2C, SPI et bus CAN.",
+   "tags": [
+    "BetterSPICE",
+    "simulation",
+    "SPICE",
+    "KiCad",
+    "microcontrôleur",
+    "open source"
+   ],
+   "sourceDate": "2026-12-04",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "BetterSPICE – An open-source circuit editor and simulator with MCU code support",
+     "url": "https://www.cnx-software.com/2026/12/04/betterspice-an-open-source-circuit-editor-and-simulator-with-mcu-code-support/",
+     "publisher": "CNX Software"
+    },
+    {
+     "title": "Dépôt BetterSPICE",
+     "url": "https://github.com/arwidcool/BetterSPICE",
+     "publisher": "GitHub"
+    }
+   ],
+   "cover": {
+    "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/BetterSPICE-open-souce-circuit-emulator.jpg",
+    "alt": "Capture d'écran de l'éditeur de circuits BetterSPICE",
+    "credit": "cnx-software.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><path d=\"M90 230 L170 230 L200 130 L240 250 L280 110 L320 240 L360 150 L400 230 L550 230\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"170\" cy=\"230\" r=\"10\" fill=\"#fff\"/><circle cx=\"400\" cy=\"230\" r=\"10\" fill=\"#fff\"/><rect x=\"90\" y=\"270\" width=\"460\" height=\"8\" rx=\"4\" fill=\"#fff\" fill-opacity=\".5\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Mettre au point un montage mêlant composants analogiques et microcontrôleur oblige souvent à jongler entre un simulateur de circuits et un environnement de programmation. BetterSPICE, un projet libre présenté par CNX Software le 4 décembre 2026, propose de réunir les deux : on dessine le circuit, on écrit le code du microcontrôleur, puis on exécute ce code face aux tensions réelles des broches simulées. Le logiciel est développé par Arwid Vasilev et fonctionne sur Windows, Linux et macOS, avec aussi une version dans le navigateur."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que fait l'outil"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Éditeur de schémas** : composants, fils, feuilles hiérarchiques et commandes interactives.",
+      "**Simulation en direct** : tensions, courants et formes d'onde se mettent à jour pendant l'édition, et les fils sont colorés selon la tension.",
+      "**Analyses SPICE** via ngspice 47 : transitoire, alternatif, point de fonctionnement continu, balayage continu, bruit, pôles et zéros, gain de boucle et transformée de Fourier.",
+      "**Mesures et vérifications** des limites de conception, ainsi qu'une analyse des tolérances par Monte-Carlo et au pire cas.",
+      "**Pièces personnalisées** avec un assistant qui saisit les paramètres de la fiche technique et ajuste les modèles sur des courbes.",
+      "**17 calculateurs** d'ingénierie : filtres, amplificateurs opérationnels, diviseurs, convertisseurs de puissance, dissipateurs, pistes de circuit imprimé.",
+      "**Intégration de l'IA** : des agents peuvent s'y connecter par MCP, et une interface en ligne de commande permet d'automatiser des tâches."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "La simulation du microcontrôleur"
+    },
+    {
+     "type": "paragraph",
+     "text": "C'est la particularité du projet. Le code, écrit dans un petit langage de style Arduino et non en micrologiciel compilé, s'exécute contre les tensions des broches. Les périphériques simulés comprennent les entrées-sorties numériques, le convertisseur analogique-numérique, le convertisseur numérique-analogique, la modulation de largeur d'impulsion, les temporisateurs, l'UART, l'I2C, le SPI et le bus CAN, avec un débogueur pour suivre l'exécution. L'article ne nomme pas de familles de microcontrôleurs précises : il ne faut donc pas y voir un émulateur de puces existantes, mais un moyen de valider la logique d'un montage."
+    },
+    {
+     "type": "heading",
+     "text": "Importer ses projets existants"
+    },
+    {
+     "type": "paragraph",
+     "text": "BetterSPICE lit des schémas KiCad, LTspice, EasyEDA Pro, Altium et Multisim, ainsi que des listes de connexions SPICE. Le testeur de CNX Software a importé dans Firefox le schéma KiCad d'une carte Olimex ESP32-P4-PC : l'import a fonctionné, mais plusieurs composants ont été remplacés par des boîtes noires, et 299 des 342 composants ont été conservés. Le circuit restait exploitable. La cause probable est la bibliothèque de modèles plus réduite de la version navigateur."
+    },
+    {
+     "type": "heading",
+     "text": "Navigateur ou bureau"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Version navigateur",
+       "value": "app.bspicesim.com : éditeur, scope, analyseur logique, analyses intégrées, débogueur MCU, 17 calculateurs, assistant de pièces, import de formats, partage par lien ; environ 600 modèles sous licence libre"
+      },
+      {
+       "label": "Version bureau",
+       "value": "bibliothèque de plus de 70 fabricants (160 807 modèles), ngspice complet, enregistrement dans ses dossiers, rapport HTML complet, serveur MCP pour les agents, jusqu'à 1,4 fois plus rapide sur les grandes cartes"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Deux réserves : l'article présente le projet comme libre sans préciser la licence, et le développeur indique que le code source a été produit avec l'aide de Claude. La qualité des résultats sur des circuits complexes reste donc à vérifier par chaque utilisateur."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎓",
+       "title": "Un enseignant en électronique",
+       "text": "Il partage par lien un circuit de régulation avec capteur et PWM : les élèves modifient les composants dans le navigateur et observent la réponse sans matériel."
+      },
+      {
+       "icon": "🔌",
+       "title": "Un concepteur de cartes",
+       "text": "Il importe son schéma KiCad, lance une analyse Monte-Carlo sur les tolérances des résistances et détecte une dérive de tension avant la fabrication du circuit imprimé."
+      },
+      {
+       "icon": "🤖",
+       "title": "Un bricoleur de robotique",
+       "text": "Il écrit la boucle de lecture d'un capteur et vérifie, avec le scope intégré, que le signal PWM respecte la période attendue."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 1970",
+       "text": "Le simulateur SPICE, né à l'université de Californie à Berkeley, devient la référence de la simulation analogique."
+      },
+      {
+       "label": "2026",
+       "text": "Les éditeurs libres et en ligne rapprochent simulation analogique et code embarqué."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "CNX Software présente BetterSPICE ; la licence exacte n'est pas précisée dans l'article."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'attrait est évident : tester la logique d'un montage avant de souder un seul composant. Les limites le sont aussi : un langage simplifié n'est pas votre micrologiciel réel, et les boîtes noires à l'import rappellent qu'un modèle manquant fausse un résultat sans toujours le signaler.",
+      "À un horizon d'un à trois ans, la simulation couplée au code embarqué, pilotée par des agents d'IA via MCP, pourrait devenir un maillon courant de la conception, à condition que les modèles de composants soient fiables. C'est une opinion argumentée, non un fait."
+     ],
+     "verdict": "Un bon outil pour dégrossir un montage, pas pour remplacer la validation sur le matériel réel."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  },
+  {
+   "id": "electronique-allwinner-v883-risc-v-npu",
+   "category": "electronique",
+   "icon": "📷",
+   "importance": 2,
+   "title": "Allwinner V883 : cinq cœurs RISC-V et un NPU de 4 TOPS pour la vision industrielle en 4K",
+   "summary": "Le V883 associe quatre cœurs XuanTie C907 à 1,8 GHz, un cœur E907 de 600 MHz et un NPU de 4 TOPS, avec encodage H.265 en 4K à 75 images par seconde et jusqu'à seize caméras HD. Disponibilité et procédé de gravure ne sont pas indiqués.",
+   "tags": [
+    "Allwinner",
+    "RISC-V",
+    "NPU",
+    "vision",
+    "4K",
+    "SoC"
+   ],
+   "sourceDate": "2026-12-04",
+   "readingMinutes": 4,
+   "sources": [
+    {
+     "title": "Allwinner V883 SoC features five RISC-V cores and a 4 TOPS NPU for industrial 4K AI vision applications",
+     "url": "https://www.cnx-software.com/2026/12/04/allwinner-v883-soc-features-five-risc-v-cores-and-a-4-tops-npu-for-industrial-4k-ai-vision-applications/",
+     "publisher": "CNX Software"
+    }
+   ],
+   "cover": {
+    "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/Allwinner-V883.jpg",
+    "alt": "Puce Allwinner V883",
+    "credit": "cnx-software.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><rect x=\"235\" y=\"105\" width=\"170\" height=\"150\" rx=\"18\" fill=\"#fff\" fill-opacity=\".92\"/><rect x=\"275\" y=\"145\" width=\"90\" height=\"70\" rx=\"8\" fill=\"hsl(30,60%,34%)\"/><rect x=\"260\" y=\"80\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"260\" y=\"255\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"300\" y=\"80\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"300\" y=\"255\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"340\" y=\"80\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"340\" y=\"255\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"380\" y=\"80\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"380\" y=\"255\" width=\"10\" height=\"25\" fill=\"#fff\"/><rect x=\"205\" y=\"135\" width=\"30\" height=\"10\" fill=\"#fff\"/><rect x=\"405\" y=\"135\" width=\"30\" height=\"10\" fill=\"#fff\"/><rect x=\"205\" y=\"175\" width=\"30\" height=\"10\" fill=\"#fff\"/><rect x=\"405\" y=\"175\" width=\"30\" height=\"10\" fill=\"#fff\"/><rect x=\"205\" y=\"215\" width=\"30\" height=\"10\" fill=\"#fff\"/><rect x=\"405\" y=\"215\" width=\"30\" height=\"10\" fill=\"#fff\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Allwinner élargit sa gamme de processeurs pour la vision embarquée avec le V883, un système sur puce qui s'appuie entièrement sur l'architecture ouverte RISC-V. Présenté par CNX Software le 4 décembre 2026, il vise les caméras portatives, les caméras embarquées de voiture, les caméras de diffusion en direct dotées d'IA, les appareils de détection multivoie en périphérie et la commande de machines. La page produit du fabricant ne donne pas encore de détails sur les variantes V883P et V883M."
+    },
+    {
+     "type": "heading",
+     "text": "Les caractéristiques annoncées"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Processeur",
+       "value": "quatre cœurs 64 bits XuanTie C907 jusqu'à 1,8 GHz, plus un cœur microcontrôleur XuanTie E907 jusqu'à 600 MHz"
+      },
+      {
+       "label": "Accélérateur d'IA",
+       "value": "NPU de 4 TOPS en INT8"
+      },
+      {
+       "label": "Traitement d'image",
+       "value": "ISP IA 4K à 30 images par seconde, fusion multispectrale, stabilisation électronique, mise au point PDAF, prise en charge des capteurs 3F-WDR et LOFIC, assemblage de deux flux 4K"
+      },
+      {
+       "label": "Encodage vidéo",
+       "value": "H.265 en 4K à 75 i/s, H.264 en 4K à 40 i/s, JPEG en 4K à 60 i/s"
+      },
+      {
+       "label": "Décodage vidéo",
+       "value": "H.265 en 4K à 60 i/s, H.264 en 4K à 30 i/s, JPEG en 4K à 30 i/s"
+      },
+      {
+       "label": "Mémoire",
+       "value": "DDR3/DDR3L/LPDDR3 ou DDR4/LPDDR4/LPDDR4X, bus de 32 bits"
+      },
+      {
+       "label": "Température",
+       "value": "de −40 °C à +85 °C"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Interfaces et connectique"
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté affichage, le V883 gère une sortie MIPI-DSI, soit un port à quatre voies, soit deux ports à deux voies, pour un écran 4K à 30 images par seconde ou deux écrans en 1080p à 60 images par seconde. Pour les caméras, il propose deux interfaces MIPI-CSI à quatre voies ou quatre à deux voies (2,5 Gbit/s par voie), une interface parallèle de 16 bits, une entrée pour l'imagerie thermique et des entrées AHD jusqu'à huit canaux en 1080p ou seize en 720p. L'article en déduit que la puce peut raccorder jusqu'à seize caméras HD et deux écrans HD."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le reste de la connectique cible l'industrie : Ethernet RMII (100 Mbit/s) et RGMII (gigabit), USB 3.1 et USB 2.0 en mode double rôle, un bus parallèle d'extension, dix UART, onze TWI, quinze entrées analogiques, 44 sorties PWM et deux bus CAN FD. Le démarrage sécurisé, le stockage sécurisé et un système sécurisé complètent l'ensemble."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on ne sait pas"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Le procédé de gravure n'est pas indiqué.",
+      "La disponibilité et le prix ne sont pas communiqués.",
+      "Selon le site SBCWiki, qui cite des sources chinoises, le V883M serait compatible broche à broche mais plus limité : NPU de 3 TOPS et encodage/décodage 4K jusqu'à 55 images par seconde."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Allwinner met aussi en avant ThunderWorkbench, un outil de développement assisté par IA couvrant la génération de pilotes, le réglage de la qualité d'image, la vérification automatique sur carte et un poste de débogage matériel. Le fabricant affirme avoir construit et validé une démonstration LVGL avec chaîne caméra en vingt minutes dans un environnement interne : il s'agit d'une affirmation du constructeur, non vérifiée de façon indépendante. Pour comparaison, l'article cite deux puces de la même gamme : le V853, avec un cœur Cortex-A7 et 1 TOPS, et le V861, bicœur RISC-V et 1 TOPS."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🚗",
+       "title": "Une caméra embarquée de voiture",
+       "text": "Le V883 encode en H.265 en 4K tout en exécutant la détection d'objets sur le NPU, avec une plage de température adaptée à l'habitacle."
+      },
+      {
+       "icon": "🏭",
+       "title": "Une ligne de contrôle qualité",
+       "text": "Plusieurs caméras AHD sont reliées à une seule puce, qui détecte les défauts de pièces et pilote des actionneurs via ses PWM et ses bus CAN FD."
+      },
+      {
+       "icon": "🎥",
+       "title": "Une caméra de diffusion en direct",
+       "text": "La puce cadre automatiquement les sujets avec l'ISP IA et diffuse en 4K sans serveur distant."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Gamme actuelle",
+       "text": "Le V853 (Cortex-A7, 1 TOPS) et le V861 (bicœur RISC-V, 1 TOPS) restent les références citées dans l'article."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Présentation du V883 : cinq cœurs RISC-V et 4 TOPS ; la disponibilité n'est pas précisée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le V883 illustre la montée de RISC-V dans l'embarqué : un constructeur peut y bâtir une puce de vision complète sans licence d'architecture propriétaire. Les chiffres de l'IA restent cependant des valeurs de crête, et la maturité du logiciel (pilotes, noyau Linux, outils) décidera de l'intérêt réel.",
+      "À un à trois ans, on peut attendre davantage de puces de vision RISC-V à bas coût, sous pression des fabricants chinois. C'est une projection, pas une information des sources."
+     ],
+     "verdict": "Une fiche technique solide ; il manque encore le prix, la date de disponibilité et le support logiciel."
+    }
+   ],
+   "publishedAt": "2026-12-04T18:17:02+01:00"
+  }
+ ]
+}
