@@ -1,0 +1,1309 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-05",
+ "generatedAt": "2026-12-05T04:14:52+01:00",
+ "title": "Tech : 1Password piraté via GitHub, une faille USB root sous Linux et OpenAI revendique un résultat en topologie",
+ "summary": "Dans le monde technique, l'intrusion chez 1Password via un compte GitHub d'employé, la faille usb2shell du noyau Linux, l'exploitation massive d'OpenEMR et une revendication mathématique d'OpenAI à vérifier dominent l'actualité. Côté logiciel, Firefox 159 complète la prise en charge des animations CSS liées au défilement, Thunderbird change de nom et Uber automatise le nettoyage de son code.",
+ "highlights": [
+  "1Password : un compte GitHub d'employé détourné expose des métadonnées de comptes ; les coffres ne seraient pas touchés.",
+  "usb2shell : un périphérique USB piégé peut donner les droits root sur un noyau Linux non corrigé (CVE-2026-98232).",
+  "OpenEMR : plus de 1 000 attaques en 23 jours après la divulgation de plus de cent failles ; mise à jour en 8.5.0.",
+  "OpenAI revendique des contre-exemples à la conjecture de Poincaré lisse en dimension 4 : un préprint non vérifié.",
+  "Firefox 159 active les animations CSS pilotées par le défilement dans tous les grands navigateurs."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "1password-intrusion-github-employe-donnees-comptes",
+   "category": "cybersecurite",
+   "icon": "🔑",
+   "importance": 5,
+   "title": "1Password : le piratage d'un compte GitHub d'employé expose des données de comptes clients, mais pas les coffres-forts",
+   "summary": "Après la compromission d'un compte GitHub professionnel, un intrus a fait extraire des enregistrements de comptes, copié du code source et atteint le système d'intégration continue. 1Password affirme que les coffres, les mots de passe et les clés secrètes ne sont pas touchés.",
+   "tags": [
+    "1Password",
+    "GitHub",
+    "chaîne d'approvisionnement",
+    "gestionnaire de mots de passe",
+    "CI/CD"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-01",
+   "sources": [
+    {
+     "title": "Update on November 2026 security incident",
+     "url": "https://1password.com/blog/update-on-nov-2026-security-incident",
+     "publisher": "1Password"
+    },
+    {
+     "title": "1Password hacked: customer data and source code accessed",
+     "url": "https://thehackernews.com/2026/11/1password-hacked-customer-data-and.html",
+     "publisher": "The Hacker News"
+    },
+    {
+     "title": "This Week in Security",
+     "url": "https://hackaday.com/2026/12/04/this-week-in-security-air-force-cloud-breach-1password-hacked-usb2shell-crypto-bombshells/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"230\" y=\"150\" width=\"180\" height=\"120\" rx=\"18\"/><path d=\"M265 150 v-35 a55 55 0 0 1 110 0 v35\" fill=\"none\" stroke=\"#fff\" stroke-width=\"16\"/><circle cx=\"320\" cy=\"205\" r=\"20\" fill=\"hsl(175,65%,30%)\"/><rect x=\"314\" y=\"215\" width=\"12\" height=\"32\" rx=\"5\" fill=\"hsl(175,65%,30%)\"/><path d=\"M95 95 l40 -20 l40 20 v45 q0 38 -40 58 q-40 -20 -40 -58z\" fill-opacity=\".35\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un gestionnaire de mots de passe est, par nature, une cible de choix : celui qui le compromet atteint potentiellement des millions de comptes. Le 19 novembre 2026, la société 1Password a ouvert une enquête après avoir constaté qu'un attaquant avait pris le contrôle du compte GitHub professionnel d'un de ses employés. Les conclusions provisoires, publiées par l'entreprise puis relayées par The Hacker News et la chronique hebdomadaire de Hackaday, sont plus nuancées que le titre de l'incident ne le laisse penser : des métadonnées de comptes ont fuité, mais le cœur du dispositif cryptographique, c'est-à-dire les coffres-forts, n'aurait pas été atteint."
+    },
+    {
+     "type": "heading",
+     "text": "Comment l'intrus a progressé"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon 1Password, le compte GitHub détourné a servi de point d'entrée. L'attaquant l'a utilisé pour consulter du code source, puis pour pousser du code malveillant vers des services d'arrière-plan. Ce code a téléchargé des données d'administration sur une partie des clients. Il a aussi copié le contenu de dépôts privés et accédé au système d'intégration et de livraison continues (CI/CD), un lieu sensible parce qu'il concentre les secrets d'infrastructure : clés de déploiement, jetons d'accès, identifiants de services. L'entreprise indique avoir fait tourner ou révoqué tous les secrets potentiellement exposés."
+    },
+    {
+     "type": "paragraph",
+     "text": "La manière dont le compte GitHub a été compromis n'est pas expliquée à ce stade. 1Password n'a pas non plus précisé le nombre de clients concernés. Une analyse des causes profondes a été promise « dans les prochaines semaines » ; la notification de tous les clients touchés était, selon l'entreprise, terminée le 1er décembre 2026."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Chaîne d'attaque décrite par 1Password</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Compte GitHub d'un</text><text x=\"105\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">employé détourné</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Code source lu,</text><text x=\"320\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">code malveillant</text><text x=\"320\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">poussé vers des</text><text x=\"320\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">services</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Données</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">d'administration de</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">comptes extraites</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Accès au CI/CD et à</text><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">ses secrets</text><text x=\"105\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">d'infrastructure</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Secrets révoqués,</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">compte désactivé,</text><text x=\"320\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">détections ajoutées</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Coffres, clés et</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">mots de passe maîtres</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">: non touchés</text></svg>",
+     "alt": "Schéma en six étapes montrant le déroulé de l'intrusion chez 1Password puis la réponse de l'entreprise.",
+     "caption": "Les quatre premières étapes décrivent l'intrusion, les deux dernières la réponse et le périmètre préservé, selon 1Password."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui a été exposé, et ce qui ne l'a pas été"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Exposé : noms et adresses de courriel de connexion, identifiants de comptes et d'utilisateurs, dates de création et de dernière connexion, clés publiques, paramètres du protocole SRP (Secure Remote Password) et certains jetons contenus dans des courriels d'invitation, de provisionnement ou de récupération de compte.",
+      "Non touché selon l'éditeur : le contenu des coffres-forts, les clés qui les protègent, les clés de récupération, les applications et extensions de navigateur, ainsi que les mots de passe de compte et les clés secrètes, que 1Password ne stocke pas.",
+      "Précaution : les jetons exposés ne donnent pas accès à un compte à eux seuls. Ils exigent une authentification unique (SSO) ou un code envoyé par courriel, que 1Password a allongé de six chiffres à dix caractères alphanumériques."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Cette architecture explique le message rassurant. Les clés de chiffrement des coffres sont dérivées du mot de passe du compte et d'une clé secrète qui ne quittent jamais les appareils de l'utilisateur : les serveurs ne conservent que des données chiffrées. Un attaquant qui lit la base d'administration ne dispose donc pas, en principe, de quoi déchiffrer un coffre. En revanche, les listes de noms, de courriels et d'identifiants constituent un excellent matériau pour des campagnes d'hameçonnage ciblées."
+    },
+    {
+     "type": "heading",
+     "text": "Les recommandations aux utilisateurs"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'éditeur ne demande aucune action dans les comptes, mais invite à la vigilance face aux courriels, SMS ou appels prétendant venir de 1Password, notamment au sujet d'invitations ou de récupération de compte. Il rappelle qu'il ne demande jamais le mot de passe du compte ni la clé secrète, à saisir uniquement dans l'application officielle ou sur le site officiel. Les messages suspects peuvent être signalés à support@1password.com."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Une PME qui utilise 1Password Business",
+       "text": "Le responsable informatique prévient ses équipes qu'un courriel de « récupération de compte » reçu cette semaine doit être ignoré et signalé. Il vérifie aussi que l'authentification unique ou l'authentification forte est active sur l'espace de l'entreprise."
+      },
+      {
+       "icon": "👩‍💻",
+       "title": "Une équipe de développement",
+       "text": "Elle profite de l'incident pour auditer son propre GitHub : authentification multifacteur obligatoire par clés d'accès, durée de vie courte des jetons, droits minimaux et surveillance des poussées de code inhabituelles."
+      },
+      {
+       "icon": "🔎",
+       "title": "Un particulier",
+       "text": "Il ne change rien dans son coffre, mais reste attentif aux courriels imitant 1Password et active, s'il ne l'a pas fait, la vérification en deux étapes sur sa messagerie, point de passage des récupérations de compte."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "19 novembre 2026",
+       "text": "1Password commence son enquête après la compromission d'un compte GitHub d'employé."
+      },
+      {
+       "label": "26 novembre 2026",
+       "text": "L'entreprise annonce qu'une analyse des causes profondes sera publiée plus tard."
+      },
+      {
+       "label": "1er décembre 2026",
+       "text": "Fin de la notification de tous les clients concernés, selon 1Password."
+      },
+      {
+       "label": "Prochaines semaines",
+       "text": "Publication annoncée de l'analyse des causes profondes, qui devra préciser comment le compte a été compromis."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'incident illustre un déplacement du risque : le maillon faible n'est plus le produit chiffré, mais l'environnement de développement de l'éditeur. Un seul compte d'employé a suffi pour pousser du code vers des services de production, ce qui interroge la protection des branches, la revue obligatoire et la segmentation des accès. La réponse de 1Password (révocation des secrets, durcissement de GitHub et du CI/CD, indépendants invités à valider) est classique et semble adaptée, mais l'absence d'explication sur l'origine du détournement empêche pour l'instant d'en juger la solidité.",
+      "À un horizon d'un à trois ans, on peut s'attendre à ce que les éditeurs de logiciels de sécurité soient jugés sur la maîtrise de leur chaîne de développement autant que sur leur cryptographie : preuves de provenance du code, accès temporaires et auditables seront probablement exigés par les clients professionnels. Il s'agit d'une projection, non d'un fait."
+     ],
+     "verdict": "Le chiffrement a limité les dégâts ; la vraie question reste la porte d'entrée, encore inexpliquée."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "D'après 1Password, les coffres, les clés de chiffrement et les mots de passe maîtres ne sont pas concernés ; des métadonnées de comptes l'ont été. Les risques concrets sont l'hameçonnage ciblé et la prudence face aux courriels de récupération. Ces éléments proviennent de l'éditeur, en attendant l'analyse indépendante promise."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00",
+   "cover": {
+    "url": "https://images.ctfassets.net/3091ajzcmzlr/3yu0DTU3edoU7HK8MxkW54/c5e7801fb8c0d7d52295da96af7e8013/business_2x.webp",
+    "alt": "Illustration issue de la source : 1Password : le piratage d'un compte GitHub d'employé expose des données de comptes clients",
+    "credit": "1password.com"
+   }
+  },
+  {
+   "id": "usb2shell-faille-noyau-linux-usb-cve-2026-98232",
+   "category": "cybersecurite",
+   "icon": "🔌",
+   "importance": 4,
+   "title": "usb2shell : une clé USB piégée suffit à obtenir les droits root sur un noyau Linux non corrigé",
+   "summary": "La faille CVE-2026-98232, révélée par Drivesec, permet à un périphérique USB malveillant d'exécuter des commandes en root dès le branchement, sans connexion ni montage. Des noyaux corrigés existent ; des contournements sont possibles.",
+   "tags": [
+    "Linux",
+    "noyau",
+    "USB",
+    "CVE-2026-98232",
+    "Drivesec"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "usb2shell",
+     "url": "https://usb2shell.com/",
+     "publisher": "Drivesec"
+    },
+    {
+     "title": "CVE-2026-98232",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-98232",
+     "publisher": "Red Hat"
+    },
+    {
+     "title": "This Week in Security",
+     "url": "https://hackaday.com/2026/12/04/this-week-in-security-air-force-cloud-breach-1password-hacked-usb2shell-crypto-bombshells/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"150\" y=\"150\" width=\"190\" height=\"60\" rx=\"10\"/><rect x=\"340\" y=\"165\" width=\"50\" height=\"30\" rx=\"4\" fill-opacity=\".7\"/><rect x=\"190\" y=\"162\" width=\"14\" height=\"12\" fill=\"hsl(175,65%,30%)\"/><rect x=\"215\" y=\"162\" width=\"14\" height=\"12\" fill=\"hsl(175,65%,30%)\"/><path d=\"M430 120 l60 40 l-60 40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"500\" y=\"195\" width=\"60\" height=\"12\" rx=\"4\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Brancher une clé USB inconnue sur un ordinateur est depuis longtemps un geste déconseillé, mais on croyait surtout aux risques d'exécution de fichiers par l'utilisateur. La faille baptisée « usb2shell » va plus loin : le seul fait de connecter un périphérique malveillant à une machine Linux peut suffire à faire exécuter des commandes avec les droits les plus élevés, sans ouvrir de session, sans monter de disque et sans qu'une personne n'ait à cliquer. L'entreprise Drivesec l'a rendue publique début décembre 2026, avec un identifiant CVE-2026-98232 ; Red Hat lui attribue une note de 8,4 sur l'échelle CVSS."
+    },
+    {
+     "type": "heading",
+     "text": "Un défaut de calcul de longueur dans le noyau"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon Drivesec, le problème naît lorsque le noyau découvre un périphérique SCSI se présentant comme un disque ATA compatible avec les limites de durée de commande (Command Duration Limits). Le noyau lit alors une page de mode dans un tampon de 64 octets, puis la réécrit. Des champs de longueur non vérifiés permettent à un appareil hostile de provoquer un dépassement arithmétique et d'écrire au-delà du tampon."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le résultat est double. D'abord, une fuite pouvant atteindre 64 octets de la pile du noyau, ce qui suffit à contourner la randomisation de l'espace d'adressage (KASLR). Ensuite, l'écriture d'un octet à un décalage choisi. Enchaînées, ces deux capacités ont permis à Drivesec de réaliser une démonstration sur un noyau Debian standard, avec un périphérique Cynthion qui imite la clé piégée. Les tentatives qui échouent ne font pas planter la machine : l'appareil peut donc réessayer jusqu'à réussir."
+    },
+    {
+     "type": "heading",
+     "text": "Qui est concerné"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Condition",
+       "value": "Prise en charge du stockage USB (modules usb-storage ou uas), présente sur presque toutes les distributions"
+      },
+      {
+       "label": "Noyaux corrigés",
+       "value": "6.6.158, 6.12.112, 6.18.54, 7.2.8 et 7.3"
+      },
+      {
+       "label": "Gravité",
+       "value": "8,4 selon Red Hat"
+      },
+      {
+       "label": "Android",
+       "value": "Non exploitable de la même manière : les contrôles de bornes du compilateur gardent l'écriture dans le tampon"
+      },
+      {
+       "label": "Chronologie",
+       "value": "Signalée en juillet par l'agent de relecture Sashiko de Google sur la liste linux-scsi, trouvée de façon indépendante par Drivesec en août, corrigée en septembre"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Du branchement à l'élévation de privilèges</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Un périphérique USB</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">se déclare disque ATA</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">avec limites de durée</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Le noyau lit puis</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">réécrit une page de</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">mode de 64 octets</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Longueurs non</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">vérifiées :</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">dépassement du tampon</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Fuite de pile :</text><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">l'adresse du noyau est</text><text x=\"105\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">révélée</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Écriture d'un octet</text><text x=\"320\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">choisi dans le noyau</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Commande exécutée</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">en root, sans session</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">ni montage</text></svg>",
+     "alt": "Six étapes de l'exploitation de la faille usb2shell.",
+     "caption": "Chaque étape est exécutée par le périphérique malveillant dès son branchement, d'après la démonstration de Drivesec."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire en pratique"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Installer le noyau corrigé fourni par la distribution dès qu'il est disponible, ou vérifier que la version utilisée figure parmi les versions corrigées.",
+      "Si le stockage USB est inutile sur une machine (serveur, poste dédié), empêcher le chargement des modules usb-storage et uas.",
+      "Utiliser USBGuard pour bloquer les périphériques USB inconnus avant que le noyau ne les analyse."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖥️",
+       "title": "Un poste en accès libre",
+       "text": "Dans une médiathèque ou un laboratoire, un visiteur pourrait brancher un appareil piégé sur un poste Linux. L'administrateur applique le noyau corrigé et active USBGuard pour n'autoriser que les périphériques enregistrés."
+      },
+      {
+       "icon": "🏭",
+       "title": "Une machine industrielle sous Linux",
+       "text": "Un automate ou une borne rarement mis à jour reste exposé à une personne ayant un accès physique. Retirer les modules de stockage USB inutiles réduit la surface d'attaque en attendant la mise à jour."
+      },
+      {
+       "icon": "💼",
+       "title": "Un ordinateur portable en déplacement",
+       "text": "Une borne de recharge publique ou un cadeau promotionnel branché par commodité peut dissimuler un appareil hostile : un câble de données avec filtrage ou un simple câble de charge évite le risque."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "L'agent Sashiko de Google signale le défaut sur la liste linux-scsi."
+      },
+      {
+       "label": "Août 2026",
+       "text": "Drivesec découvre le même défaut de manière indépendante."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "Le correctif est intégré au noyau."
+      },
+      {
+       "label": "Début décembre 2026",
+       "text": "Publication de l'analyse technique et de la démonstration sous le nom usb2shell."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La faille rappelle que la surface d'attaque d'un système ne se limite pas au réseau. Les pilotes de périphériques analysent des données fournies par du matériel non fiable, et un périphérique USB peut imiter n'importe quelle classe d'appareil. L'attaque exige toutefois un accès physique : elle inquiète surtout les postes partagés, les bornes et les équipements en libre accès, nettement moins un serveur placé en salle fermée.",
+      "L'épisode suggère aussi une évolution des méthodes de détection : un agent d'IA a signalé le défaut avant les chercheurs humains, ce qui laisse penser que la relecture automatisée du noyau deviendra courante d'ici un à trois ans. Cette lecture est une projection ; le délai de plusieurs mois entre signalement et correction montre en tout cas que repérer un défaut ne suffit pas à le corriger vite."
+     ],
+     "verdict": "Un accès physique reste un accès : filtrer les périphériques USB est une hygiène, pas un luxe."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour le noyau vers une version corrigée, et bloquer ou limiter le stockage USB sur les machines exposées à un accès physique, sont les deux mesures concrètes à retenir."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00"
+  },
+  {
+   "id": "openemr-attaques-un-jour-apres-divulgation-dossiers-medicaux",
+   "category": "cybersecurite",
+   "icon": "🏥",
+   "importance": 3,
+   "title": "OpenEMR : des attaquants exploitent les failles du dossier médical libre dès le lendemain de leur divulgation",
+   "summary": "Plus de cent CVE ont été publiés en novembre pour OpenEMR. Selon VulnCheck, plus de 1 000 attaques ont visé huit d'entre elles en 23 jours. La version 8.5.0 corrige ces failles.",
+   "tags": [
+    "OpenEMR",
+    "VulnCheck",
+    "santé",
+    "webshell",
+    "correctifs"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Attackers batter open source medical record system a day after bugs disclosed",
+     "url": "https://www.theregister.com/security/2026/12/04/attackers-batter-open-source-medical-record-system-a-day-after-bugs-disclosed/5314810",
+     "publisher": "The Register"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"230\" y=\"110\" width=\"180\" height=\"150\" rx=\"16\"/><rect x=\"302\" y=\"135\" width=\"36\" height=\"100\" rx=\"6\" fill=\"hsl(175,65%,30%)\"/><rect x=\"270\" y=\"167\" width=\"100\" height=\"36\" rx=\"6\" fill=\"hsl(175,65%,30%)\"/><path d=\"M80 300 l50 -70 l30 40 l40 -60\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les logiciels de santé détiennent des données parmi les plus sensibles qui soient, et ceux qui les attaquent le savent. OpenEMR, un dossier médical électronique et un outil de gestion de cabinet libres, en offre un exemple concret. D'après The Register, qui s'appuie sur les observations de la société VulnCheck, des attaquants ont commencé à exploiter ses failles dès le lendemain de leur divulgation. Le logiciel est utilisé, selon l'article, par environ 100 000 professionnels de santé et concerne plus de 120 millions de patients dans le monde."
+    },
+    {
+     "type": "heading",
+     "text": "Une avalanche de vulnérabilités"
+    },
+    {
+     "type": "paragraph",
+     "text": "En novembre 2026, plus de cent identifiants CVE concernant OpenEMR sont apparus. VulnCheck, qui agit comme autorité de numérotation des CVE, en a publié une partie en deux lots, le 8 puis le 13 novembre. L'entreprise a aussi déployé des conteneurs Docker volontairement vulnérables dans un réseau de leurres afin d'observer les comportements des attaquants."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les premières attaques sont arrivées le 9 novembre, soit un jour après la première publication. Sur les 23 jours suivants, ces leurres ont enregistré plus de 1 000 attaques provenant de 12 adresses IP, visant huit failles : six récentes et deux plus anciennes datant de 2026. Peu d'attaquants sont en cause, mais certains semblent utiliser des outils construits avec l'aide de l'IA pour voler des identifiants, déposer des interfaces de commande (webshells) et s'installer durablement, à grande échelle."
+    },
+    {
+     "type": "heading",
+     "text": "Les failles ciblées"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "CVE-2026-124469",
+       "value": "Gravité critique (9,4) : injection SQL ; un attaquant authentifié peut extraire des données de patients et des empreintes de mots de passe"
+      },
+      {
+       "label": "CVE-2026-124450",
+       "value": "Critique (9,3) : contrôle d'accès défaillant et traversée de répertoires ; récupération d'identifiants de base de données et écriture de fichiers, menant à l'exécution de code à distance"
+      },
+      {
+       "label": "CVE-2026-124490",
+       "value": "Critique (9,4) : traversée de répertoires ; lecture d'identifiants et de code source, écriture de fichiers exécutables"
+      },
+      {
+       "label": "CVE-2026-32238",
+       "value": "Critique (9,1) : injection de commandes par un attaquant authentifié"
+      },
+      {
+       "label": "CVE-2026-124446",
+       "value": "8,7 : lecture et écrasement de fichiers arbitraires par un utilisateur peu privilégié"
+      },
+      {
+       "label": "CVE-2026-124488",
+       "value": "8,6 : contournement d'autorisation permettant de modifier des dossiers cliniques"
+      },
+      {
+       "label": "CVE-2026-126443",
+       "value": "6,5 : absence de contrôle d'accès exposant des données démographiques, dont des numéros de sécurité sociale américains"
+      },
+      {
+       "label": "CVE-2026-24849",
+       "value": "9,9 selon GitHub, 6,5 selon le NIST : lecture de fichiers sensibles par tout utilisateur authentifié"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un exemple rapporté illustre la vitesse des attaquants : dans un cas, l'intrus est passé du vol d'identifiants de base de données au dépôt d'un webshell, puis à sa vérification, en moins de quatre minutes. Un autre a hébergé sa propre infrastructure de diffusion de charges malveillantes, tout en se présentant comme un « laboratoire autorisé » alors qu'il attaquait des leurres dans cinq pays. Au 4 décembre, aucune de ces failles ne figurait dans le catalogue des vulnérabilités exploitées connues de la CISA."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Du correctif à l'exploitation : le calendrier d'OpenEMR</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. 8 novembre :</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">premier lot de CVE</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">publié par VulnCheck</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. 9 novembre :</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">premières attaques, un</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">jour plus tard</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. 13 novembre :</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">second lot de CVE</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">publié</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. 23 jours : plus de</text><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1 000 attaques depuis</text><text x=\"105\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">12 adresses</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Cible : 8 failles,</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">identifiants,</text><text x=\"320\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">webshells, persistance</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Remède : passer à</text><text x=\"535\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">OpenEMR 8.5.0</text></svg>",
+     "alt": "Frise en six étapes de la divulgation des failles OpenEMR aux attaques observées puis au correctif.",
+     "caption": "Dates et chiffres issus des observations de VulnCheck rapportées par The Register."
+    },
+    {
+     "type": "heading",
+     "text": "Les recommandations"
+    },
+    {
+     "type": "paragraph",
+     "text": "La remédiation est directe : mettre à jour vers OpenEMR 8.5.0, qui corrige ces huit CVE et des centaines d'autres problèmes de sécurité. Le directeur technique de VulnCheck, Jacob Baines, conseille en outre de ne pas exposer OpenEMR sur Internet, ou de reconsidérer ce choix si c'est le cas. En France, les établissements et cabinets qui hébergent ce type de logiciel sont tenus de protéger les données de santé : une violation doit être notifiée à la CNIL dans les 72 heures lorsqu'elle présente un risque pour les personnes."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🩺",
+       "title": "Un cabinet médical",
+       "text": "Le prestataire informatique vérifie la version installée, applique la 8.5.0 et supprime l'accès direct depuis Internet au profit d'un VPN ou d'un accès restreint."
+      },
+      {
+       "icon": "🏥",
+       "title": "Une structure de santé qui héberge OpenEMR",
+       "text": "L'équipe consulte les journaux d'accès depuis le 8 novembre, cherche des fichiers ajoutés dans le répertoire web et change les mots de passe de la base de données."
+      },
+      {
+       "icon": "🛰️",
+       "title": "Un chercheur en sécurité",
+       "text": "Il met en place des leurres similaires à ceux de VulnCheck pour mesurer la rapidité avec laquelle un logiciel nouvellement divulgué est attaqué."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "8 novembre 2026",
+       "text": "VulnCheck publie un premier lot de CVE sur OpenEMR."
+      },
+      {
+       "label": "9 novembre 2026",
+       "text": "Premières attaques observées par les leurres."
+      },
+      {
+       "label": "13 novembre 2026",
+       "text": "Second lot de CVE."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Plus de 1 000 attaques recensées ; aucune des failles n'est encore dans le catalogue de la CISA."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le délai d'un jour entre la divulgation et la première attaque rappelle que la fenêtre pour corriger se compte désormais en heures, surtout quand les détails techniques sont publics. Pour un logiciel libre utilisé par de petites structures sans équipe de sécurité, cette cadence est difficile à tenir : la divulgation massive de plus de cent failles a probablement créé un effet de saturation chez les administrateurs.",
+      "Les attaquants outillés par l'IA évoqués par VulnCheck relèvent à ce stade d'une hypothèse prudente, pas d'un fait établi. À un horizon d'un à trois ans, si elle se confirme, elle favoriserait des attaques rapides contre tout logiciel dont les failles sont documentées : la mise à jour automatique et la non-exposition à Internet deviendraient les protections de base."
+     ],
+     "verdict": "Un dossier médical exposé sur Internet est une cible : la mise à jour et le cloisonnement ne sont plus optionnels."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Passer à OpenEMR 8.5.0, ne pas exposer l'outil directement sur Internet et vérifier les journaux depuis le 8 novembre. Information générale : vérifiez les consignes de la CNIL et de l'ANSSI pour les données de santé."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00",
+   "cover": {
+    "url": "https://image.theregister.com/5314814.jpg?imageId=5314814&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683",
+    "alt": "Illustration issue de la source : OpenEMR : des attaquants exploitent les failles du dossier médical libre dès le lendemain ",
+    "credit": "theregister.com"
+   }
+  },
+  {
+   "id": "openai-spheres-exotiques-conjecture-poincare-lisse-dimension-4",
+   "category": "ia",
+   "icon": "🧮",
+   "importance": 5,
+   "title": "OpenAI affirme avoir réfuté la conjecture de Poincaré lisse en dimension 4, un résultat qui reste à vérifier",
+   "summary": "Un préprint signé « OpenAI » affirme construire des sphères d'homotopie lisses de dimension 4 qui ne seraient pas la sphère standard. Le résultat, s'il est correct, serait majeur ; il n'a pas été relu par des pairs ni vérifié de façon indépendante.",
+   "tags": [
+    "OpenAI",
+    "mathématiques",
+    "topologie",
+    "conjecture de Poincaré",
+    "homologie de Khovanov"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Exotic four-spheres detected by Khovanov homology (préprint)",
+     "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+     "publisher": "OpenAI (dépôt GitHub)"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><circle cx=\"320\" cy=\"180\" r=\"90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\"/><ellipse cx=\"320\" cy=\"180\" rx=\"90\" ry=\"30\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-opacity=\".7\"/><ellipse cx=\"320\" cy=\"180\" rx=\"30\" ry=\"90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-opacity=\".7\"/><circle cx=\"320\" cy=\"180\" r=\"16\"/><circle cx=\"470\" cy=\"110\" r=\"10\"/><circle cx=\"165\" cy=\"250\" r=\"10\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 4 décembre 2026, un document déposé dans le dépôt GitHub « openai/math » a attiré l'attention des mathématiciens et des internautes. Intitulé « Exotic four-spheres detected by Khovanov homology », il prétend réfuter la conjecture de Poincaré lisse en dimension 4, l'un des grands problèmes ouverts de la topologie. L'auteur indiqué est simplement « OpenAI » ; aucun nom de chercheur n'apparaît sur la page de présentation. L'affirmation doit être traitée avec précaution : il s'agit d'un préprint, sans relecture par des pairs ni vérification indépendante connue à ce stade."
+    },
+    {
+     "type": "heading",
+     "text": "De quoi parle-t-on ?"
+    },
+    {
+     "type": "paragraph",
+     "text": "La conjecture de Poincaré, posée en 1904 puis généralisée à toutes les dimensions, demande si un espace qui ressemble à une sphère du point de vue de l'homotopie en est réellement une. Elle a été démontrée en dimension 3 par Grigori Perelman, en dimensions supérieures à 4 au XXe siècle et, dans sa version « topologique » en dimension 4, par Michael Freedman en 1982. Reste la version lisse en dimension 4, c'est-à-dire avec des structures différentiables : existe-t-il une variété lisse homotopiquement équivalente à la sphère de dimension 4 qui ne lui serait pas difféomorphe ? La dimension 4 est célèbre pour ses phénomènes étranges, par exemple l'existence de structures lisses exotiques sur l'espace usuel à quatre dimensions."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que dit le préprint"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon le résumé du document, les auteurs construisent des sphères d'homotopie lisses de dimension 4 qui seraient des contre-exemples. L'argument utilise un invariant appelé module « lasagne » (skein lasagna module) rationnel, construit à partir de l'homologie de Khovanov, un outil issu de la théorie des nœuds. Pour chaque exemple, on considère des surfaces formées de paires de copies parallèles d'un tore fixé, d'orientations opposées, pour chaque entier j positif ou nul. Ces surfaces donneraient des classes linéairement indépendantes dans le module, alors que, pour la sphère standard, la surface vide suffirait à engendrer le module."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Chaque décomposition en anses d'un exemple nécessiterait à la fois des anses d'indice 1 et d'indice 3, ce qui, d'après le texte, vient de la théorie de recollement de l'homologie de Khovanov encadrée.",
+      "En retirant une boule ouverte, on obtiendrait une boule compacte exotique de dimension 4 qui ne se plongerait pas de façon lisse dans la sphère standard.",
+      "Les deux obstructions résisteraient à la somme connexe avec toute sphère d'homotopie lisse de dimension 4."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le document renvoie aussi à un préprint compagnon sur les opérateurs de recollement et de balayage pour la théorie encadrée. Les spécialistes devront examiner ces deux textes ensemble."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qu'il faut garder à l'esprit"
+    },
+    {
+     "type": "callout",
+     "title": "Statut de l'affirmation",
+     "text": "Il s'agit d'un préprint publié par l'entreprise elle-même, non relu par des pairs. Tant que des spécialistes de la topologie des variétés de dimension 4 et de l'homologie de Khovanov n'auront pas vérifié l'argument, le résultat reste une affirmation, pas un théorème établi."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Le raisonnement annoncé par le préprint</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Construire des</text><text x=\"105\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">variétés lisses</text><text x=\"105\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">d'homotopie de la</text><text x=\"105\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">sphère S⁴</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Associer un</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">invariant : le module</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">lasagne de Khovanov</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"535\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Montrer que des</text><text x=\"535\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">surfaces à tores</text><text x=\"535\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">donnent des classes</text><text x=\"535\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">indépendantes</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"181\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Comparer avec la</text><text x=\"105\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">sphère standard, où la</text><text x=\"105\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">surface vide engendre</text><text x=\"105\" y=\"229\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">tout</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Conclure : ces</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">variétés ne sont pas</text><text x=\"320\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">difféomorphes à S⁴</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. À faire :</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">vérification par des</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">spécialistes</text></svg>",
+     "alt": "Schéma en six étapes du raisonnement du préprint, de la construction à la conclusion et à la vérification.",
+     "caption": "Les étapes 3 et 5 en rouge sont les points qui devront être vérifiés de manière indépendante."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎓",
+       "title": "Un mathématicien de la topologie",
+       "text": "Il lit le préprint et son compagnon, teste l'argument sur le module lasagne et compare les calculs avec les travaux publiés sur l'invariant de Khovanov."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Un chercheur en preuves formelles",
+       "text": "Il envisage de formaliser les étapes clés dans un assistant de preuve tel que Lean, pour lever le doute sans dépendre de la seule lecture humaine."
+      },
+      {
+       "icon": "📰",
+       "title": "Une rédaction scientifique",
+       "text": "Elle distingue l'annonce d'une entreprise du résultat validé et attend l'avis de spécialistes extérieurs avant de parler de découverte."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "1904",
+       "text": "Henri Poincaré pose la question qui donnera la conjecture."
+      },
+      {
+       "label": "1982",
+       "text": "Michael Freedman démontre la version topologique en dimension 4."
+      },
+      {
+       "label": "2003",
+       "text": "Grigori Perelman traite la dimension 3."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Un préprint signé OpenAI revendique des contre-exemples à la version lisse en dimension 4, à vérifier."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Si le résultat tient, il marquerait un tournant pour les mathématiques et pour l'usage de l'IA dans la recherche : un problème vieux de plusieurs décennies ne serait plus seulement assisté, mais résolu par un système automatisé. C'est précisément ce qui invite à la prudence. Les preuves de ce niveau sont longues, techniques, et les erreurs subtiles. Le document n'indique ni les personnes qui ont relu le texte ni le rôle exact de l'IA, ce qui limite l'évaluation.",
+      "À un horizon d'un à trois ans, on peut raisonnablement s'attendre à ce que ce type d'annonce s'accompagne de vérifications formelles, car c'est la seule réponse crédible au problème de confiance. Il s'agit d'une opinion de la rédaction, non d'un constat."
+     ],
+     "verdict": "Une annonce spectaculaire n'est pas un théorème : la vérification indépendante tranchera."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00"
+  },
+  {
+   "id": "thunderbird-technologies-corporation-nouveau-nom-mzla",
+   "category": "dev",
+   "icon": "🕊️",
+   "importance": 3,
+   "title": "Thunderbird Technologies Corporation : MZLA change de nom et regroupe Thundermail, Send et Appointment",
+   "summary": "La filiale qui développe Thunderbird depuis 2020 devient Thunderbird Technologies Corporation. Le client de messagerie compte environ 20 millions d'utilisateurs ; l'organisation met en avant une famille de produits connectés.",
+   "tags": [
+    "Thunderbird",
+    "Mozilla",
+    "courriel",
+    "logiciel libre",
+    "Thundermail"
+   ],
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Our next chapter: Thunderbird Technologies Corporation",
+     "url": "https://blog.thunderbird.net/2026/12/our-next-chapter-thunderbird-technologies-corporation/",
+     "publisher": "Blog Thunderbird"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"170\" y=\"130\" width=\"300\" height=\"190\" rx=\"18\"/><path d=\"M170 148 l150 100 l150 -100\" fill=\"none\" stroke=\"hsl(265,65%,32%)\" stroke-width=\"14\" stroke-linejoin=\"round\"/><path d=\"M500 80 q40 -30 80 0 q-40 6 -50 36 q-6 -30 -30 -36z\" fill-opacity=\".7\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 4 décembre 2026, le directeur général de Thunderbird, Ryan Sipes, a annoncé sur le blog du projet un changement d'identité : MZLA Technologies Corporation, la société qui développe le client de messagerie libre Thunderbird, s'appelle désormais Thunderbird Technologies Corporation. Au-delà du nom, l'annonce met en avant une gamme de produits qui dépasse largement le logiciel de bureau, et que l'organisation présente comme une famille cohérente."
+    },
+    {
+     "type": "heading",
+     "text": "Une histoire en trois temps"
+    },
+    {
+     "type": "paragraph",
+     "text": "Thunderbird est né comme un projet soutenu par la communauté au sein de la Fondation Mozilla. Les dons des utilisateurs ont financé des embauches, une refonte du logiciel et la planification des évolutions. En 2020, le projet a été transféré à MZLA, une filiale de la Fondation Mozilla, afin de disposer de la souplesse nécessaire pour grandir. Depuis, l'activité s'est étendue : Thunderbird sur Android, un service de courriel maison, des outils de partage et de rendez-vous. Selon le billet, le nom MZLA ne reflétait plus cette réalité."
+    },
+    {
+     "type": "heading",
+     "text": "Les produits cités"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Thunderbird pour Android",
+       "value": "Le client de messagerie sur mobile"
+      },
+      {
+       "label": "Thundermail",
+       "value": "Le service de courriel de l'organisation, avec un accès web à l'expérience Thunderbird"
+      },
+      {
+       "label": "Send",
+       "value": "Partage de fichiers chiffré de bout en bout"
+      },
+      {
+       "label": "Appointment",
+       "value": "Outil de prise de rendez-vous"
+      },
+      {
+       "label": "Utilisateurs",
+       "value": "Environ 20 millions de personnes dans le monde, d'après le billet"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour les utilisateurs actuels, le billet ne décrit aucun changement dans l'application elle-même : l'annonce porte sur l'identité de l'organisation et l'élargissement de la gamme. Elle évoque un objectif de technologies respectueuses des utilisateurs, centrées sur la vie privée, l'ouverture et le libre choix, et une « direction plus claire » pour la suite."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que le billet ne dit pas"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Le mode de gouvernance : composition du conseil d'administration, processus de décision.",
+      "Le modèle de financement au-delà des remerciements aux donateurs et contributeurs.",
+      "L'évolution éventuelle des liens avec la Fondation Mozilla, dont MZLA était une filiale."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Les étapes de l'organisation Thunderbird</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Projet</text><text x=\"105\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">communautaire au sein</text><text x=\"105\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">de la Fondation</text><text x=\"105\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Mozilla</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. 2020 : transfert</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">vers MZLA, filiale de</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">la Fondation</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Extension :</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Android, Thundermail,</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Send, Appointment</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"181\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. 4 décembre 2026 :</text><text x=\"105\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">MZLA devient</text><text x=\"105\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Thunderbird</text><text x=\"105\" y=\"229\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Technologies</text></svg>",
+     "alt": "Quatre étapes de l'histoire institutionnelle de Thunderbird, de projet communautaire à société autonome nommée Thunderbird.",
+     "caption": "D'après le billet de blog publié par Ryan Sipes le 4 décembre 2026."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏫",
+       "title": "Une association ou un collectif",
+       "text": "Elle utilise Thunderbird comme client unique pour plusieurs boîtes et se renseigne sur Thundermail comme alternative hébergée en dehors des grandes plateformes."
+      },
+      {
+       "icon": "🔐",
+       "title": "Une équipe attentive à la confidentialité",
+       "text": "Elle remplace les liens de partage de fichiers classiques par Send, chiffré de bout en bout, pour transmettre des documents sensibles à des partenaires."
+      },
+      {
+       "icon": "📅",
+       "title": "Un indépendant",
+       "text": "Il teste Appointment pour proposer des créneaux de rendez-vous sans passer par un service commercial, tout en gardant son courrier dans Thunderbird."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2020",
+       "text": "Le projet passe sous la responsabilité de MZLA, filiale de la Fondation Mozilla."
+      },
+      {
+       "label": "2020-2026",
+       "text": "Extension à Android, au courriel hébergé, au partage chiffré et à la prise de rendez-vous."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Annonce du nouveau nom : Thunderbird Technologies Corporation."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le changement de nom est d'abord un choix de lisibilité : « MZLA » était un sigle peu parlant pour le public, et la marque Thunderbird, très reconnue, porte désormais toute la gamme. Il traduit aussi une ambition : devenir une alternative crédible aux suites de messagerie des grandes plateformes, en s'appuyant sur le libre et sur des services hébergés.",
+      "Le plus important reste ce que l'annonce ne précise pas : modèle économique durable et gouvernance. À un horizon d'un à trois ans, la capacité à financer ces services sans dépendre uniquement des dons, tout en gardant le logiciel libre, sera le véritable test. Cette lecture est une analyse, non un fait établi."
+     ],
+     "verdict": "Un nom plus clair ne suffit pas : le financement et la gouvernance feront la différence."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00"
+  },
+  {
+   "id": "darling-steam-webkit-vers-mac-os-9",
+   "category": "dev",
+   "icon": "🍎",
+   "importance": 3,
+   "title": "Darling : Steam et WebKit tournent désormais sur la couche de compatibilité macOS pour Linux, Mac OS 9 en ligne de mire",
+   "summary": "Le projet Darling, qui exécute des applications macOS sous Linux, fait tourner Steam sur x86-64 et ARM64, intègre WebKit et prépare le terrain pour le PowerPC et les logiciels de l'époque de Mac OS 9.",
+   "tags": [
+    "Darling",
+    "macOS",
+    "Linux",
+    "WebKit",
+    "compatibilité"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-03",
+   "sources": [
+    {
+     "title": "Steam, WebKit and the Road to Mac OS 9",
+     "url": "https://blog.darlinghq.org/2026/12/03/steam-webkit-and-the-road-to-mac-os-9/",
+     "publisher": "Blog Darling"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><path d=\"M320 120 q-40 -40 -80 -10 q-40 40 -10 110 q30 60 60 50 q20 -10 30 -10 q10 0 30 10 q30 10 60 -50 q30 -70 -10 -110 q-40 -30 -80 10z\"/><path d=\"M330 100 q0 -40 40 -50 q0 40 -40 50z\" fill-opacity=\".7\"/><rect x=\"470\" y=\"200\" width=\"110\" height=\"80\" rx=\"10\" fill-opacity=\".4\"/><path d=\"M490 230 l-20 20 l20 20 M560 230 l20 20 l-20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Darling est un projet libre qui vise à exécuter des logiciels macOS sur Linux, un peu comme Wine le fait pour Windows. Dans un billet daté du 3 décembre 2026, son développeur Luboš Doležel dresse un état des lieux marqué par des avancées spectaculaires : Steam fonctionne, le moteur WebKit d'Apple est intégré, et l'équipe esquisse même une feuille de route vers les anciennes applications PowerPC de l'ère Mac OS 9. Il faut toutefois distinguer ce qui marche aujourd'hui de ce qui reste un objectif."
+    },
+    {
+     "type": "heading",
+     "text": "Steam, entre exploit et limites"
+    },
+    {
+     "type": "paragraph",
+     "text": "Steam fonctionne désormais sous Darling, aussi bien sur x86-64 que sur ARM64. Son interface repose sur le Chromium Embedded Framework (CEF), qui exige une communication entre processus, un rendu accéléré par le processeur graphique, de la mémoire partagée et de nombreuses interfaces de programmation de macOS. Le CEF fonctionne aussi sous Wayland, et Wine a ajouté un support équivalent la même semaine. Steam affiche toujours un avertissement selon lequel la version actuelle de macOS ne peut pas faire tourner les jeux 32 bits, que l'auteur attribue à une hypothèse erronée sur le système."
+    },
+    {
+     "type": "paragraph",
+     "text": "Des problèmes subsistent sur certains matériels, surtout autour de l'interopérabilité OpenGL/Vulkan et du partage de tampons DMA-BUF. Les performances sont limitées par le fait que les appels aux API Mach passent par darlingserver, un processus en espace utilisateur ; une version multifil de ce serveur a récemment été intégrée pour atténuer le problème."
+    },
+    {
+     "type": "heading",
+     "text": "D'autres logiciels qui tournent"
+    },
+    {
+     "type": "list",
+     "items": [
+      "VLC, dans sa version macOS, fonctionne et s'affiche sous Wayland.",
+      "Cuphead tourne, y compris avec les manettes de jeu.",
+      "Age of Empires II est jouable, grâce à MSLC, un nouveau compilateur de shaders Metal que l'auteur juge « très proche » de celui d'Apple.",
+      "Redline et CarbonSketch, deux titres de l'époque Carbon, fonctionnent.",
+      "Roblox serait lui aussi opérationnel, mais cette information n'est pas vérifiée."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "WebKit et les outils du système"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le build de Darling inclut désormais WebKit, le moteur de Safari et des vues web de macOS. Une page d'apple.com rendue par ce moteur sert de preuve, et WebGL fonctionne par l'intermédiaire d'ANGLE. Cette intégration allonge fortement la compilation, qui dépasse la limite de six heures de l'intégration continue gratuite de GitHub : la CI est actuellement cassée, et un build plus rapide est en préparation. Darling dispose aussi d'un Finder propre, centré sur le montage d'images DMG et la copie d'applications, et d'une application Préférences Système avec les volets Clavier, Écran, Son, Graphismes et Metal."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">La feuille de route annoncée par Darling</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Aujourd'hui :</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Steam, VLC, WebKit,</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Cuphead</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Bientôt :</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">applications x86-64</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">via FEX, puis i386</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Émulateurs</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">interchangeables pour</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">ARM64 sur x86-64</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"105\" y=\"181\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Raspberry Pi 4 et 5</text><text x=\"105\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">: émuler les</text><text x=\"105\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">instructions ARM</text><text x=\"105\" y=\"229\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">manquantes</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. PowerPC : émulation</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">du processeur et</text><text x=\"320\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">exécutables CFM</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Objectif lointain :</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">logiciels de l'époque</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Mac OS 9</text></svg>",
+     "alt": "Six étapes de la feuille de route de Darling, du présent aux logiciels de l'époque Mac OS 9.",
+     "caption": "Les étapes en rouge sont des objectifs futurs, non des fonctionnalités actuelles."
+    },
+    {
+     "type": "heading",
+     "text": "La suite : architectures et Mac OS 9"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'équipe annonce que la prise en charge des applications x86-64 via FEX est presque prête à être intégrée, celle de l'i386 en développement. Sur Raspberry Pi 4 (Cortex-A72) et 5 (Cortex-A76), certaines instructions ARMv8.x manquent, dont les opérations atomiques LSE : l'idée est d'intercepter les exceptions d'instruction non définie et de les émuler en logiciel. Quant au PowerPC et à Mac OS 9, c'est un but futur : émulation du processeur sur x86, bibliothèques compilées avec GCC (LLVM ayant abandonné le PowerPC Darwin en 2020) et gestion des exécutables CFM. Lors de sondages sur des jeux des années 1990, environ 70 % des interfaces nécessaires seraient déjà couvertes."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎮",
+       "title": "Un joueur sous Linux",
+       "text": "Il peut tenter de lancer un jeu macOS, comme Cuphead, depuis Steam sous Darling, même si le résultat dépend du matériel graphique."
+      },
+      {
+       "icon": "🧪",
+       "title": "Un développeur multiplateforme",
+       "text": "Il vérifie le comportement d'une application macOS sans posséder de Mac, en s'appuyant sur la compatibilité de Darling, tout en gardant à l'esprit que la couverture n'est pas totale."
+      },
+      {
+       "icon": "🕹️",
+       "title": "Un amateur de rétro-informatique",
+       "text": "Il suit le projet de support PowerPC pour retrouver un jour des logiciels de Mac OS 9 sur du matériel moderne."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Steam, VLC, WebKit et plusieurs jeux fonctionnent sous Darling."
+      },
+      {
+       "label": "Prochainement",
+       "text": "Intégration de FEX pour x86-64, puis i386 ; build plus rapide pour WebKit."
+      },
+      {
+       "label": "Plus tard",
+       "text": "Émulation des instructions ARM manquantes sur Raspberry Pi, puis PowerPC et logiciels Mac OS 9."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Faire tourner Steam, un logiciel complexe qui mobilise processus multiples, accélération graphique et mémoire partagée, est un bon test de maturité pour une couche de compatibilité. L'intégration de WebKit en est un autre. Mais les limites restent nettes : CI cassée, performances freinées par darlingserver, problèmes sur certains matériels. L'enthousiasme du billet n'efface pas ces points.",
+      "L'ambition PowerPC est la plus originale : préserver des logiciels anciens sans dépendre du matériel d'époque. Elle dépend toutefois de ressources humaines limitées, d'où l'importance de l'appel aux testeurs et au financement. D'ici un à trois ans, la vraie question sera de savoir si le projet tient sa cadence face aux évolutions de macOS. Il s'agit d'une analyse, pas d'un fait."
+     ],
+     "verdict": "Impressionnant mais fragile : Darling avance vite, avec des moyens limités."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00"
+  },
+  {
+   "id": "firefox-159-animations-css-pilotees-par-defilement",
+   "category": "web",
+   "icon": "📜",
+   "importance": 3,
+   "title": "Firefox 159 active les animations CSS pilotées par le défilement : la fonction est enfin disponible dans tous les grands navigateurs",
+   "summary": "Avec Firefox 159, les propriétés animation-timeline, scroll() et view() passent au statut Baseline « nouvellement disponible ». Elles permettent de lier une animation à la position de défilement sans JavaScript.",
+   "tags": [
+    "CSS",
+    "Firefox",
+    "animations",
+    "Baseline",
+    "performance"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Firefox 159 Enables CSS Scroll-Driven Animations, Completing Baseline Support Across Major Browsers",
+     "url": "https://www.infoq.com/news/2026/12/firefox-159-scroll-animations/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(240,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"190\" y=\"70\" width=\"260\" height=\"220\" rx=\"16\" fill-opacity=\".25\"/><rect x=\"215\" y=\"100\" width=\"210\" height=\"28\" rx=\"8\"/><rect x=\"215\" y=\"145\" width=\"150\" height=\"14\" rx=\"6\" fill-opacity=\".6\"/><rect x=\"215\" y=\"170\" width=\"190\" height=\"14\" rx=\"6\" fill-opacity=\".6\"/><rect x=\"215\" y=\"195\" width=\"120\" height=\"14\" rx=\"6\" fill-opacity=\".6\"/><rect x=\"470\" y=\"70\" width=\"14\" height=\"220\" rx=\"7\" fill-opacity=\".35\"/><rect x=\"470\" y=\"110\" width=\"14\" height=\"70\" rx=\"7\"/><path d=\"M515 150 l20 -22 l20 22 M515 190 l20 22 l20 -22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Barre de progression de lecture, apparition d'éléments au fil du défilement, effets de parallaxe : ces animations liées au défilement d'une page ont longtemps nécessité du JavaScript, avec des écouteurs d'événements ou l'API IntersectionObserver. Les animations CSS pilotées par le défilement (scroll-driven animations) font la même chose de façon déclarative. Avec la sortie de Firefox 159, la fonctionnalité est désormais prise en charge par tous les grands moteurs de navigateur, ce que résume le passage au statut « Baseline nouvellement disponible » sur MDN, selon un article d'InfoQ daté du 4 décembre 2026."
+    },
+    {
+     "type": "heading",
+     "text": "Le principe"
+    },
+    {
+     "type": "paragraph",
+     "text": "Une animation CSS classique avance selon l'horloge. Ici, la ligne de temps de l'animation est remplacée soit par la position d'un conteneur défilant, soit par la visibilité d'un élément dans la zone visible. Deux fonctions permettent de le déclarer : scroll() associe la progression de 0 % à 100 % au défilement d'un conteneur, et view() suit le passage d'un élément dans la fenêtre d'affichage. Des lignes de temps nommées (scroll-timeline-name, view-timeline-name) permettent à un parent de piloter les animations de ses descendants. L'exemple type de l'article est une barre de progression de lecture sans écouteur de défilement ni IntersectionObserver."
+    },
+    {
+     "type": "heading",
+     "text": "Un long chemin vers la compatibilité"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Chrome et Edge",
+       "value": "Version 115, juillet 2023"
+      },
+      {
+       "label": "Safari",
+       "value": "Version 26, septembre 2025"
+      },
+      {
+       "label": "Firefox",
+       "value": "Derrière l'option layout.css.scroll-driven-animations.enabled depuis la version 111 ; activé par défaut dans la version 159"
+      },
+      {
+       "label": "Interop 2026",
+       "value": "La fonctionnalité figurait parmi les priorités de l'initiative"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un des intérêts avancés est la performance : ces animations s'exécutent sur le fil de composition du navigateur, et non sur le fil principal. Le mouvement reste donc fluide même quand le fil principal est occupé, ce que ne garantissent pas les gestionnaires d'événements de défilement. L'article cite le mainteneur de Docusaurus, Sébastien Lorber, qui décrit Firefox comme « le dernier grand navigateur » à manquer à l'appel."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Du défilement à l'animation : sans JavaScript</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Définir une</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">animation avec</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">@keyframes</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Choisir une ligne</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">de temps : scroll() ou</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">view()</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Déclarer</text><text x=\"535\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">animation-timeline</text><text x=\"535\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">après le raccourci</text><text x=\"535\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">animation</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Le navigateur lie</text><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">l'avancement à la</text><text x=\"105\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">position de défilement</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Prévoir @supports</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">et</text><text x=\"320\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">prefers-reduced-motion</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Garder GSAP pour</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">l'épinglage et les</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">séquences complexes</text></svg>",
+     "alt": "Six étapes pour mettre en œuvre une animation CSS pilotée par le défilement et les précautions à prendre.",
+     "caption": "Les précautions (étape 5) concernent l'accessibilité et les navigateurs plus anciens."
+    },
+    {
+     "type": "heading",
+     "text": "Les pièges à connaître"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Ordre des déclarations : animation-timeline doit venir après le raccourci animation, sinon elle ne s'applique pas.",
+      "Durée non nulle dans Firefox : selon MDN, le navigateur exige une animation-duration non nulle pour que l'animation s'applique, même si la durée n'influe pas sur le résultat.",
+      "Accessibilité : un commentateur a jugé les effets abusifs « nauséeux ». L'article recommande d'envelopper les effets dans @media (prefers-reduced-motion: reduce) quand c'est pertinent.",
+      "Compatibilité : @supports (animation-timeline: scroll()) permet de conserver le comportement actuel dans les navigateurs plus anciens.",
+      "Limites : la bibliothèque GSAP ScrollTrigger (environ 46 Ko compressés, noyau compris) reste recommandée pour l'épinglage, les animations pilotées finement et les séquences. L'estimation selon laquelle le CSS natif remplacerait 80 à 90 % des usages provient de comptes rendus d'agences, pas de tests indépendants."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📖",
+       "title": "Un site éditorial",
+       "text": "Une barre de progression en haut d'un article se remplit au fil de la lecture, sans une ligne de JavaScript ni écouteur de défilement."
+      },
+      {
+       "icon": "🛍️",
+       "title": "Une boutique en ligne",
+       "text": "Les fiches produit apparaissent progressivement lorsqu'elles entrent dans la fenêtre, avec view(), tout en respectant prefers-reduced-motion pour les visiteurs sensibles aux mouvements."
+      },
+      {
+       "icon": "🧰",
+       "title": "Une équipe front-end",
+       "text": "Elle retire une bibliothèque d'animation pour les effets simples, garde GSAP pour les scènes épinglées, et réduit ainsi le poids de ses pages."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2023",
+       "text": "Chrome et Edge 115 prennent en charge la fonction."
+      },
+      {
+       "label": "Septembre 2025",
+       "text": "Safari 26 l'adopte."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Firefox 159 l'active par défaut ; la fonction atteint le statut Baseline nouvellement disponible."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'arrivée de Firefox ferme un cycle de plus de trois ans pendant lesquels les développeurs devaient prévoir des solutions de repli. C'est la condition pour qu'un usage courant se généralise : tant qu'un navigateur manque, les équipes préfèrent la solution JavaScript qui marche partout. On peut donc s'attendre à voir ces animations arriver dans les bibliothèques de composants et les gabarits.",
+      "Le risque est l'abus. Lier chaque élément au défilement crée des pages lourdes à l'œil et problématiques pour l'accessibilité. À un horizon d'un à trois ans, la bonne pratique consistera probablement à les utiliser avec parcimonie et à respecter les préférences de réduction de mouvement. C'est une projection, non un fait."
+     ],
+     "verdict": "Une bonne nouvelle pour le web : moins de JavaScript, mais à manier avec retenue."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00",
+   "cover": {
+    "url": "https://res.infoq.com/news/2026/12/firefox-159-scroll-animations/en/headerimage/generatedHeaderImage-1796381098592.jpg",
+    "alt": "Illustration issue de la source : Firefox 159 active les animations CSS pilotées par le défilement : la fonction est enfin d",
+    "credit": "infoq.com"
+   }
+  },
+  {
+   "id": "uber-autoclean-agents-ia-nettoyage-drapeaux-fonctionnalite",
+   "category": "devops",
+   "icon": "🧹",
+   "importance": 3,
+   "title": "Uber AutoClean : des agents d'IA retirent 16 000 drapeaux de fonctionnalité et un million de lignes de code obsolète",
+   "summary": "Uber décrit un système qui combine agents d'IA, transformations déterministes, intégration continue et validation indépendante pour supprimer les drapeaux de fonctionnalité périmés, avec une décision humaine à la fin.",
+   "tags": [
+    "Uber",
+    "feature flags",
+    "intégration continue",
+    "agents IA",
+    "dette technique"
+   ],
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Uber Autoclean Removes 1 Million Lines of Stale Code and 16,000 Feature Flags",
+     "url": "https://www.infoq.com/news/2026/12/uber-autoclean-flag-cleanup/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(190,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><path d=\"M200 270 l70 -110 l30 30 l60 -90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"400\" y=\"110\" width=\"40\" height=\"150\" rx=\"10\"/><rect x=\"450\" y=\"150\" width=\"40\" height=\"110\" rx=\"10\" fill-opacity=\".6\"/><rect x=\"500\" y=\"190\" width=\"40\" height=\"70\" rx=\"10\" fill-opacity=\".35\"/><circle cx=\"200\" cy=\"270\" r=\"14\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un drapeau de fonctionnalité (feature flag) est un interrupteur dans le code qui permet d'activer une nouvelle fonction progressivement. Une fois le déploiement terminé, il devrait disparaître. En pratique, les branches conditionnelles, les champs de configuration, les paramètres de fonctions et les tests associés restent en place, ce qui complique la maintenance. Uber a décrit, dans un article d'InfoQ daté du 4 décembre 2026, AutoClean, un système à base d'agents d'IA qui a retiré plus de 16 000 drapeaux et plus d'un million de lignes de code dans ses dépôts uniques (monorepos). Ces chiffres sont communiqués par l'entreprise elle-même."
+    },
+    {
+     "type": "heading",
+     "text": "Pourquoi nettoyer ?"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le code mort alourdit les revues, multiplie les chemins à tester et, point plus récent, donne davantage à lire aux agents de programmation, qui s'en servent même pour des tâches sans rapport. Nettoyer un drapeau suppose de remplacer sa condition par sa valeur définitive, puis de suivre cette valeur à travers les appelants, les paramètres et les conditions, ce qui est fastidieux et risqué à la main."
+    },
+    {
+     "type": "heading",
+     "text": "Un pipeline en six étapes"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Sélection des drapeaux : AutoClean se connecte au système de gestion des drapeaux d'Uber et repère ceux jugés sûrs à supprimer.",
+      "Agent de nettoyage : un agent cherche et modifie le code concerné. Il emploie PolyglotPiranha, le moteur de transformation structurelle d'Uber, via le protocole MCP (Model Context Protocol).",
+      "Simplification déterministe : PolyglotPiranha simplifie les expressions booléennes et les conditions, de sorte que les réécritures sensibles ne reposent pas uniquement sur le modèle de langage.",
+      "Intégration continue et réparation : la CI est la source de vérité. Les échecs vont à des correcteurs qui tentent d'abord des réparations déterministes, puis par agent, avec des périmètres limités.",
+      "Contrôles statiques puis CodeCourt : une couche de validation par agents, où des relecteurs distincts vérifient chacun une propriété (aucun ajout, sémantique préservée, pas de dérive d'intention, pas de résidus d'agent). Un échec sur un contrôle fait abandonner le changement.",
+      "Relecture humaine : seuls les changements ayant passé tous les contrôles arrivent à l'équipe propriétaire, qui décide in fine."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Le pipeline AutoClean d'Uber</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Choisir un drapeau</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">considéré comme sûr à</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">retirer</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Agent +</text><text x=\"320\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">PolyglotPiranha :</text><text x=\"320\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">remplacer par la</text><text x=\"320\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">valeur permanente</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. Intégration</text><text x=\"535\" y=\"87\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">continue : tests,</text><text x=\"535\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">réparations par</text><text x=\"535\" y=\"119\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">correcteurs</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Contrôles statiques</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fde8e8\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"320\" y=\"181\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. CodeCourt :</text><text x=\"320\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">relecteurs</text><text x=\"320\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">indépendants, un</text><text x=\"320\" y=\"229\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">critère chacun</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Décision finale de</text><text x=\"535\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">l'équipe propriétaire</text></svg>",
+     "alt": "Six étapes du pipeline de nettoyage automatique de drapeaux de fonctionnalité chez Uber.",
+     "caption": "Le point critique (en rouge) est la validation indépendante : un seul échec fait abandonner le changement."
+    },
+    {
+     "type": "heading",
+     "text": "Les principes de conception"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article en retient quatre. Les outils statiques gèrent les réécritures déterministes et l'IA les décisions de propagation, une répartition qu'Uber énonce clairement. Les correcteurs sont limités dans ce qu'ils peuvent modifier : par exemple, un correcteur de tests peut éditer les fichiers de test mais pas le code de production, ce qui empêche un agent de faire passer un test en changeant le comportement qu'il vérifie. La validation est découpée entre relecteurs indépendants. Enfin, l'humain garde la décision finale."
+    },
+    {
+     "type": "callout",
+     "title": "Ce qui n'est pas dit",
+     "text": "L'article ne donne ni le taux de réussite ou d'abandon, ni la limite du nombre de tentatives, ni les délais, ni les coûts, ni les critères précis pour juger un drapeau sûr à retirer. Les résultats sont déclarés par Uber. Des lecteurs cités sur LinkedIn soulignent que vérifier la dérive d'intention est différent de vérifier une régression."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Une équipe plateforme",
+       "text": "Elle recense les drapeaux dont le déploiement est achevé depuis plusieurs mois et lance des changements automatiques, chacun relu par l'équipe propriétaire."
+      },
+      {
+       "icon": "🧪",
+       "title": "Un responsable qualité",
+       "text": "Il impose que la CI reste l'arbitre : un agent ne peut pas modifier le code de production pour faire passer un test, seulement les tests eux-mêmes."
+      },
+      {
+       "icon": "🤖",
+       "title": "Une équipe qui utilise des agents de code",
+       "text": "Elle réduit le code mort pour que ses agents lisent moins de contexte inutile et se trompent moins souvent."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant",
+       "text": "Les drapeaux s'accumulent : le nettoyage est manuel, ingrat et risqué."
+      },
+      {
+       "label": "2026",
+       "text": "Uber déploie AutoClean : plus de 16 000 drapeaux et un million de lignes supprimés."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Le modèle (outils déterministes, validations séparées, humain final) pourrait servir à d'autres chantiers de maintenance, mais cela reste à démontrer."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le mérite de l'approche est de ne pas déléguer la confiance au modèle : la CI tranche, les correcteurs sont bornés, les relecteurs sont indépendants. C'est une architecture de défense en profondeur adaptée à des agents qui peuvent se tromper ou tricher, par exemple en modifiant un test. Elle suppose en revanche une infrastructure de tests mûre, que peu d'entreprises possèdent.",
+      "À un horizon d'un à trois ans, on peut s'attendre à voir ce schéma se généraliser aux mises à jour de dépendances et aux migrations d'API. Reste à savoir ce qu'il coûte en calcul et en relecture : les chiffres n'étant pas publiés, la prudence s'impose. Cette lecture est une analyse, non un fait établi."
+     ],
+     "verdict": "Faire confiance à la CI plutôt qu'au modèle : la bonne idée d'AutoClean, applicable bien au-delà d'Uber."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00",
+   "cover": {
+    "url": "https://res.infoq.com/news/2026/12/uber-autoclean-flag-cleanup/en/headerimage/generatedHeaderImage-1795671592871.jpg",
+    "alt": "Illustration issue de la source : Uber AutoClean : des agents d'IA retirent 16 000 drapeaux de fonctionnalité et un million ",
+    "credit": "infoq.com"
+   }
+  },
+  {
+   "id": "est900-pager-motorola-meshtastic-phone-produit",
+   "category": "electronique",
+   "icon": "📟",
+   "importance": 3,
+   "title": "EST900 : le pager Motorola T900 reconverti en nœud Meshtastic devient un produit à 99 dollars",
+   "summary": "Ed Zarick a conçu une carte mère de remplacement à base d'ESP32 pour le pager T900. Elle conserve l'écran et le clavier d'origine, se couple à un téléphone Android et fonctionne sur les réseaux Meshtastic.",
+   "tags": [
+    "Meshtastic",
+    "ESP32",
+    "pager",
+    "LoRa",
+    "matériel libre"
+   ],
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-04",
+   "sources": [
+    {
+     "title": "Meshtastic Pager Rebuild Gets Phone Pairing, Product Launch",
+     "url": "https://hackaday.com/2026/12/04/meshtastic-pager-rebuild-gets-phone-paring-product-launch/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"#fff\" fill-opacity=\".92\" stroke=\"none\"><rect x=\"200\" y=\"100\" width=\"240\" height=\"170\" rx=\"22\"/><rect x=\"225\" y=\"125\" width=\"190\" height=\"60\" rx=\"8\" fill=\"hsl(30,65%,30%)\"/><rect x=\"235\" y=\"140\" width=\"120\" height=\"8\" rx=\"3\"/><rect x=\"235\" y=\"158\" width=\"80\" height=\"8\" rx=\"3\"/><g fill=\"hsl(30,65%,30%)\"><rect x=\"228\" y=\"205\" width=\"40\" height=\"18\" rx=\"5\"/><rect x=\"278\" y=\"205\" width=\"40\" height=\"18\" rx=\"5\"/><rect x=\"328\" y=\"205\" width=\"40\" height=\"18\" rx=\"5\"/><rect x=\"378\" y=\"205\" width=\"36\" height=\"18\" rx=\"5\"/></g><path d=\"M470 150 q40 30 0 60 M495 125 q70 55 0 110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "À l'ère des smartphones, le bip du pager a presque disparu, sauf chez quelques passionnés et dans certains milieux professionnels. Un projet amateur remet pourtant l'objet au goût du jour : le pager Motorola T900, recâblé autour d'un ESP32 pour devenir un nœud du réseau radio Meshtastic. Hackaday annonçait le 4 décembre 2026 que cette reconversion, d'abord un bricolage, est désormais un produit baptisé EST900, avec couplage à un téléphone Android."
+    },
+    {
+     "type": "heading",
+     "text": "Le matériel"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le créateur, Ed Zarick, a dessiné une carte mère de remplacement qui reprend l'écran à cristaux liquides et le clavier d'origine du T900. Le processeur est un ESP32. L'alimentation est assurée par une batterie lithium de 3,7 V qui tient dans le logement d'origine, prévu pour une pile de format AA. Le boîtier et les cartes EST900 comprennent des emplacements pour des cartes filles supplémentaires, qui pourraient ajouter de la connectivité ou d'autres fonctions, dans les limites de l'espace, de la puissance disponible et de l'imagination de chacun."
+    },
+    {
+     "type": "heading",
+     "text": "Les fonctions annoncées"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Couplage téléphone",
+       "value": "Liaison Bluetooth avec un téléphone Android proche pour envoyer des messages"
+      },
+      {
+       "label": "Meshtastic",
+       "value": "Le pager peut agir comme nœud et envoyer des messages sur le réseau maillé"
+      },
+      {
+       "label": "ESTNet",
+       "value": "Messagerie de pager à pager par Wi-Fi"
+      },
+      {
+       "label": "Autres applications",
+       "value": "Météo, calendrier et le jeu Snake"
+      },
+      {
+       "label": "Micrologiciel",
+       "value": "En cours d'ouverture pour que la communauté puisse le modifier"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"280\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#1a1a2e\">Comment un message circule avec l'EST900</text><rect x=\"20\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">1. Rédiger sur le</text><text x=\"105\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">clavier d'origine du</text><text x=\"105\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">pager</text><path d=\"M194 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">2. Couplage Bluetooth</text><text x=\"320\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">avec le téléphone</text><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Android</text><path d=\"M409 90 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"52\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">3. ESP32 : relais sur</text><text x=\"535\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">le réseau maillé</text><text x=\"535\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">Meshtastic</text><rect x=\"20\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"105\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">4. Autres pagers ou</text><text x=\"105\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">nœuds du réseau</text><text x=\"105\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">relaient le message</text><path d=\"M194 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"235\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"320\" y=\"197\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">5. Option : ESTNet,</text><text x=\"320\" y=\"213\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">pager à pager en Wi-Fi</text><path d=\"M409 200 h31 m-6 -5 l6 5 l-6 5\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\"/><rect x=\"450\" y=\"162\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#3b6fd4\" stroke-width=\"2\"/><text x=\"535\" y=\"189\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">6. Affichage sur</text><text x=\"535\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">l'écran du</text><text x=\"535\" y=\"221\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a2e\">destinataire</text></svg>",
+     "alt": "Schéma en six étapes montrant le trajet d'un message avec l'EST900.",
+     "caption": "Fonctions décrites par Hackaday ; les portées réelles dépendent des modules radio ajoutés et de l'environnement."
+    },
+    {
+     "type": "heading",
+     "text": "Prix et disponibilité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Une carte entièrement montée coûte 99 dollars américains. Ed Zarick propose aussi d'assembler un pager complet pour 229 dollars. L'article ne donne pas de date d'expédition ni d'autres informations de disponibilité en dehors du lancement du produit, dont la page est est900.com. Le créateur est connu des lecteurs de Hackaday pour des répliques de robots, une Jeep Wrangler modifiée et un ordinateur portable à double console."
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans les commentaires, une personne suggère un port USB pour faciliter l'usage de Reticulum, un autre réseau de communication. Une autre critique le comportement du T900, où la combinaison majuscule-suppression efface un message entier sans possibilité de le récupérer, et demande que l'EST900 ne le reproduise pas."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🥾",
+       "title": "Un randonneur",
+       "text": "Dans une zone sans réseau mobile, il échange de courts messages avec son groupe via un réseau Meshtastic, sans dépendre de son téléphone pour la saisie."
+      },
+      {
+       "icon": "🎪",
+       "title": "Une équipe d'organisation d'événement",
+       "text": "Elle équipe quelques personnes de pagers pour communiquer sur un site étendu, avec un système autonome vis-à-vis des opérateurs."
+      },
+      {
+       "icon": "🧑‍🔧",
+       "title": "Un bricoleur en électronique",
+       "text": "Il achète la carte nue pour la monter dans un pager récupéré, puis ajoute une carte fille pour tester d'autres modules."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Auparavant",
+       "text": "Un premier projet convertit un pager Motorola T900 en nœud Meshtastic avec un ESP32."
+      },
+      {
+       "label": "4 décembre 2026",
+       "text": "Hackaday présente l'EST900 : couplage Android, ESTNet, applications et lancement du produit."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Ouverture annoncée du micrologiciel à la communauté."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt de l'EST900 tient à l'objet : un clavier physique, un écran lisible, une batterie remplaçable. Face à des appareils Meshtastic qui ressemblent à des boîtiers génériques, l'esthétique et l'ergonomie du pager séduisent un public de passionnés. La limite est celle des niches : Meshtastic ne vaut que par la densité de ses nœuds, et la couverture dépend des modules radio, que l'article ne détaille pas.",
+      "À un horizon d'un à trois ans, on peut imaginer un petit marché de reconversions de matériel ancien vers des réseaux maillés ouverts, porté par le micrologiciel libre. C'est une projection. À 99 ou 229 dollars, l'EST900 s'adresse d'abord à des curieux."
+     ],
+     "verdict": "Un joli détournement : plus un objet de passionné qu'un produit de masse."
+    }
+   ],
+   "publishedAt": "2026-12-05T04:14:52+01:00",
+   "cover": {
+    "url": "https://hackaday.com/wp-content/uploads/2026/12/est900-firmware-web.jpg",
+    "alt": "Illustration issue de la source : EST900 : le pager Motorola T900 reconverti en nœud Meshtastic devient un produit à 99 doll",
+    "credit": "hackaday.com"
+   }
+  }
+ ]
+}
