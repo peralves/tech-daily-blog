@@ -1,0 +1,537 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T10:15:01+01:00",
+  "title": "Édition tech : faille présumée dans le codec de Zoom, panne « intentionnelle » chez Allstate et nouveaux modules d'IA embarquée",
+  "summary": "Cette édition suit la publication d'un dépassement de tampon dans le décodeur vidéo de Zoom, la thèse de la coupure volontaire des systèmes d'Allstate, un SoC de vision HiSilicon et un module Radxa compatible CM5.",
+  "highlights": [
+    "Zoom : un chercheur décrit un dépassement de tampon dans le codec zlt ; l'éditeur a classé le signalement sans suite.",
+    "Allstate : le PDG présente la panne commencée le 23 novembre comme une coupure volontaire.",
+    "HiSilicon Hi3403V100 : 10,4 TOPS et ISP complet pour caméras et drones.",
+    "Radxa CM-A7 : un module à huit cœurs compatible avec les cartes porteuses du Raspberry Pi CM5."
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "zoom-zlt-depassement-de-tampon-codec-h264",
+      "category": "cybersecurite",
+      "title": "Zoom : un chercheur publie un dépassement de tampon dans le codec vidéo zlt, que l'éditeur a classé sans suite",
+      "summary": "Un chercheur indépendant décrit une faille dans « zlt », le décodeur H.264 maison de Zoom, présente dans les dernières versions du client. Zoom a fermé le signalement sans correctif ; l'exploitation à distance reste, selon l'auteur, conditionnée à une fonction que seuls les serveurs de l'éditeur activent.",
+      "tags": [
+        "Zoom",
+        "visioconférence",
+        "codec",
+        "dépassement de tampon",
+        "divulgation"
+      ],
+      "importance": 4,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-07",
+      "icon": "📹",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(175,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"170\" y=\"110\" width=\"220\" height=\"140\" rx=\"16\"/><path d=\"M390 160l80-40v120l-80-40\"/><path d=\"M250 150l40 30-40 30\" /><path d=\"M310 215h40\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Finding a zero-day RCE in Zoom's custom video codec",
+          "url": "https://mrbruh.com/zoom/",
+          "publisher": "MrBruh"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Zoom fait partie des outils de visioconférence les plus répandus, en entreprise comme dans les administrations. Un article publié début décembre 2026 par un chercheur connu sous le pseudonyme **MrBruh** décrit une vulnérabilité mémoire dans un composant central du client : `zlt`, le décodeur vidéo H.264 développé par Zoom lui-même. Selon l'auteur, la faille se trouve dans les dernières versions du client pour Windows, macOS, Android et Linux, et l'éditeur n'a, à ce stade, publié aucun correctif. Aucun identifiant CVE n'est mentionné. Il s'agit d'un travail d'un seul chercheur, que la source ne permet pas de corroborer de façon indépendante : les éléments ci-dessous sont donc à lire comme des allégations techniques détaillées, non comme un constat confirmé par Zoom."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que décrit le chercheur"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le défaut est un dépassement de tampon dans la fonction d'initialisation des trames du décodeur. La taille du tampon alloué dépend de métadonnées que l'émetteur d'un flux vidéo contrôle : 5 120 octets pour les trames de paramètres de séquence (SPS), puis deux fois la largeur multipliée par la hauteur annoncées dans la dernière SPS pour les autres trames. Deux scénarios de dépassement sont décrits : l'envoi d'une SPS de plus de 5 120 octets, ou l'annonce d'une résolution de 1 × 1 pixel suivie d'une trame d'information complémentaire (SEI) plus volumineuse que le tampon obtenu."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Composant",
+              "value": "zlt, décodeur H.264 maison de Zoom (zlt.dll, libzlt.so, bibliothèque zlt sous macOS)"
+            },
+            {
+              "label": "Versions citées",
+              "value": "macOS 7.2.5.90525 ; Windows 7.2.5.51704 ; Android 7.2.5.45052"
+            },
+            {
+              "label": "Nature",
+              "value": "dépassement de tampon à la taille pilotée par l'attaquant ; pas de CVE mentionné"
+            },
+            {
+              "label": "État",
+              "value": "aucun correctif connu ; signalement classé « Informative - Closed » par Zoom"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour démontrer la portée du défaut, l'auteur indique avoir écrasé un pointeur de table virtuelle de l'analyseur pour rediriger l'exécution vers du code placé dans la trame elle-même. Il précise avoir utilisé un modèle de langage pour l'aider à produire cette démonstration, ce qui illustre la baisse du coût d'écriture d'exploits. Reste une limite importante : l'exploitation à distance suppose, d'après lui, l'activation du codage vidéo scalable (SVC), une fonction que les serveurs de Zoom contrôlent. Il n'a pas réussi à l'activer lors d'une vraie réunion. Sous macOS, SVC ne serait pas nécessaire, mais le chercheur ne disposait pas de Mac pour tester."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Chaîne décrite par le chercheur (non confirmée par Zoom)</text><rect x=\"40\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"103.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Flux vidéo</text><text x=\"103.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">forgé par un</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">participant</text><path d=\"M168 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"180\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"243.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Décodeur zlt</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">alloue un tampon</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">selon les métadonnées</text><path d=\"M308 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"320\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"383.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Écriture hors</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">des limites</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">du tampon</text><path d=\"M448 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"460\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"523.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Risque :</text><text x=\"523.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">exécution de code</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">chez la victime</text></svg>",
+          "alt": "Schéma en quatre étapes : flux vidéo forgé, allocation du tampon par le décodeur, écriture hors limites, risque d'exécution de code.",
+          "caption": "Enchaînement décrit dans l'article source ; l'étape finale dépend de conditions que l'auteur n'a pas pu réunir en réunion réelle."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏢",
+              "title": "Une DSI de PME",
+              "text": "En attendant une réponse de l'éditeur, elle vérifie que le client Zoom se met à jour automatiquement et limite les réunions aux invités identifiés, afin de réduire la possibilité qu'un inconnu envoie un flux vidéo."
+            },
+            {
+              "icon": "🛡️",
+              "title": "Une équipe de sécurité",
+              "text": "Elle surveille les avis de l'éditeur et les notices du CERT-FR, et prévoit une procédure de mise à jour d'urgence des postes si un correctif sort."
+            },
+            {
+              "icon": "🎓",
+              "title": "Un établissement d'enseignement",
+              "text": "Il restreint la création de réunions ouvertes et active les salles d'attente, pour que seuls des participants connus puissent émettre de la vidéo."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "18 août 2026",
+              "text": "Le chercheur signale la faille à Zoom, après une recherche commencée le 14 août."
+            },
+            {
+              "label": "5 octobre 2026",
+              "text": "Zoom répond et clôt le rapport, estimant qu'une vérification en amont empêche le dépassement ; l'auteur conteste."
+            },
+            {
+              "label": "20 octobre 2026",
+              "text": "Zoom demande une autorisation de publication, sans traiter les autres points soulevés."
+            },
+            {
+              "label": "Décembre 2026",
+              "text": "Publication de l'article, sans correctif connu."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'épisode est moins un « zero-day » avéré qu'un désaccord technique sur l'exploitabilité d'un défaut réel. Un dépassement de tampon dans un décodeur vidéo est sérieux par nature, car ce code traite des données issues d'inconnus. Mais l'absence de démonstration en réunion réelle et la dépendance à SVC invitent à la prudence : le risque pratique est peut-être plus faible que le titre ne le laisse croire, sans être nul. La réponse de l'éditeur, qui évoque une vérification préalable sans la documenter, ne permet pas de trancher.",
+            "À un horizon de un à trois ans, on peut s'attendre à voir davantage de décodeurs maison passés au crible, d'autant que l'IA abaisse le coût de fabrication d'une première preuve de concept. Les éditeurs de visioconférence auront intérêt à réécrire ces parseurs dans des langages sûrs en mémoire et à clarifier leur politique de divulgation, faute de quoi les publications sans correctif deviendront la règle plutôt que l'exception."
+          ],
+          "verdict": "Une alerte à suivre, pas encore un risque confirmé : tout dépend de la réponse de Zoom."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Aucun correctif n'est connu à ce jour ; gardez le client à jour, limitez les réunions ouvertes et consultez les avis officiels de l'éditeur et du CERT-FR."
+        }
+      ],
+      "publishedAt": "2026-12-08T10:15:01+01:00"
+    },
+    {
+      "id": "allstate-panne-informatique-coupure-deliberee",
+      "category": "cybersecurite",
+      "title": "Allstate : le PDG présente comme « intentionnelle » la panne informatique qui dure depuis le 23 novembre",
+      "summary": "Selon TechCrunch, le dirigeant de l'assureur américain a affirmé lors d'une émission interne que l'arrêt des systèmes était volontaire et nécessaire. La cause n'est pas précisée, les agences attendent toujours certains outils, et aucune déclaration à la SEC n'a été constatée.",
+      "tags": [
+        "Allstate",
+        "assurance",
+        "panne",
+        "résilience",
+        "SEC"
+      ],
+      "importance": 4,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-07",
+      "icon": "🏚️",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(175,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M170 200l150-90 150 90\"/><path d=\"M200 190v90h240v-90\"/><path d=\"M300 280v-60h40v60\"/><path d=\"M110 70l60 60M170 70l-60 60\" /></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "Allstate CEO says widespread tech outage was « necessary » and done « intentionally »",
+          "url": "https://techcrunch.com/2026/12/07/allstate-ceo-says-widespread-tech-outage-was-necessary-and-done-intentionally/",
+          "publisher": "TechCrunch"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Depuis le 23 novembre 2026, quelques jours avant Thanksgiving, l'assureur américain Allstate traverse une perturbation informatique qui a duré plus d'une semaine. Selon une vidéo interne que TechCrunch dit avoir obtenue et vérifiée, son PDG, **Tom Wilson**, a expliqué aux agents lors d'une émission interne que l'interruption n'était pas une erreur humaine : elle aurait été décidée volontairement, jugée nécessaire et exécutée vite. Les propos rapportés viennent d'un seul média ; l'entreprise n'a pas répondu aux sollicitations de TechCrunch."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que l'on sait"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le dirigeant a assuré que les plans de résilience opérationnelle avaient fonctionné et permis de servir les clients aux moments clés. Il n'a ni expliqué ce qui avait déclenché la décision, ni confirmé une cyberattaque, invoquant le risque de révéler des informations qui aideraient à contourner les mesures de sécurité. La direction a évoqué en termes généraux les accès non autorisés, les menaces liées à l'IA et la protection des données des clients. Wilson a aussi reconnu que « tout n'avait pas été parfait » : des clients n'ont pas pu louer une voiture ou payer leurs échéances."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Date",
+            "Situation rapportée"
+          ],
+          "rows": [
+            [
+              "23 novembre",
+              "Début de la panne"
+            ],
+            [
+              "30 novembre",
+              "La plupart des systèmes sont rétablis, priorité aux sinistres plutôt qu'aux outils d'agence comme eAgent"
+            ],
+            [
+              "1er décembre",
+              "Allstate indique que la quasi-totalité des services aux clients fonctionne à nouveau"
+            ],
+            [
+              "7 décembre",
+              "eAgent et d'autres systèmes internes restent hors service ou instables, selon plusieurs sources"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour les agences, l'impact est très concret : impossible d'établir des devis, de souscrire des contrats, de traiter des documents ou d'accéder aux dossiers. Certaines auraient perdu des clients au profit de concurrents. Allstate a proposé une aide moyenne d'environ **2 000 dollars** par agence, calculée selon le nombre d'éléments assurés du portefeuille, que les agents jugent insuffisante. Ils critiquent aussi le manque de communication de la direction."
+        },
+        {
+          "type": "heading",
+          "text": "Un enjeu de transparence"
+        },
+        {
+          "type": "paragraph",
+          "text": "Aux États-Unis, une société cotée doit déclarer un incident de cybersécurité significatif à la SEC, au moyen d'un formulaire 8-K, dans les quatre jours ouvrés suivant la décision sur son caractère significatif. D'après l'article, Allstate n'a pas déposé de déclaration de ce type. L'absence de dépôt ne prouve rien en soi : elle peut signifier que l'entreprise ne considère pas l'événement comme un incident de cybersécurité au sens de la règle."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🧯",
+              "title": "Un courtier en France",
+              "text": "Il teste la bascule vers un mode dégradé (devis papier, saisie différée) pour continuer à servir ses clients si l'outil de l'assureur devient indisponible."
+            },
+            {
+              "icon": "📞",
+              "title": "Une direction des risques",
+              "text": "Elle prépare des messages types pour les clients et les distributeurs, car la communication tardive est ici l'un des principaux griefs des agents."
+            },
+            {
+              "icon": "🧪",
+              "title": "Une équipe informatique",
+              "text": "Elle exerce la remise en route par priorités, en décidant à l'avance quels services redémarrent en premier, comme les sinistres ici."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "23 novembre 2026",
+              "text": "Début de la panne."
+            },
+            {
+              "label": "1er décembre 2026",
+              "text": "Retour de la quasi-totalité des services aux clients."
+            },
+            {
+              "label": "7 décembre 2026",
+              "text": "Des outils d'agence restent indisponibles ; propos du PDG rapportés par la presse."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Couper volontairement ses systèmes est une réponse classique face à une intrusion en cours : on sacrifie la disponibilité pour protéger les données. Annoncer ensuite que tout était « intentionnel » est un récit rassurant, mais il ne dit rien de l'événement déclencheur ni de ce qui a été touché. Tant que la nature de l'incident reste floue, il est impossible de juger si la décision était proportionnée, et le silence nourrit la défiance des agences comme des investisseurs.",
+            "Sur un horizon de un à trois ans, les assureurs, eux-mêmes cibles de choix, seront de plus en plus jugés sur leur capacité à redémarrer par étapes et à communiquer. En Europe, des textes comme NIS2 et DORA imposent déjà des obligations de notification et de résilience ; l'affaire Allstate en montre l'utilité pratique."
+          ],
+          "verdict": "Une coupure assumée peut être défendable, mais elle ne dispense ni d'explications ni de communication."
+        }
+      ],
+      "publishedAt": "2026-12-08T10:15:01+01:00"
+    },
+    {
+      "id": "hisilicon-hi3403v100-soc-vision-ia-4k",
+      "category": "electronique",
+      "title": "HiSilicon Hi3403V100 : un SoC de vision 4K à quatre cœurs Cortex-A55 et 10,4 TOPS pour caméras et drones",
+      "summary": "HiSilicon détaille un processeur de vision pour caméras intelligentes, PTZ et drones, avec ISP avancé, encodage multi-flux et bloc de commande moteur. Orange Pi prépare un drone à partir de 119 dollars ; la fiche technique est en partie entachée d'erreurs.",
+      "tags": [
+        "HiSilicon",
+        "SoC",
+        "vision par ordinateur",
+        "NPU",
+        "drone"
+      ],
+      "importance": 3,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-08",
+      "icon": "📷",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(30,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"200\" y=\"120\" width=\"240\" height=\"130\" rx=\"18\"/><circle cx=\"320\" cy=\"185\" r=\"38\"/><circle cx=\"320\" cy=\"185\" r=\"14\"/><path d=\"M270 120l15-25h70l15 25\"/></g></svg>"
+      },
+      "cover": {
+        "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/HI3403V100-4K-AI-Vision-SoC.jpg",
+        "alt": "Illustration du SoC de vision IA 4K HiSilicon Hi3403V100",
+        "credit": "cnx-software.com"
+      },
+      "sources": [
+        {
+          "title": "HiSilicon Hi3403V100 4K AI vision SoC offers Cortex-A55 cores, 10.4 TOPS of AI performance, motor control block",
+          "url": "https://www.cnx-software.com/2026/12/08/hisilicon-hi3403v100-4k-ai-vision-soc-offers-cortex-a55-cores-10-4-tops-of-ai-performance-motor-control-block/",
+          "publisher": "CNX Software"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le marché des caméras intelligentes se joue de plus en plus sur un même compromis : filmer en 4K, analyser l'image avec un réseau de neurones et rester sous quelques watts. Le **Hi3403V100** de HiSilicon, décrit le 8 décembre 2026 par CNX Software, vise précisément ce créneau, des caméras de sécurité aux drones, en passant par les caméras motorisées (PTZ) à mise au point automatique. L'auteur de l'article prévient que la fiche technique chinoise contient des erreurs : certaines caractéristiques ci-dessous pourraient donc être inexactes."
+        },
+        {
+          "type": "heading",
+          "text": "Calcul, IA et image"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le processeur applicatif associe quatre cœurs Arm Cortex-A55 à 1,4 GHz, un cache de niveau 3 de 512 Ko et un microcontrôleur 32 bits à 500 MHz. Linux tourne sur les cœurs A55 ; Huawei LiteOS, sur les blocs DSP et microcontrôleur. Côté IA, la puce annonce jusqu'à **10,4 TOPS** en INT8 et 15,2 TOPS en INT4, répartis entre deux moteurs (4,8 et 5,6 TOPS), auxquels s'ajoute un DSP Vision Q6 à deux cœurs doté d'accélérateurs de calcul matriciel et de vision stéréo."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "CPU",
+              "value": "4 × Cortex-A55 à 1,4 GHz, MCU 32 bits à 500 MHz"
+            },
+            {
+              "label": "IA",
+              "value": "jusqu'à 10,4 TOPS INT8 (15,2 TOPS INT4), DSP Vision Q6 double cœur"
+            },
+            {
+              "label": "Mémoire",
+              "value": "jusqu'à 8 Go, DDR4 ou LPDDR4/4x"
+            },
+            {
+              "label": "Vidéo",
+              "value": "encodage H.264/H.265 jusqu'à 8192 × 8192 ; 3840 × 2160 à 60 i/s plus un flux 720p"
+            },
+            {
+              "label": "Consommation typique",
+              "value": "5,2 W (4K à 30 i/s avec 4 TOPS)"
+            },
+            {
+              "label": "Boîtier",
+              "value": "FC-BGA de 23 × 23 mm"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Le traitement d'image est l'un des points forts : plusieurs capteurs en temps partagé, plage dynamique étendue sur trois trames, réduction de bruit 3D, correction de distorsion y compris pour les objectifs fisheye, stabilisation numérique sur six axes et correction du rolling shutter. Le bloc de commande moteur répond à un besoin concret des caméras PTZ, qui doivent piloter la rotation et l'autofocus sans recourir à un microcontrôleur supplémentaire. Les interfaces comprennent HDMI 2.0, Ethernet gigabit, deux ports USB 3.0, deux voies PCIe 2.0 et une sécurité matérielle avec démarrage sécurisé et TrustZone."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Chaîne de traitement du Hi3403V100 (schéma simplifié)</text><rect x=\"40\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"103.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Capteurs</text><text x=\"103.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">MIPI, LVDS,</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">thermique</text><path d=\"M168 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"180\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"243.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">ISP</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">WDR, 3D-NR,</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">stabilisation</text><path d=\"M308 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"320\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"383.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">NPU + DSP</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">10,4 TOPS INT8</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">vision stéréo</text><path d=\"M448 110h10\" stroke=\"#334155\" stroke-width=\"2.5\"/><rect x=\"460\" y=\"60\" width=\"126\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"523.0\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Encodeur</text><text x=\"523.0\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">H.264 / H.265</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">jusqu'à 8K</text></svg>",
+          "alt": "Schéma en quatre étapes : capteurs, traitement d'image, calcul IA, encodage vidéo.",
+          "caption": "Schéma simplifié établi d'après les caractéristiques publiées ; les performances réelles dépendent du logiciel."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🎥",
+              "title": "Caméra PTZ de surveillance",
+              "text": "Le bloc moteur pilote la rotation et la mise au point, tandis que le NPU suit une personne ou un véhicule sans serveur externe."
+            },
+            {
+              "icon": "🚁",
+              "title": "Drone d'inspection",
+              "text": "La stabilisation à six axes et la vision stéréo aident à tenir une image nette et à estimer la profondeur lors d'une inspection de toiture ou de ligne."
+            },
+            {
+              "icon": "🏭",
+              "title": "Contrôle industriel",
+              "text": "Deux entrées 4K assemblées en panorama permettent de surveiller un convoyeur large avec un seul boîtier."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2025",
+              "text": "Neardi présente un module, une carte de développement et un boîtier IA fondés sur cette puce, selon l'article."
+            },
+            {
+              "label": "8 décembre 2026",
+              "text": "Description détaillée de la puce ; le drone Orange Pi AIFLY est annoncé à partir de 119 dollars (4 Go) ou 179 dollars (8 Go), sans disponibilité confirmée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Sur le papier, le rapport entre 10,4 TOPS, un ISP complet et 5 W est très compétitif pour une caméra autonome. Mais la fiche technique contient des erreurs, la disponibilité de la puce n'est pas datée et le logiciel semble inégal : l'image Ubuntu d'Orange Pi repose sur Linux 6.6, alors que la documentation de Neardi évoque encore Linux 4.19. Pour un produit durable, la qualité de la chaîne logicielle comptera davantage que le nombre de TOPS.",
+            "À un horizon de un à trois ans, ce type de SoC fait de la détection embarquée une fonction banale des caméras bon marché. Cela profite à la sobriété des installations, mais soulève aussi des questions de protection de la vie privée, que les intégrateurs devront traiter avec la CNIL en tête."
+          ],
+          "verdict": "Une puce prometteuse, à juger sur sa documentation et son suivi logiciel plus que sur ses chiffres."
+        }
+      ],
+      "publishedAt": "2026-12-08T10:15:01+01:00"
+    },
+    {
+      "id": "radxa-cm-a7-module-allwinner-a733-compatible-cm5",
+      "category": "electronique",
+      "title": "Radxa CM-A7 : un module Allwinner A733 compatible avec les cartes porteuses du Raspberry Pi CM5",
+      "summary": "Le module de Radxa embarque huit cœurs Arm, jusqu'à 16 Go de LPDDR5 et un NPU de 3 TOPS, pour environ 85 dollars. Une compatibilité de brochage avec le CM5 qui séduira les intégrateurs, avec des limites sur les ports vidéo et USB.",
+      "tags": [
+        "Radxa",
+        "Allwinner",
+        "module de calcul",
+        "Raspberry Pi CM5",
+        "NPU"
+      ],
+      "importance": 3,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-06",
+      "icon": "🧩",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(30,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"210\" y=\"110\" width=\"220\" height=\"140\" rx=\"12\"/><rect x=\"270\" y=\"150\" width=\"100\" height=\"60\" rx=\"6\"/><path d=\"M240 110v-30M290 110v-30M340 110v-30M390 110v-30M240 250v30M290 250v30M340 250v30M390 250v30\"/></g></svg>"
+      },
+      "cover": {
+        "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/Radxa-CM-A7-Edge-AI-SoM.jpg",
+        "alt": "Module Radxa CM-A7 à base d'Allwinner A733",
+        "credit": "cnx-software.com"
+      },
+      "sources": [
+        {
+          "title": "Radxa CM-A7 – An Allwinner A733 Compute Module compatible with Raspberry Pi CM5 carrier boards",
+          "url": "https://www.cnx-software.com/2026/12/06/radxa-cm-a7-an-allwinner-a733-compute-module-compatible-with-raspberry-pi-cm5-carrier-boards/",
+          "publisher": "CNX Software"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le Raspberry Pi CM5 a installé un format de module de calcul que de nombreux fabricants de cartes porteuses ont adopté. Radxa propose avec le **CM-A7**, présenté par CNX Software le 6 décembre 2026, une alternative qui se branche sur ces mêmes cartes, mais repose sur un processeur Allwinner A733 gravé en 12 nm. L'argument de Radxa est double : plus de mémoire et un NPU intégré, avec un engagement de disponibilité logicielle annoncé jusqu'en 2036."
+        },
+        {
+          "type": "heading",
+          "text": "Caractéristiques"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le module mesure 55 × 40 mm et s'alimente en 5 V par ses connecteurs. L'A733 combine deux cœurs Cortex-A76 (jusqu'à 2,0 GHz) et six cœurs Cortex-A55 (jusqu'à 1,8 GHz), plus un cœur RISC-V E902 temps réel. La mémoire va jusqu'à 16 Go de LPDDR5. Le stockage comprend une eMMC 5.1 de 16 ou 32 Go en option, une mémoire NOR SPI optionnelle de 8 Mo et un lecteur microSD sur la carte porteuse."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "CPU",
+              "value": "2 × Cortex-A76 + 6 × Cortex-A55, cœur RISC-V E902"
+            },
+            {
+              "label": "IA",
+              "value": "NPU Vivante VIP9000, 3 TOPS en INT8"
+            },
+            {
+              "label": "Mémoire",
+              "value": "jusqu'à 16 Go de LPDDR5"
+            },
+            {
+              "label": "Réseau",
+              "value": "Ethernet gigabit, Wi-Fi 6, Bluetooth 5.4"
+            },
+            {
+              "label": "Vidéo",
+              "value": "HDMI 2.0 (4K à 60 i/s), DisplayPort 1.4, MIPI DSI"
+            },
+            {
+              "label": "Prix relevé",
+              "value": "85,19 $ (version 6 Go / 16 Go eMMC) sur AliExpress"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Les trois connecteurs de 100 broches exposent HDMI, DisplayPort sur deux voies, MIPI DSI et deux entrées caméra MIPI CSI-2, un port USB 3.1 Gen 2, trois ports USB 2.0 via un concentrateur, PCIe Gen 3 à une voie pour du NVMe et même de l'UFS 3.0. Le NPU de 3 TOPS convertit des modèles ONNX, TensorFlow ou PyTorch vers un format propriétaire, ce qui suppose d'adopter la chaîne d'outils du fabricant."
+        },
+        {
+          "type": "heading",
+          "text": "Limites relevées"
+        },
+        {
+          "type": "paragraph",
+          "text": "L'article note qu'une seule sortie HDMI est disponible, et que les ports USB Type-A de la carte d'entrées-sorties officielle du Raspberry Pi restent limités à l'USB 2.0 et à 5 Gbit/s. Côté logiciel, Radxa annonce Android, Debian et Buildroot, mais seule une image Radxa OS fondée sur Debian 13 est pour l'instant documentée. La version 6 Go est aussi listée à 75 dollars chez Arace Tech et sur Amazon, mais indisponible."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🖥️",
+              "title": "Un fabricant de bornes interactives",
+              "text": "Il remplace un CM5 par le CM-A7 sur sa carte existante pour gagner de la mémoire et un NPU, sans redessiner la carte porteuse."
+            },
+            {
+              "icon": "🔍",
+              "title": "Une caméra d'inspection",
+              "text": "Les deux entrées CSI et le NPU de 3 TOPS permettent une détection de défauts embarquée, hors ligne."
+            },
+            {
+              "icon": "📦",
+              "title": "Un passionné de serveur domestique",
+              "text": "La voie PCIe Gen 3 accueille un disque NVMe pour un petit serveur de sauvegarde sobre."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "6 décembre 2026",
+              "text": "Présentation du module, vendu à partir d'environ 85 dollars selon CNX Software."
+            },
+            {
+              "label": "2036",
+              "text": "Horizon d'engagement de disponibilité annoncé par Radxa pour le logiciel."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "La compatibilité avec les cartes du CM5 est un excellent argument commercial : elle réduit le coût de migration et donne un levier face au fournisseur d'origine. Mais la compatibilité mécanique n'est pas la compatibilité logicielle. Les pilotes, la prise en charge des noyaux récents et la qualité du NPU feront la différence, et pour l'instant une seule image système est documentée.",
+            "Sur un à trois ans, la multiplication des modules à ce format devrait pousser les prix vers le bas et faire du CM5 un standard de fait. Les acheteurs gagneront à vérifier la durée réelle du suivi logiciel avant de concevoir un produit autour d'un module."
+          ],
+          "verdict": "Un module intéressant sur le papier ; son succès dépendra du soutien logiciel promis."
+        }
+      ],
+      "publishedAt": "2026-12-08T10:15:01+01:00"
+    }
+  ]
+}
