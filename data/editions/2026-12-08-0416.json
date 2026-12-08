@@ -1,0 +1,686 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T04:16:11+01:00",
+  "title": "Édition tech : failles du noyau Linux, intrusion assistée par IA, Transcribe 2 et contrôleur ESP32-P4X",
+  "summary": "Cette édition suit deux vulnérabilités du noyau Linux publiées le 7 décembre, une intrusion dans des serveurs d'authentification unique guidée par un agent d'IA, une nouvelle famille de reconnaissance vocale en poids ouverts et un contrôleur compact à écran tactile.",
+  "highlights": [
+    "Noyau Linux : un contournement du pare-feu IPv6 vieux de 21 ans et un détournement de port TCP, avec correctifs disponibles.",
+    "Apereo CAS : environ 9 000 graines TOTP dérobées lors d'une intrusion assistée par un agent d'IA.",
+    "Cohere Transcribe 2 : reconnaissance vocale ouverte en 14 langues sous licence Apache 2.0.",
+    "M5Stack CoreP4X : ESP32-P4X, écran tactile et Ethernet pour 59 dollars."
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "linux-noyau-ipv6-conntrack-et-detournement-de-port-tcp",
+      "category": "cybersecurite",
+      "title": "Noyau Linux : deux failles révélées le 7 décembre, un contournement de pare-feu IPv6 vieux de 21 ans et un détournement de port TCP",
+      "summary": "Deux vulnérabilités du noyau Linux ont été rendues publiques le 7 décembre 2026 : l'une contourne le suivi de connexions IPv6 de Netfilter, l'autre permet à un utilisateur sans privilège de détourner un port TCP. Des correctifs existent dans les noyaux stables.",
+      "tags": [
+        "Linux",
+        "noyau",
+        "Netfilter",
+        "IPv6",
+        "CVE-2026-139281",
+        "CVE-2026-143532",
+        "correctif"
+      ],
+      "importance": 5,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-07",
+      "icon": "🐧",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(175,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M320 70l110 40v80c0 70-50 100-110 120-60-20-110-50-110-120v-80z\"/><path d=\"M280 175h80M280 205h80\"/><circle cx=\"320\" cy=\"150\" r=\"14\"/></g></svg>"
+      },
+      "sources": [
+        {
+          "title": "CVE-2026-143532 : détournement de port TCP dans le noyau Linux (liste oss-security)",
+          "url": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
+          "publisher": "Openwall"
+        },
+        {
+          "title": "Une faille du noyau Linux vieille de 21 ans permet de contourner le pare-feu via des paquets IPv6 forgés",
+          "url": "https://orca.security/resources/blog/21-year-old-linux-kernel-flaw-enables-firewall-bypass-via-crafted-ipv6-packets/",
+          "publisher": "Orca Security"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le noyau Linux fait tourner la grande majorité des serveurs, des routeurs et des conteneurs. Quand une faille touche sa couche réseau, le périmètre concerné est donc considérable. Le **7 décembre 2026**, deux vulnérabilités distinctes ont été rendues publiques le même jour : un contournement des règles de pare-feu par des paquets IPv6 forgés, référencé **CVE-2026-139281**, et un détournement de port TCP par un utilisateur local sans privilège, référencé **CVE-2026-143532**. Dans les deux cas, des noyaux corrigés sont déjà disponibles, mais leur déploiement dépend des distributions."
+        },
+        {
+          "type": "heading",
+          "text": "Un pare-feu trompé par un décalage qui retombe à zéro",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "La première faille se situe dans le suivi de connexions IPv6 de Netfilter, plus précisément dans le fichier `nf_conntrack_reasm.c`. La fonction `find_prev_fhdr()` stocke dans un entier non signé de 8 bits (`u8`) la position de l'octet « en-tête suivant ». Lorsqu'une longue chaîne d'en-têtes d'extension IPv6 repousse cette position au-delà de 255 octets, la valeur retombe à zéro. Le suivi de connexions enregistre alors un tuple de transport différent de celui que le noyau remet réellement à l'application : un paquet comptabilisé comme destiné au port UDP 53 peut ainsi être livré au port UDP 9999."
+        },
+        {
+          "type": "paragraph",
+          "text": "Selon l'analyse publiée par Orca Security, l'attaque est déterministe, sans condition de concurrence, puisque l'attaquant maîtrise la disposition de la chaîne d'en-têtes. Les règles `iptables` ou `nftables` à état se fondent sur le mauvais paquet et laissent passer du trafic qu'elles devraient bloquer. La note de gravité citée est de **9,1 sur 10** (critique), sans authentification requise. La faille remonte au noyau **2.6.15, publié en janvier 2006**, d'où les « 21 ans » du titre ; selon Orca, elle a été découverte par des chercheurs de l'ANSSI, l'agence française de cybersécurité."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">CVE-2026-139281 : le décalage qui retombe à zéro</text><g font-size=\"13\" fill=\"#0f172a\"><rect x=\"30\" y=\"50\" width=\"580\" height=\"46\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"45\" y=\"78\">Paquet IPv6 + chaîne d'en-têtes d'extension longue</text><text x=\"440\" y=\"78\" fill=\"#b45309\" font-weight=\"700\">décalage &gt; 255 octets</text></g><path d=\"M320 98v26\" stroke=\"#475569\" stroke-width=\"3\"/><path d=\"M312 118l8 10 8-10\" fill=\"none\" stroke=\"#475569\" stroke-width=\"3\"/><rect x=\"30\" y=\"130\" width=\"280\" height=\"80\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"170\" y=\"155\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Suivi de connexion (conntrack)</text><text x=\"170\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">décalage stocké dans un u8 : 256 → 0</text><text x=\"170\" y=\"196\" text-anchor=\"middle\" font-size=\"12\" fill=\"#b91c1c\">enregistre « UDP port 53 »</text><rect x=\"330\" y=\"130\" width=\"280\" height=\"80\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"470\" y=\"155\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Livraison réelle</text><text x=\"470\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">le noyau lit le bon décalage</text><text x=\"470\" y=\"196\" text-anchor=\"middle\" font-size=\"12\" fill=\"#b91c1c\">remet le paquet au port UDP 9999</text><rect x=\"30\" y=\"228\" width=\"580\" height=\"48\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/><text x=\"320\" y=\"257\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#7f1d1d\">Les règles du pare-feu jugent le mauvais paquet : accès à un service bloqué</text></svg>",
+          "alt": "Schéma montrant qu'un décalage dépassant 255 octets retombe à zéro, de sorte que le suivi de connexions et la livraison réelle du paquet divergent.",
+          "caption": "Mécanisme de la CVE-2026-139281, d'après la description publiée par Orca Security."
+        },
+        {
+          "type": "heading",
+          "text": "Un port TCP qu'un simple utilisateur peut reprendre",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "La seconde faille, annoncée sur la liste de diffusion oss-security, concerne l'option `SO_REUSEPORT`. Pour accélérer l'attribution des ports, le noyau mémorise une socket par port ayant déjà passé la vérification de conflit ; les sockets suivantes qui lui ressemblent ne sont plus contrôlées. Ce raccourci ignore pourtant les options `SO_BINDTODEVICE` et `IPV6_V6ONLY`, qui modifient la notion même de conflit. Résultat : un processus sans privilège, y compris une application confinée, peut s'approprier un port TCP utilisé par un autre service et en recevoir le trafic, sans que le service d'origine ne signale d'erreur ni ne redémarre."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "CVE-2026-143532",
+              "value": "Détournement de port TCP, note CVSS 7,8 (élevée), accès local requis, sans privilège"
+            },
+            {
+              "label": "Introduite",
+              "value": "Noyau 4.11, publié le 30 avril 2017"
+            },
+            {
+              "label": "Corrigée",
+              "value": "Branche principale 7.4-rc4 (22 novembre 2026) ; branches stables 6.1.194, 6.6.164, 6.12.121, 6.18.67 et 7.3.8"
+            },
+            {
+              "label": "CVE-2026-139281",
+              "value": "Contournement de conntrack IPv6, note 9,1 (critique), versions 2.6.15 à 7.3.x"
+            },
+            {
+              "label": "Noyaux corrigés",
+              "value": "5.10.275, 5.15.226, 6.1.193, 6.6.163, 6.12.119, 6.18.65, 7.3.6 et 7.4-rc1"
+            },
+            {
+              "label": "Exploitation",
+              "value": "Aucune exploitation active signalée pour la faille IPv6 ; une preuve de concept accompagne l'annonce de la faille TCP"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Que faire dès maintenant",
+          "level": 2
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Mettre à jour le noyau** vers une version corrigée, puis redémarrer : c'est la seule réponse complète aux deux failles.",
+            "Pour la faille IPv6, en attendant : désactiver IPv6 sur les machines qui n'en ont pas besoin, ou **écarter les fragments IPv6** à la bordure du réseau.",
+            "Pour la faille TCP, aucune mesure générale sans effet de bord n'est proposée ; restreindre la liaison de ports par des utilisateurs sans privilège peut aider, mais risque de casser des services.",
+            "Vérifier l'état chez sa distribution : au moment de la rédaction, selon Orca, Debian 12 et 13 et Ubuntu restaient vulnérables, Red Hat avait corrigé RHEL 8 mais pas encore RHEL 9 et 10."
+          ]
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏢",
+              "title": "Hébergeur mutualisé",
+              "text": "Plusieurs clients partagent une même machine. Le détournement de port TCP permettrait à un locataire malveillant de capter le trafic destiné à un autre service du même hôte : l'hébergeur doit patcher en priorité."
+            },
+            {
+              "icon": "🧱",
+              "title": "Administrateur de pare-feu",
+              "text": "Une règle bloque le port UDP 9999 en IPv6. Sans correctif, un paquet habilement forgé pourrait y parvenir malgré tout : il faut vérifier la version du noyau des passerelles."
+            },
+            {
+              "icon": "📦",
+              "title": "Équipe de conteneurs",
+              "text": "Des conteneurs partagent le noyau de l'hôte. Une application compromise dans un conteneur pourrait tenter de reprendre un port voisin : la mise à jour des nœuds de la grappe s'impose."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Janvier 2006",
+              "text": "Le défaut IPv6 est introduit avec le noyau 2.6.15."
+            },
+            {
+              "label": "30 avril 2017",
+              "text": "Le raccourci de réutilisation de port arrive avec le noyau 4.11."
+            },
+            {
+              "label": "6 novembre 2026",
+              "text": "Le détournement de port TCP est découvert ; le correctif est publié sur la branche principale le 22 novembre (7.4-rc4)."
+            },
+            {
+              "label": "6 et 7 décembre 2026",
+              "text": "Versions stables corrigées, puis attribution des identifiants CVE et publication des analyses."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Ces deux failles rappellent qu'un code ancien et très éprouvé peut cacher des erreurs élémentaires : un entier de 8 bits qui déborde suffit à tromper un pare-feu, des années durant. La gravité réelle dépend du contexte : la faille TCP exige déjà un accès local, la faille IPv6 n'est exploitable que sur les machines où le suivi de connexions IPv6 est actif. Les notes CVSS fournies ici sont celles des sources citées et n'ont pas été recalculées.",
+            "D'ici un à trois ans, on peut raisonnablement s'attendre à ce que l'audit automatisé du code, déjà très présent dans les récents noyaux, découvre davantage de défauts de ce type. Le goulot d'étranglement restera le déploiement : un correctif publié en amont n'a d'effet qu'une fois installé et le système redémarré."
+          ],
+          "verdict": "À corriger en priorité sur les passerelles et les hôtes partagés ; le gros du risque se joue dans le délai de mise à jour, pas dans la découverte."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Mettre à jour le noyau de ses serveurs et de ses passerelles vers l'une des versions corrigées citées ci-dessus, puis redémarrer ; consulter l'avis de sa distribution, car les calendriers de correctifs diffèrent."
+        }
+      ],
+      "publishedAt": "2026-12-08T04:16:11+01:00"
+    },
+    {
+      "id": "apereo-cas-agent-llm-9000-graines-totp",
+      "category": "cybersecurite",
+      "title": "Apereo CAS : un attaquant guidant un agent d'IA a dérobé environ 9 000 secrets d'authentification à deux facteurs",
+      "summary": "Selon CrowdStrike, une intrusion menée du 4 au 9 octobre 2026 contre des serveurs d'authentification unique Apereo CAS s'est appuyée sur un agent fondé sur un grand modèle de langage. Trois organisations ont été visées.",
+      "tags": [
+        "Apereo CAS",
+        "authentification unique",
+        "TOTP",
+        "agent d'IA",
+        "CrowdStrike",
+        "SSO"
+      ],
+      "importance": 4,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-07",
+      "icon": "🗝️",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(175,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"220\" y=\"150\" width=\"200\" height=\"130\" rx=\"16\"/><path d=\"M260 150v-35a60 60 0 0 1 120 0v35\"/><circle cx=\"320\" cy=\"205\" r=\"14\"/><path d=\"M320 219v28\"/></g></svg>"
+      },
+      "cover": {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgewxcrVW-hJrpw0hkl5c2F27rB6feo2_iN77ObcXHTCZQakmzUwsh6BZ4pc4s6Myt9AnAHtgPISIFLdK_QJ-wczfGZh-zcA9543OX1x8d1sqCTZiu_HOJwKtqUCcO_vxP4jS4JRGEJQ-OUCZXssE3k2YBIDldrh4lE72B1XJB5sp1fl720uZIrI_XKTR6W/s1600/apereo.png",
+        "alt": "Illustration de l'article de The Hacker News sur l'intrusion dans des serveurs Apereo CAS",
+        "credit": "thehackernews.com"
+      },
+      "sources": [
+        {
+          "title": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets",
+          "url": "https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html",
+          "publisher": "The Hacker News"
+        },
+        {
+          "title": "Rapport de CrowdStrike sur la campagne assistée par un grand modèle de langage contre Apereo CAS",
+          "url": "https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/",
+          "publisher": "CrowdStrike"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un serveur d'authentification unique (SSO) est une cible de choix : qui en prend le contrôle obtient les clés de nombreux autres services. Selon un rapport de CrowdStrike relayé le **7 décembre 2026** par The Hacker News, un attaquant non identifié a compromis des serveurs **Apereo CAS**, un logiciel libre de SSO, du **4 au 9 octobre 2026**, en s'aidant d'un agent fondé sur un grand modèle de langage. Environ **9 000 graines TOTP**, c'est-à-dire les secrets des codes à usage unique de l'authentification à deux facteurs, ont été exfiltrées."
+        },
+        {
+          "type": "heading",
+          "text": "Ce que décrit CrowdStrike",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "CrowdStrike parle d'une attaque « agentique guidée par un humain » : un opérateur dirige un agent qui exécute des commandes, en tire des enseignements et améliore ses actions d'une intrusion à l'autre. Trois organisations ont été touchées : une société de logistique américaine, un assureur multinational et un assureur américain. La troisième intrusion visait une grappe de trois nœuds derrière un répartiteur de charge. Aucun groupe connu n'est mis en cause à ce stade."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Période",
+              "value": "4 au 9 octobre 2026"
+            },
+            {
+              "label": "Cibles",
+              "value": "Trois organisations : logistique et assurance, aux États-Unis et à l'international"
+            },
+            {
+              "label": "Logiciel visé",
+              "value": "Apereo CAS, serveur d'authentification unique libre"
+            },
+            {
+              "label": "Entrée probable",
+              "value": "Injection d'expressions SpEL (Spring Expression Language), corrigée le 8 septembre 2026, sans identifiant CVE"
+            },
+            {
+              "label": "Données dérobées",
+              "value": "≈ 9 000 graines TOTP, keytabs Kerberos, clés de signature SAML, éléments de signature OAuth et JWT"
+            },
+            {
+              "label": "Attribution",
+              "value": "Aucune ; des indices linguistiques évoquent un opérateur turcophone, sans valeur probante"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Comment l'agent a travaillé",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "Le point d'entrée n'a pas été observé directement. Les indices désignent toutefois une faille d'injection SpEL, corrigée par les mainteneurs en septembre, qui permettrait d'exécuter des commandes sans authentification en envoyant un en-tête de thème forgé à la page de connexion publique. Une fois dans la place, l'attaquant a déployé un shell inversé et une boîte à outils Java sur mesure pour collecter des identifiants, tenté sans succès une élévation de privilèges et une évasion de conteneur par le noyau, ajouté une clé SSH à `authorized_keys`, puis établi un tunnel SSH inversé. Il a ensuite cartographié LDAP et Active Directory, fouillé des partages NFS et testé des connexions vers VMware vCenter."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le rapport relève des pauses de 8 à 21 minutes entre les rafales d'activité, signe d'une intervention humaine, et un opérateur qui efface son terminal avant les grandes étapes. Lors de la troisième intrusion, l'attaquant a rétroconçu en moins de six minutes une classe de chiffrement propriétaire avec les seuls outils déjà présents sur la machine. CrowdStrike soupçonne l'emploi de modèles ouverts non bridés, sans pouvoir le confirmer."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Ce que l'attaquant a obtenu en cascade</text><g font-size=\"12.5\" fill=\"#0f172a\" text-anchor=\"middle\"><rect x=\"20\" y=\"50\" width=\"130\" height=\"70\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"85\" y=\"78\" font-weight=\"700\">1. Entrée</text><text x=\"85\" y=\"96\">injection SpEL</text><text x=\"85\" y=\"111\">sur la page de connexion</text><rect x=\"175\" y=\"50\" width=\"130\" height=\"70\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"240\" y=\"78\" font-weight=\"700\">2. Accès</text><text x=\"240\" y=\"96\">shell inversé</text><text x=\"240\" y=\"111\">et outils Java</text><rect x=\"330\" y=\"50\" width=\"130\" height=\"70\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"395\" y=\"78\" font-weight=\"700\">3. Exploration</text><text x=\"395\" y=\"96\">LDAP, Active Directory,</text><text x=\"395\" y=\"111\">partages NFS</text><rect x=\"485\" y=\"50\" width=\"135\" height=\"70\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/><text x=\"552\" y=\"78\" font-weight=\"700\">4. Butin</text><text x=\"552\" y=\"96\">≈ 9 000 graines TOTP</text><text x=\"552\" y=\"111\">et clés de signature</text></g><g stroke=\"#475569\" stroke-width=\"3\" fill=\"none\"><path d=\"M152 85h20\"/><path d=\"M307 85h20\"/><path d=\"M462 85h20\"/></g><rect x=\"20\" y=\"145\" width=\"600\" height=\"92\" rx=\"8\" fill=\"#fff\" stroke=\"#94a3b8\"/><g font-size=\"12.5\" fill=\"#0f172a\"><text x=\"36\" y=\"170\" font-weight=\"700\">Calendrier : du 4 au 9 octobre 2026, trois organisations</text><text x=\"36\" y=\"192\">Correctif des mainteneurs : 8 septembre 2026, sans identifiant CVE</text><text x=\"36\" y=\"214\">Pauses de 8 à 21 minutes entre les rafales : un humain guide l'agent</text></g></svg>",
+          "alt": "Schéma en quatre étapes : injection SpEL, accès par shell inversé, exploration de l'annuaire et des partages, puis vol des graines TOTP et des clés de signature.",
+          "caption": "Déroulé de l'intrusion tel que résumé d'après le rapport de CrowdStrike."
+        },
+        {
+          "type": "heading",
+          "text": "Pourquoi c'est sérieux",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "Une graine TOTP volée permet de générer à volonté les codes à six chiffres de l'utilisateur : l'authentification à deux facteurs perd alors toute valeur pour les comptes concernés. Les clés de signature SAML et JWT permettent de fabriquer de faux jetons d'identité acceptés par les applications. Enfin, la faille exploitée n'ayant pas reçu de CVE, elle a pu échapper aux outils d'inventaire de vulnérabilités ; les mainteneurs avaient pourtant averti que toute installation était concernée."
+        },
+        {
+          "type": "usecases",
+          "title": "Ce que cela change concrètement",
+          "items": [
+            {
+              "icon": "🎓",
+              "title": "Université utilisant CAS",
+              "text": "Le portail unique donne accès à la messagerie, aux notes et aux dossiers du personnel. L'équipe vérifie que la version déployée est postérieure au 8 septembre 2026 et renouvelle les secrets."
+            },
+            {
+              "icon": "🏥",
+              "title": "Hôpital ou collectivité",
+              "text": "Un annuaire fédère de nombreux comptes. Après une compromission, les graines TOTP et les clés de signature doivent être révoquées, puis réémises à chaque utilisateur."
+            },
+            {
+              "icon": "🛡️",
+              "title": "Équipe de détection",
+              "text": "Faute de CVE, l'alerte ne remonte pas du scanner. Il faut surveiller les journaux de la page de connexion et les connexions sortantes inhabituelles."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "8 septembre 2026",
+              "text": "Les mainteneurs d'Apereo CAS publient un correctif pour la faille d'injection SpEL."
+            },
+            {
+              "label": "4 au 9 octobre 2026",
+              "text": "Intrusions observées par CrowdStrike chez trois organisations."
+            },
+            {
+              "label": "7 décembre 2026",
+              "text": "Publication du rapport et couverture par la presse spécialisée."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'enseignement principal n'est pas la présence d'un modèle de langage, mais la **vitesse** : un opérateur épaulé par un agent enchaîne reconnaissance, rétroconception et rebond sans attendre. Cela réduit la marge entre la publication d'un correctif et son exploitation, alors que les équipes mettent souvent des semaines à appliquer les mises à jour. L'absence de CVE aggrave le problème.",
+            "À un horizon de un à trois ans, la défense devra elle aussi gagner en automatisation : inventaire logiciel indépendant des CVE, rotation rapide des secrets, authentification résistante à l'hameçonnage (clés d'accès) plutôt que des codes dont la graine est stockée côté serveur. Il s'agit d'une analyse, non d'un fait établi par le rapport."
+          ],
+          "verdict": "Le SSO est un coffre-fort : l'attaque rappelle qu'il faut le patcher vite et ne pas dépendre d'un identifiant CVE pour le faire."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Mettre à jour Apereo CAS au-delà de la version corrigée du 8 septembre 2026 et, en cas de doute, renouveler les graines TOTP, les keytabs et les clés de signature."
+        }
+      ],
+      "publishedAt": "2026-12-08T04:16:11+01:00"
+    },
+    {
+      "id": "cohere-transcribe-2-reconnaissance-vocale-ouverte",
+      "category": "ia",
+      "title": "Cohere Transcribe 2 : un modèle de reconnaissance vocale en poids ouverts, sous licence Apache 2.0, pour 14 langues dont le français",
+      "summary": "Cohere a publié le 7 décembre 2026 deux modèles de transcription (2 milliards et 450 millions de paramètres) en poids ouverts. L'éditeur revendique la meilleure précision parmi les modèles ouverts ; ses chiffres n'ont pas été vérifiés de manière indépendante.",
+      "tags": [
+        "Cohere",
+        "reconnaissance vocale",
+        "poids ouverts",
+        "Apache 2.0",
+        "transcription"
+      ],
+      "importance": 4,
+      "readingMinutes": 5,
+      "sourceDate": "2026-12-07",
+      "icon": "🎙️",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(320,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"285\" y=\"70\" width=\"70\" height=\"130\" rx=\"35\"/><path d=\"M240 170a80 80 0 0 0 160 0\"/><path d=\"M320 250v40M280 290h80\"/><path d=\"M190 130v50M450 130v50M150 145v20M490 145v20\"/></g></svg>"
+      },
+      "cover": {
+        "url": "https://cdn.sanity.io/images/rjtqmwfu/web3-prod/37b39b4dbc602a7cf4db2d5034439fec63629787-3840x2160.png?rect=0,72,3840,2016&w=1200&h=630&q=80&fit=crop&auto=format",
+        "alt": "Visuel de présentation de Cohere Transcribe 2",
+        "credit": "cohere.com"
+      },
+      "sources": [
+        {
+          "title": "Cohere Transcribe 2 : reconnaissance vocale en poids ouverts",
+          "url": "https://cohere.com/blog/transcribe-2",
+          "publisher": "Cohere"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La transcription automatique de la parole est l'une des applications les plus concrètes de l'IA : sous-titrage, comptes rendus de réunion, dictée, archives sonores. Le **7 décembre 2026**, Cohere a publié **Transcribe 2**, une famille de deux modèles dont les poids sont librement téléchargeables sous licence **Apache 2.0**, ce qui autorise l'usage commercial et la modification. L'éditeur annonce une précision supérieure à celle des autres modèles ouverts. Ces résultats proviennent de l'éditeur lui-même et attendent une validation indépendante."
+        },
+        {
+          "type": "heading",
+          "text": "Deux modèles, quatorze langues",
+          "level": 2
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Modèles",
+              "value": "`cohere-transcribe-2.0` (2 milliards de paramètres) et `cohere-transcribe-2.0-nano` (450 millions)"
+            },
+            {
+              "label": "Architecture",
+              "value": "Encodeur-décodeur de type Conformer, entraîné de zéro, avec horodatage au mot"
+            },
+            {
+              "label": "Langues (14)",
+              "value": "Anglais, français, allemand, italien, espagnol, portugais, grec, néerlandais, polonais, chinois mandarin, japonais, coréen, vietnamien, arabe"
+            },
+            {
+              "label": "Fonctions",
+              "value": "Détection automatique de la langue, mode « mot à mot » ou « nettoyé », horodatage"
+            },
+            {
+              "label": "Licence",
+              "value": "Apache 2.0"
+            },
+            {
+              "label": "Distribution",
+              "value": "Hugging Face (`CohereLabs/cohere-transcribe-2.0`), démonstration en ligne, API de Cohere avec clé d'essai gratuite et limitée"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Le grand modèle vise la qualité, la version « nano » la légèreté : elle peut tourner sur des machines modestes ou directement sur l'appareil, au prix d'une précision moindre, surtout pour les changements de langue en cours de phrase."
+        },
+        {
+          "type": "heading",
+          "text": "Les chiffres revendiqués",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "Le taux d'erreur de mots (WER) mesure la part de mots mal transcrits : plus il est bas, meilleur est le résultat. Selon Cohere, Transcribe 2 atteint **4,39 %** de moyenne sur sept jeux de données anglais de l'Open ASR Leaderboard, **2,55 %** sur six langues européennes et **2,99 %** sur les quatorze langues du corpus FLEURS. Les conditions difficiles restent coûteuses : **13,26 %** avec un microphone distant et plusieurs locuteurs (CHiME-6), **11,99 %** sur de l'anglais accentué (EdAcc), **21,16 %** sur des passages mêlant deux langues (CS-FLEURS)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Banc d'essai",
+            "Transcribe 2",
+            "Nano"
+          ],
+          "rows": [
+            [
+              "Anglais (7 jeux)",
+              "4,39 %",
+              "5,22 %"
+            ],
+            [
+              "Six langues européennes",
+              "2,55 %",
+              "3,77 %"
+            ],
+            [
+              "CHiME-6 (micro distant)",
+              "13,26 %",
+              "14,92 %"
+            ],
+            [
+              "Audio dégradé (URGENT 2024)",
+              "6,76 %",
+              "8,70 %"
+            ],
+            [
+              "Alternance de langues (SwitchLingua)",
+              "7,05 %",
+              "14,91 %"
+            ]
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Taux d'erreur de mots (plus bas = mieux), mesures de l'éditeur</text><g font-size=\"12.5\" fill=\"#0f172a\"><text x=\"30\" y=\"75\">Anglais, 7 jeux</text><rect x=\"200\" y=\"60\" width=\"171\" height=\"20\" rx=\"4\" fill=\"#2563eb\"/><text x=\"376\" y=\"75\">4,39 %</text><rect x=\"200\" y=\"84\" width=\"204\" height=\"14\" rx=\"4\" fill=\"#93c5fd\"/><text x=\"409\" y=\"96\" font-size=\"11\">Nano 5,22 %</text>\n<text x=\"30\" y=\"135\">6 langues européennes</text><rect x=\"200\" y=\"120\" width=\"99\" height=\"20\" rx=\"4\" fill=\"#2563eb\"/><text x=\"304\" y=\"135\">2,55 %</text><rect x=\"200\" y=\"144\" width=\"147\" height=\"14\" rx=\"4\" fill=\"#93c5fd\"/><text x=\"352\" y=\"156\" font-size=\"11\">Nano 3,77 %</text>\n<text x=\"30\" y=\"195\">14 langues (FLEURS)</text><rect x=\"200\" y=\"180\" width=\"117\" height=\"20\" rx=\"4\" fill=\"#2563eb\"/><text x=\"322\" y=\"195\">2,99 %</text>\n<text x=\"30\" y=\"235\">Micro distant (CHiME-6)</text><rect x=\"200\" y=\"220\" width=\"400\" height=\"20\" rx=\"4\" fill=\"#2563eb\"/><text x=\"440\" y=\"235\" fill=\"#fff\" font-weight=\"700\">13,26 %</text></g><g font-size=\"11\" fill=\"#0f172a\"><rect x=\"30\" y=\"266\" width=\"12\" height=\"12\" fill=\"#2563eb\"/><text x=\"48\" y=\"276\">Transcribe 2 (2 Md)</text><rect x=\"190\" y=\"266\" width=\"12\" height=\"12\" fill=\"#93c5fd\"/><text x=\"208\" y=\"276\">Nano (450 M)</text><text x=\"330\" y=\"276\">Échelle non linéaire entre les lignes</text></g></svg>",
+          "alt": "Barres comparant les taux d'erreur de mots de Transcribe 2 et de sa version nano sur quatre séries de tests.",
+          "caption": "Taux d'erreur de mots annoncés par Cohere ; plus la barre est courte, plus la transcription est fidèle."
+        },
+        {
+          "type": "paragraph",
+          "text": "L'éditeur reconnaît lui-même des limites : sur les langues européennes, **ElevenLabs Scribe v3** fait légèrement mieux (2,45 %), et Microsoft MAI-Transcribe-2 devance Transcribe 2 sur les passages à deux langues. Côté vitesse, Cohere indique plus de 8 700 fois le temps réel sur un GPU H200 en traitement par lots, soit environ une heure d'audio traitée en moins d'une seconde dans ces conditions."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "📝",
+              "title": "Greffe ou service juridique",
+              "text": "Un enregistrement d'audience est transcrit sur un serveur interne : les poids étant ouverts, le fichier audio ne quitte pas l'organisation, ce qui simplifie les questions de confidentialité."
+            },
+            {
+              "icon": "🎧",
+              "title": "Rédaction d'un média",
+              "text": "Des entretiens en français et en anglais sont transcrits avec horodatage au mot, pour retrouver rapidement un passage et en extraire une citation."
+            },
+            {
+              "icon": "📱",
+              "title": "Application mobile de dictée",
+              "text": "La version nano de 450 millions de paramètres sert de base à une dictée fonctionnant sans connexion, avec un compromis de précision à tester."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "Avant décembre 2026",
+              "text": "Des modèles fermés (ElevenLabs Scribe v3, Microsoft MAI-Transcribe-2) fixent la référence que Cohere cherche à égaler."
+            },
+            {
+              "label": "7 décembre 2026",
+              "text": "Cohere publie Transcribe 2 et sa version nano sous licence Apache 2.0."
+            },
+            {
+              "label": "À venir",
+              "text": "Des comparaisons indépendantes diront si les résultats annoncés se confirment sur des audios réels."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L'ouverture des poids sous Apache 2.0 est le vrai argument : elle permet l'hébergement sur ses propres machines et la souveraineté sur la donnée, un enjeu sensible en Europe pour les administrations et les professions réglementées. En revanche, les scores d'un éditeur sur des corpus publics ne disent pas tout : le bruit de salle, les accents régionaux et le jargon métier restent à éprouver sur ses propres enregistrements.",
+            "D'ici un à trois ans, la transcription de qualité deviendra une brique banale, intégrée aux systèmes d'exploitation et aux outils bureautiques. La différence se fera sur le tri des locuteurs, la fiabilité des horodatages et le respect de la vie privée, plus que sur le taux d'erreur brut. Cette vision est une opinion, non un fait."
+          ],
+          "verdict": "Une avancée utile pour l'IA ouverte ; à tester sur ses propres audios avant d'y croire sur parole."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Licence Apache 2.0, 14 langues dont le français, deux tailles de modèle ; tous les chiffres de précision sont ceux de l'éditeur."
+        }
+      ],
+      "publishedAt": "2026-12-08T04:16:11+01:00"
+    },
+    {
+      "id": "m5stack-corep4x-controleur-esp32-p4x",
+      "category": "electronique",
+      "title": "M5Stack CoreP4X : un contrôleur à ESP32-P4X, écran tactile de 2,64 pouces et Ethernet, à 59 dollars",
+      "summary": "M5Stack propose un boîtier compact de 54 mm de côté autour de l'ESP32-P4X (RISC-V à 400 MHz), avec 32 Mo de PSRAM, écran 480 × 480, Ethernet et interface caméra. Le Wi-Fi 6 est en option.",
+      "tags": [
+        "M5Stack",
+        "ESP32-P4",
+        "RISC-V",
+        "IoT",
+        "écran tactile",
+        "Ethernet"
+      ],
+      "importance": 3,
+      "readingMinutes": 4,
+      "sourceDate": "2026-12-05",
+      "icon": "🔌",
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,46%)\"/><stop offset=\"1\" stop-color=\"hsl(30,75%,20%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"70\" fill=\"#fff\" fill-opacity=\".06\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"210\" y=\"80\" width=\"220\" height=\"200\" rx=\"22\"/><rect x=\"240\" y=\"108\" width=\"160\" height=\"110\" rx=\"8\"/><circle cx=\"320\" cy=\"248\" r=\"10\"/><path d=\"M180 130h30M180 180h30M180 230h30M430 130h30M430 180h30M430 230h30\"/></g></svg>"
+      },
+      "cover": {
+        "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/M5Stack-CoreP4X-ESP32-P4-IoT-controller.png",
+        "alt": "Le contrôleur M5Stack CoreP4X à écran tactile",
+        "credit": "cnx-software.com"
+      },
+      "sources": [
+        {
+          "title": "M5Stack CoreP4X : contrôleur IoT à ESP32-P4X, écran tactile de 2,64 pouces, Ethernet et Wi-Fi 6 optionnel",
+          "url": "https://www.cnx-software.com/2026/12/05/m5stack-corep4x-an-esp32-p4x-iot-controller-with-a-2-64-inch-touchscreen-ethernet-and-optional-wifi-6/",
+          "publisher": "CNX Software"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les cartes de développement tout-en-un, qui réunissent processeur, écran et connectique dans un boîtier prêt à l'emploi, simplifient la création de prototypes et d'interfaces de pilotage. Le **5 décembre 2026**, CNX Software a présenté le **M5Stack CoreP4X**, un contrôleur construit autour du microcontrôleur **ESP32-P4X** d'Espressif, vendu **59 dollars** (référence C157). Cet article en détaille les caractéristiques, telles que rapportées par le site, sans test indépendant."
+        },
+        {
+          "type": "heading",
+          "text": "Les caractéristiques principales",
+          "level": 2
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Processeur",
+              "value": "ESP32-P4NRW32X : deux cœurs RISC-V 32 bits à 400 MHz et un cœur basse consommation à 40 MHz"
+            },
+            {
+              "label": "Mémoire",
+              "value": "32 Mo de PSRAM et 16 Mo de mémoire flash"
+            },
+            {
+              "label": "Écran",
+              "value": "LCD de 2,64 pouces, 480 × 480, tactile capacitif à cinq points"
+            },
+            {
+              "label": "Réseau",
+              "value": "Ethernet 10/100 Mbit/s ; Wi-Fi 6 2,4 GHz via un module optionnel (Stamp-AddOn C6, vendu séparément)"
+            },
+            {
+              "label": "Audio",
+              "value": "Codec ES8311, deux microphones MEMS avec annulation d'écho, haut-parleur de 1 W"
+            },
+            {
+              "label": "Capteurs",
+              "value": "Centrale inertielle à six axes, horloge temps réel, émetteur et récepteur infrarouges"
+            },
+            {
+              "label": "Interfaces",
+              "value": "USB-C (programmation, 5 V), USB-C hôte, USB-A hôte, port Grove I2C, bus M5 à 30 broches, lecteur microSD, interface caméra MIPI CSI à deux voies"
+            },
+            {
+              "label": "Dimensions",
+              "value": "54 × 54 × 23,5 mm, 51,7 g, cadre en aluminium usiné"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "L'ESP32-P4 se distingue des puces ESP32 habituelles par sa puissance : il ne comporte pas de radio intégrée, d'où le module Wi-Fi séparé, mais il offre un accélérateur graphique 2D, un codec H.264 et JPEG et une sortie écran par MIPI DSI. C'est un composant pensé pour des interfaces graphiques fluides et le traitement d'images simples. La source ne détaille pas les différences entre l'ESP32-P4X et l'ESP32-P4 standard."
+        },
+        {
+          "type": "heading",
+          "text": "Consommation et logiciel",
+          "level": 2
+        },
+        {
+          "type": "paragraph",
+          "text": "Le fabricant indique environ **9,59 µA** à l'arrêt, sous 4,2 V, et environ **381 mA** à pleine charge (pic de 600 mA) avec le Wi-Fi en balayage, l'écran à pleine luminosité et le haut-parleur au maximum. Une batterie de 3,7 V peut être branchée, avec un courant de charge réglable à 180 ou 650 mA. Côté logiciel, la carte est prise en charge par **ESP-IDF**, par l'IDE Arduino avec les bibliothèques M5Unified et M5GFX, et par UIFlow2, un environnement de programmation visuelle. Un micrologiciel de démonstration, dont le code source est publié sur GitHub, est fourni, ainsi que les schémas et les brochages."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**À son avantage** : un écran tactile carré et lumineux, Ethernet filaire (précieux pour un boîtier fixe), interface caméra, entrée batterie.",
+            "**À prendre en compte** : le Wi-Fi n'est pas inclus et suppose l'achat d'un module ; par rapport au CoreS3, il n'a ni caméra ni radio intégrées, mais il ajoute l'Ethernet et l'interface caméra."
+          ]
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d'utilisation",
+          "items": [
+            {
+              "icon": "🏠",
+              "title": "Panneau de domotique",
+              "text": "Monté au mur et alimenté en PoE via le connecteur d'extension, il commande l'éclairage et le chauffage depuis une interface tactile, avec une liaison filaire plus fiable que le Wi-Fi."
+            },
+            {
+              "icon": "🏭",
+              "title": "Afficheur d'atelier",
+              "text": "Relié à l'Ethernet de l'atelier, il affiche l'état d'une machine et reçoit des consignes tactiles ; le cadre en aluminium résiste mieux aux chocs qu'un boîtier en plastique."
+            },
+            {
+              "icon": "🎓",
+              "title": "Projet pédagogique",
+              "text": "Un enseignant fait programmer une petite interface graphique en MicroPython ou en C++, puis ajoute une caméra pour une expérience de vision par ordinateur."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D'où l'on vient, où l'on va",
+          "items": [
+            {
+              "label": "2026",
+              "text": "Des cartes de développement à base d'ESP32-P4 sortent chez Olimex, LILYGO, Waveshare et d'autres."
+            },
+            {
+              "label": "5 décembre 2026",
+              "text": "M5Stack met en vente le CoreP4X, à 59 dollars."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Le CoreP4X est un produit sans surprise, et c'est sa qualité : tout est dans le boîtier, la documentation est publique et trois environnements de développement sont proposés. Le prix de 59 dollars se justifie par l'écran, l'Ethernet et l'audio, mais le module Wi-Fi à ajouter relève la facture finale, d'un montant que la source ne précise pas.",
+            "D'ici un à trois ans, ce type de contrôleur compact devrait gagner du terrain face aux mini-ordinateurs monocartes pour les interfaces embarquées : démarrage instantané, consommation faible, logiciel plus simple à maintenir qu'un système Linux complet. C'est une analyse, pas une certitude."
+          ],
+          "verdict": "Un contrôleur soigné pour les interfaces tactiles filaires ; le Wi-Fi en option est son principal compromis."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Tarif et caractéristiques d'après CNX Software au 5 décembre 2026 ; vérifier le prix et la disponibilité chez M5Stack avant achat."
+        }
+      ],
+      "publishedAt": "2026-12-08T04:16:11+01:00"
+    }
+  ]
+}
