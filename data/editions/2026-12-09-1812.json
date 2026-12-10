@@ -1,0 +1,620 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-09",
+ "generatedAt": "2026-12-09T17:15:38+00:00",
+ "title": "Failles glibc, gVisor et NemesIIS ; Cloudflare relève le prix de R2",
+ "summary": "Trois failles notables occupent l'actualité de la sécurité : une élévation de privilèges vieille de 26 ans dans glibc, une évasion de bac à sable gVisor et une faille critique d'ASP.NET déjà visée par des attaques. Côté cloud, Cloudflare augmente le prix du stockage R2.",
+ "highlights": [
+  "glibc : une faille locale (CVE-2026-136270) corrigée sur Ubuntu et Debian",
+  "gVisor : quatre failles enchaînées pour sortir du conteneur, mise à jour vers la 20261130.0",
+  "ASP.NET sur IIS : NemesIIS (CVSS 9,8) visée par des attaques en moins de 24 heures",
+  "Cloudflare R2 : stockage Standard en hausse de 23 %, sortie de données toujours gratuite"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "glibc-output-charset-escalade-privileges",
+   "category": "cybersecurite",
+   "title": "glibc : une faille vieille de 26 ans permet une élévation de privilèges locale sur Ubuntu et Debian",
+   "summary": "La variable d'environnement OUTPUT_CHARSET n'est pas purgée des programmes setuid dans la bibliothèque C GNU, de la version 2.2 à la 2.44. Les correctifs sont disponibles ; aucun exploit public n'est signalé.",
+   "tags": [
+    "glibc",
+    "Linux",
+    "élévation de privilèges",
+    "Ubuntu",
+    "Debian",
+    "CVE-2026-136270"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-09T17:15:38+00:00",
+   "sourceDate": "2026-12-09",
+   "icon": "🐧",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><rect x=\"250\" y=\"150\" width=\"140\" height=\"110\" rx=\"14\" fill=\"#fff\"/><path d=\"M285 150v-30a35 35 0 0 1 70 0v30\" fill=\"none\" stroke=\"#fff\" stroke-width=\"16\"/><circle cx=\"320\" cy=\"200\" r=\"14\" fill=\"hsl(175,60%,35%)\"/><rect x=\"314\" y=\"205\" width=\"12\" height=\"35\" rx=\"4\" fill=\"hsl(175,60%,35%)\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiJAhYLzBQVYDWFr8f2uJpzJcTiruzZ3BmpluViBYqkJESxSsMtOVTPiJURZ9YIMVctlztWFsd_RkoSJrmsnrkZHjuG4H7BBBKCfXyFSrC31fl_nqkNxhadRQK2Ss082peYqDiQ_7t4yDTOQhutZZ69gX7SwdCksTPjlPssqVIW4txMDEHChYDx8H-WLabN/s1700-nu-rw-lo-l85-e365/ubuntu-bug.jpg",
+    "alt": "Illustration d'un article de The Hacker News consacré à une faille de la bibliothèque glibc sous Ubuntu",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian",
+     "url": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "La bibliothèque C GNU, **glibc**, est présente sur l'immense majorité des distributions Linux grand public. Une faille référencée **CVE-2026-136270** (score CVSS de 7,8) vient d'y être rendue publique : elle permet à un utilisateur local d'obtenir des privilèges élevés en passant par des programmes dits « setuid », ces binaires qui s'exécutent avec les droits de leur propriétaire, souvent root. Le défaut remonterait à glibc 2.2, publiée le 10 novembre 2000, et concerne toutes les versions jusqu'à la 2.44."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait du défaut"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les mainteneurs de glibc ont divulgué la faille la veille de sa couverture presse, le 8 décembre 2026. Elle est créditée à Ozgun Kultekin, de Wakefield, et constitue la plus grave des quatre failles publiées dans la même annonce. Le mécanisme est simple à énoncer : en mode d'exécution sécurisé (AT_SECURE), utilisé notamment pour les binaires setuid, la bibliothèque doit purger de l'environnement les variables sensibles. Or **OUTPUT_CHARSET**, qui sélectionne l'encodage des messages traduits, n'est pas retirée. Une valeur choisie par l'utilisateur survit donc jusque dans le programme privilégié."
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon l'analyse de la société Corgea, cette variable peut servir à fausser l'interprétation d'une chaîne de format. En convertissant du katakana vers l'encodage ISO-2022-JP, on obtient des octets qui se lisent comme `%s%s` et qui consomment des arguments injectés dans `printf`. Cette démonstration porte sur la technique d'injection ; elle ne constitue pas une attaque complète. Il faut aussi qu'un message traduit parvienne à `printf` comme chaîne de format et qu'un jeu de caractères incompatible avec l'ASCII soit sélectionné."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-136270 (CVSS 7,8)"
+      },
+      {
+       "label": "Versions touchées",
+       "value": "glibc 2.2 à 2.44"
+      },
+      {
+       "label": "Prérequis",
+       "value": "accès local, contrôle de l'environnement d'un programme, exécution de programmes setuid standard"
+      },
+      {
+       "label": "Correctif amont",
+       "value": "validé pour glibc 2.45 ; rétroporté par les distributions"
+      },
+      {
+       "label": "Exploitation",
+       "value": "aucun exploit public ni attaque connue ; absente du catalogue KEV de la CISA"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Correctifs disponibles"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Ubuntu** (avis USN-9730-1) : libc6 2.44-1ubuntu2.2 pour la 26.10, 2.43-2ubuntu2.8 pour la 26.04 LTS, 2.39-0ubuntu8.13 pour la 24.04 LTS et 2.35-0ubuntu3.19 pour la 22.04 LTS.",
+      "**Debian 13 « trixie »** (DSA-6693-1) : glibc 2.41-12+deb13u6.",
+      "**Debian 12 « bookworm »** (DLA-4975-1, support à long terme) : glibc 2.36-9+deb12u15.",
+      "Au moment de la publication, Debian testing (« forky ») restait vulnérable, tandis qu'Ubuntu 20.04 et 18.04 LTS étaient encore en cours d'évaluation."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un numéro de version inférieur à 2.45 ne prouve donc pas qu'un système est vulnérable : les distributions appliquent le correctif par rétroportage. Les systèmes fondés sur une autre bibliothèque C, comme Alpine avec musl, ne sont pas concernés, sauf s'ils installent la glibc vulnérable. Après la mise à jour, un **redémarrage** est conseillé, car les processus en cours conservent l'ancienne bibliothèque en mémoire."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f4f6fa\"/><defs><marker id=\"a\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#33415c\"/></marker></defs><rect x=\"30\" y=\"40\" width=\"170\" height=\"60\" rx=\"10\" fill=\"#e8f0fe\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"115\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Utilisateur local</text><text x=\"115\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">OUTPUT_CHARSET défini</text><path d=\"M200 70 L250 70\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"250\" y=\"40\" width=\"170\" height=\"60\" rx=\"10\" fill=\"#fde8d0\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"335\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Programme setuid</text><text x=\"335\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">variable non purgée</text><path d=\"M420 70 L470 70\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"470\" y=\"40\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"540\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">glibc < correctif</text><text x=\"540\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">chaîne de format faussée</text><path d=\"M540 100 L540 160\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"430\" y=\"160\" width=\"180\" height=\"60\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"520\" y=\"186\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Privilèges élevés</text><text x=\"520\" y=\"204\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">risque de root</text><text x=\"30\" y=\"200\" font-size=\"13\" fill=\"#374151\">Après correctif : la variable est supprimée</text><text x=\"30\" y=\"220\" font-size=\"13\" fill=\"#374151\">de l'environnement en mode AT_SECURE.</text></svg>",
+     "alt": "Schéma du chemin d'attaque : variable d'environnement, programme setuid, glibc non corrigée, privilèges élevés.",
+     "caption": "Chemin d'attaque simplifié de CVE-2026-136270 (schéma explicatif, sans code d'exploitation)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Parc de serveurs Ubuntu LTS",
+       "text": "Une équipe d'exploitation planifie la mise à jour de libc6 sur ses serveurs 22.04 et 24.04, puis un redémarrage échelonné, en commençant par les machines où des comptes non privilégiés se connectent."
+      },
+      {
+       "icon": "🧪",
+       "title": "Intégration continue partagée",
+       "text": "Un service qui exécute des tâches de tiers sur des machines hôtes les isole dans des conteneurs ou des machines virtuelles sans binaire setuid, en attendant le correctif, comme le suggère Corgea."
+      },
+      {
+       "icon": "🎓",
+       "title": "Salles de travaux pratiques",
+       "text": "Une université qui offre des comptes shell aux étudiants applique en priorité le correctif sur ces serveurs mutualisés, où l'accès local est la norme."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 novembre 2000",
+       "text": "Publication de glibc 2.2, première version concernée."
+      },
+      {
+       "label": "Octobre 2023",
+       "text": "« Looney Tunables » (CVE-2023-4911), autre élévation de privilèges par variable d'environnement, révèle la sensibilité de ce domaine."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Divulgation par les mainteneurs de glibc et publication des avis Ubuntu et Debian."
+      },
+      {
+       "label": "Prochaine version",
+       "text": "Le correctif amont est prévu dans glibc 2.45."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La gravité réelle est tempérée : il faut déjà disposer d'un accès local et d'une chaîne de conditions assez particulière. Mais les élévations de privilèges locales sont le maillon qui transforme un compte compromis, par exemple via un service web, en prise de contrôle complète. Leur place dans les chaînes d'attaque justifie de ne pas les reléguer au rang de simple bogue.",
+      "Sur un à trois ans, l'enjeu est moins ce défaut précis que la surface d'attaque des vieux mécanismes de la bibliothèque C : localisation, jeux de caractères, catalogues de messages. Les trois autres failles publiées en même temps (CVE-2026-146837, 146838 et 145112) le rappellent. On peut s'attendre à davantage d'audits automatisés de ce code ancien, et donc à des correctifs plus fréquents."
+     ],
+     "verdict": "Peu spectaculaire, mais à corriger vite : un vieux défaut local qui peut devenir le dernier maillon d'une intrusion."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettez à jour libc6 (Ubuntu, Debian) puis redémarrez. Aucune exploitation active n'est connue à ce jour. Les trois autres failles de glibc divulguées en même temps ne sont pas corrigées par ces mises à jour."
+    }
+   ]
+  },
+  {
+   "id": "gvisor-quatre-failles-evasion-conteneur",
+   "category": "cybersecurite",
+   "title": "gVisor : quatre failles enchaînées permettent de sortir du bac à sable et d'obtenir root sur l'hôte",
+   "summary": "Des chercheurs ont combiné quatre vulnérabilités du bac à sable de Google pour lire et écrire sur le disque racine de l'hôte, avec la configuration par défaut. Une mise à jour vers la version 20261130.0 ou ultérieure est recommandée.",
+   "tags": [
+    "gVisor",
+    "conteneurs",
+    "évasion",
+    "Google Cloud",
+    "bac à sable"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-09T17:15:38+00:00",
+   "sourceDate": "2026-12-09",
+   "icon": "📦",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 90l110 55v100l-110 55-110-55V145z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M210 145l110 55 110-55M320 200v100\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\"/><path d=\"M450 70l40 40M490 70l-40 40\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root",
+     "url": "https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**gVisor** est le bac à sable open source de Google qui isole des charges de travail non fiables : il intercepte les appels système d'un conteneur pour les traiter dans un noyau utilisateur, au lieu de les laisser atteindre directement le noyau de l'hôte. Ce principe en fait une brique de sécurité de GKE Sandbox, et la première génération des environnements d'exécution de Cloud Run s'appuie aussi dessus. Le 8 décembre 2026, la plateforme de recherche de vulnérabilités Xint a publié une chaîne de quatre failles qui contourne cette isolation."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une chaîne de quatre défauts"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les bogues ont été trouvés et signalés par Taisic Yun, de Theori, à l'aide de la plateforme de Xint, présentée comme fondée sur l'IA ; la part exacte du travail réalisée automatiquement n'est pas précisée. Trois des défauts se situent dans **systrap**, le composant par défaut qui intercepte les appels système, et le quatrième dans **DirectFS**, une fonction par défaut qui donne au bac à sable un accès direct aux fichiers de l'hôte."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Un échec lors de la création d'un fil d'exécution auxiliaire laisse en place une mémoire accessible en écriture.",
+      "Un résultat non vérifié est jugé fiable lorsque le bac à sable identifie un processus auxiliaire nouvellement créé.",
+      "Deux propriétaires peuvent détenir le même descripteur de notification seccomp.",
+      "Un descripteur accessible en écriture vers un fichier de l'hôte est ouvert avant que le type du fichier ne soit contrôlé."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans le test des chercheurs, l'enchaînement a donné à une image de conteneur de démonstration un accès en lecture et en écriture au disque racine de l'hôte. Le compte rendu précise qu'aucun drapeau particulier ni aucune configuration supplémentaire n'étaient nécessaires. Aucun identifiant CVE n'était publié au moment de l'article ; un autre défaut, CVE-2026-96812, divulgué le 25 septembre, concernait quant à lui un nœud de périphérique."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Versions touchées et correctifs"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions vulnérables",
+       "value": "release-20261019.0 à release-20261109.0 (publiées du 22 octobre au 11 novembre)"
+      },
+      {
+       "label": "Correctif DirectFS",
+       "value": "release-20261116.0, du 17 novembre"
+      },
+      {
+       "label": "Correctif systrap",
+       "value": "release-20261130.0, qui bloque la chaîne selon les chercheurs"
+      },
+      {
+       "label": "Point d'attention",
+       "value": "un contournement du correctif DirectFS a été signalé le jour même ; il est en cours d'examen"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La mise à jour doit remplacer l'ensemble de l'installation : le binaire `runsc`, son shim containerd et les binaires auxiliaires. Les équipes qui figent une version précise ne reçoivent pas les correctifs de sécurité rétroportés, le projet ne les appliquant qu'aux dates de version épinglées. Les chercheurs ne proposent ni contournement provisoire ni piste de détection. Google n'avait fait aucune déclaration publique, et aucun bulletin de sécurité de Google Cloud ne mentionnait ces travaux ; savoir si GKE Sandbox ou Cloud Run ont exécuté des versions touchées n'est pas établi."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f4f6fa\"/><defs><marker id=\"a\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#33415c\"/></marker></defs><rect x=\"30\" y=\"30\" width=\"180\" height=\"56\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"120\" y=\"58\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Conteneur malveillant</text><path d=\"M120 86 L120 130\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"30\" y=\"130\" width=\"180\" height=\"56\" rx=\"10\" fill=\"#fde8d0\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"120\" y=\"154\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">1-3 : systrap</text><text x=\"120\" y=\"172\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">interception d'appels</text><path d=\"M210 158 L260 158\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"260\" y=\"130\" width=\"150\" height=\"56\" rx=\"10\" fill=\"#fde8d0\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"335\" y=\"154\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">4 : DirectFS</text><text x=\"335\" y=\"172\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">fichier hôte</text><path d=\"M410 158 L460 158\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"460\" y=\"130\" width=\"150\" height=\"56\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"535\" y=\"154\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Disque racine</text><text x=\"535\" y=\"172\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">lecture et écriture</text><text x=\"30\" y=\"240\" font-size=\"13\" fill=\"#374151\">Correctifs : 20261116.0 (DirectFS) puis 20261130.0 (systrap).</text></svg>",
+     "alt": "Schéma de l'enchaînement : conteneur malveillant, trois failles systrap, une faille DirectFS, accès au disque racine.",
+     "caption": "Enchaînement simplifié décrit par Xint (schéma explicatif)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "☁️",
+       "title": "Plateforme de calcul multi-clients",
+       "text": "Un hébergeur qui isole le code de ses clients avec gVisor vérifie la version de `runsc` déployée et planifie la bascule vers la 20261130.0 ou plus récente."
+      },
+      {
+       "icon": "🔁",
+       "title": "Pipeline avec versions épinglées",
+       "text": "Une équipe qui fige une date de version pour la reproductibilité doit la mettre à jour explicitement, car les correctifs ne s'appliquent pas aux versions épinglées sans action de sa part."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Défense en profondeur",
+       "text": "Une équipe de sécurité ajoute une seconde barrière (utilisateur non privilégié, profil seccomp restrictif, hôte dédié) afin qu'une évasion de bac à sable ne donne pas directement accès à des données sensibles."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "25 septembre 2026",
+       "text": "Divulgation d'un autre défaut de gVisor (CVE-2026-96812), donnant root via un nœud de périphérique."
+      },
+      {
+       "label": "22 octobre 2026",
+       "text": "Publication de la première version touchée par la chaîne, release-20261019.0."
+      },
+      {
+       "label": "17 novembre 2026",
+       "text": "Correctif DirectFS dans la version 20261116.0."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Publication des travaux de Xint ; un contournement du correctif DirectFS reste à l'examen."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Un bac à sable se juge à sa capacité à tenir face à un code hostile. Voir quatre défauts, y compris des erreurs de validation élémentaires, s'enchaîner dans la configuration par défaut montre que l'isolation par noyau utilisateur n'est pas une garantie absolue. Elle reste néanmoins bien plus étroite en surface d'attaque qu'un conteneur classique partageant le noyau.",
+      "À un horizon de un à trois ans, la recherche de vulnérabilités assistée par IA devrait multiplier ce genre de découvertes : les éditeurs de bacs à sable devront corriger plus vite et publier plus clairement leurs identifiants CVE et leurs bulletins. Les opérateurs, eux, gagneront à traiter l'évasion comme une hypothèse de travail et à segmenter leurs hôtes en conséquence."
+     ],
+     "verdict": "Le bac à sable reste utile, mais il ne dispense pas d'une seconde ligne de défense."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour gVisor vers release-20261130.0 ou plus récent, remplacer tous les binaires et surveiller l'examen du contournement signalé pour DirectFS."
+    }
+   ]
+  },
+  {
+   "id": "nemesiis-aspnet-iis-exploitation-heures",
+   "category": "cybersecurite",
+   "title": "NemesIIS : une faille critique d'ASP.NET sur IIS visée par des tentatives d'exploitation quelques heures après sa divulgation",
+   "summary": "La faille CVE-2026-142748 (CVSS 9,8) permet d'exécuter du code à distance sans authentification via une seule requête HTTP. Microsoft l'a corrigée en décembre ; des tentatives d'exploitation ont été observées en moins de 24 heures.",
+   "tags": [
+    "ASP.NET",
+    "IIS",
+    "Microsoft",
+    "RCE",
+    "Patch Tuesday",
+    "CVE-2026-142748"
+   ],
+   "importance": 5,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-09T17:15:38+00:00",
+   "sourceDate": "2026-12-09",
+   "icon": "🪟",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><rect x=\"200\" y=\"90\" width=\"240\" height=\"60\" rx=\"10\" fill=\"#fff\"/><rect x=\"200\" y=\"170\" width=\"240\" height=\"60\" rx=\"10\" fill=\"#fff\"/><rect x=\"200\" y=\"250\" width=\"240\" height=\"60\" rx=\"10\" fill=\"#fff\"/><circle cx=\"235\" cy=\"120\" r=\"9\" fill=\"hsl(175,60%,40%)\"/><circle cx=\"235\" cy=\"200\" r=\"9\" fill=\"hsl(175,60%,40%)\"/><circle cx=\"235\" cy=\"280\" r=\"9\" fill=\"hsl(175,60%,40%)\"/><path d=\"M300 120h110M300 200h110M300 280h110\" stroke=\"hsl(175,60%,40%)\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Critical ASP.NET NemesIIS Flaw Draws Exploitation Attempts Just Hours After Disclosure",
+     "url": "https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-draws.html",
+     "publisher": "The Hacker News"
+    },
+    {
+     "title": "Microsoft Patches Record 1,329 Security Flaws as Hackers Actively Exploit Two of Them",
+     "url": "https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Parmi les 1 329 failles corrigées par Microsoft lors de son Patch Tuesday de décembre, l'une concentre l'attention des administrateurs : **CVE-2026-142748**, baptisée « NemesIIS » par la société Searchlight Cyber. Notée 9,8 sur 10, c'est une exécution de code à distance sans authentification dans ASP.NET classique, hébergé sur le serveur web IIS. Des chercheurs ont publié ensuite le détail technique et un exploit fonctionnel, et des tentatives d'attaque sont apparues en moins de 24 heures."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après Microsoft, un attaquant peut envoyer une « requête spécialement conçue » à une application vulnérable ; l'exploitation réussie exécute alors du code avec les droits de l'application web, sans interaction d'un utilisateur. Sont concernées les applications ASP.NET sur .NET Framework qui autorisent la compilation à l'exécution ; .NET 5 et les versions ultérieures, ainsi que .NET Core, ne le sont pas. Comme le défaut se trouve dans le pipeline de compilation d'exécution, des applications et des cadriciels tiers construits dessus peuvent aussi être touchés. L'article source ne précise ni les versions exactes de .NET Framework ou de Windows, ni le numéro de mise à jour."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-142748, CVSS 9,8"
+      },
+      {
+       "label": "Nom de code",
+       "value": "NemesIIS (Searchlight Cyber)"
+      },
+      {
+       "label": "Type",
+       "value": "exécution de code à distance sans authentification"
+      },
+      {
+       "label": "Correctif",
+       "value": "Patch Tuesday de décembre 2026"
+      },
+      {
+       "label": "Exposition estimée",
+       "value": "au moins 2,2 millions d'hôtes exposés sur Internet, d'après VulnCheck, dont 111 094 Exchange et 6 046 SharePoint"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une exploitation très rapide"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Searchlight Cyber a découvert et signalé la faille en s'appuyant sur des modèles d'IA d'OpenAI (Daybreak).",
+      "Previdian a recensé 126 tentatives d'exploitation depuis 16 adresses IP distinctes.",
+      "watchTowr confirme des tentatives dans la nature et note une course pour trouver des chemins du type `/default.aspx`.",
+      "Defused Cyber a observé des tentatives contre des pots de miel SharePoint et Exchange, réutilisant surtout des preuves de concept publiques."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les tentatives observées vérifient l'exécution de code en renvoyant des marqueurs identifiables dans les réponses HTTP. Aucune exploitation réussie n'a été confirmée à ce stade. Les consignes sont de corriger en priorité les serveurs IIS exposés à Internet et de les redémarrer ; pour ceux qui ne peuvent être corrigés tout de suite, des mesures d'atténuation complémentaires sont recommandées, sans que l'article ne les détaille."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"14\" fill=\"#f4f6fa\"/><defs><marker id=\"a\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#33415c\"/></marker></defs><rect x=\"30\" y=\"40\" width=\"150\" height=\"60\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"105\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Requête HTTP</text><text x=\"105\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">spécialement conçue</text><path d=\"M180 70 L230 70\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"230\" y=\"40\" width=\"170\" height=\"60\" rx=\"10\" fill=\"#fde8d0\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"315\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">IIS + ASP.NET</text><text x=\"315\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">compilation à l'exécution</text><path d=\"M400 70 L450 70\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"450\" y=\"40\" width=\"160\" height=\"60\" rx=\"10\" fill=\"#fbd5d5\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"530\" y=\"66\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#111827\">Code exécuté</text><text x=\"530\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#374151\">droits de l'application</text><text x=\"30\" y=\"150\" font-size=\"13\" fill=\"#374151\">Non concernés : .NET 5+ et .NET Core.</text><text x=\"30\" y=\"172\" font-size=\"13\" fill=\"#374151\">Mesure principale : appliquer le correctif de décembre puis redémarrer.</text></svg>",
+     "alt": "Schéma de principe : une requête HTTP forgée atteint IIS et ASP.NET, qui exécute du code avec les droits de l'application.",
+     "caption": "Principe de NemesIIS, d'après la description de Microsoft (schéma explicatif)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏛️",
+       "title": "Intranet d'une collectivité",
+       "text": "Un service informatique repère les applications ASP.NET sur .NET Framework, applique la mise à jour de décembre et redémarre les serveurs IIS exposés avant tout autre chantier."
+      },
+      {
+       "icon": "🛒",
+       "title": "Site marchand historique",
+       "text": "Une PME dont la boutique repose sur du classique ASP.NET vérifie auprès de son prestataire que le correctif est installé et que les journaux ne montrent pas de requêtes inhabituelles."
+      },
+      {
+       "icon": "🔍",
+       "title": "Équipe de supervision de sécurité",
+       "text": "Un centre opérationnel de sécurité recherche dans les journaux HTTP les marqueurs et chemins évoqués par les chercheurs pour détecter des tentatives passées."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Patch Tuesday de décembre 2026",
+       "text": "Microsoft publie le correctif parmi 1 329 failles corrigées."
+      },
+      {
+       "label": "Jours suivants",
+       "text": "Publication du détail technique et d'un exploit par les chercheurs."
+      },
+      {
+       "label": "9 décembre 2026",
+       "text": "Premières tentatives d'exploitation observées en moins de 24 heures ; aucune réussite confirmée."
+      },
+      {
+       "label": "À suivre",
+       "text": "Des analyses complémentaires sur d'autres failles d'IIS, comme IIS2Bleed, ont été publiées le même jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le délai entre divulgation et attaque, réduit à quelques heures, ne laisse plus de marge aux cycles de correctifs mensuels. Pour un serveur exposé, un score de 9,8 avec exploit public doit déclencher une procédure d'urgence, pas une mise à jour de routine.",
+      "D'ici un à trois ans, l'automatisation des deux côtés, découverte assistée par IA d'un côté, rejouage d'exploits de l'autre, devrait raccourcir encore ce délai. Les organisations qui maintiennent des applications .NET Framework anciennes ont de bonnes raisons de planifier leur migration vers .NET moderne."
+     ],
+     "verdict": "Le correctif existe : l'urgence est de l'installer, pas de l'analyser."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Appliquer la mise à jour de décembre sur tous les serveurs IIS exposés, les redémarrer et examiner les journaux. Aucune exploitation réussie n'est confirmée à ce jour."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-r2-hausse-prix-stockage",
+   "category": "devops",
+   "title": "Cloudflare relève de 23 % le prix du stockage R2 et conserve la sortie de données gratuite",
+   "summary": "Le stockage Standard passe de 0,015 à 0,0185 dollar par Go et par mois, à partir du 1er janvier 2027 pour les nouveaux abonnés et de mars pour les existants. Cloudflare invoque la hausse du coût du matériel.",
+   "tags": [
+    "Cloudflare",
+    "R2",
+    "stockage objet",
+    "cloud",
+    "tarification"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-09T17:15:38+00:00",
+   "sourceDate": "2026-12-09",
+   "icon": "☁️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(190,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><path d=\"M210 250a50 50 0 0 1 10-99 70 70 0 0 1 135-15 60 60 0 0 1 60 114z\" fill=\"#fff\"/><path d=\"M270 205h110M270 232h70\" stroke=\"hsl(160,60%,40%)\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Cloudflare hikes R2 storage prices 23%, keeps egress free",
+     "url": "https://www.theregister.com/saas/2026/12/09/cloudflare-hikes-r2-storage-prices-23-keeps-egress-free/5315545",
+     "publisher": "The Register"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**Cloudflare R2**, le stockage objet compatible S3 du fournisseur, s'est fait connaître par un argument simple : aucun frais de sortie de données. Le 9 décembre 2026, la société annonce une hausse de **23 %** du tarif du stockage Standard, qu'elle explique par l'augmentation du coût du matériel, tout en maintenant la gratuité de la sortie de données."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les nouveaux tarifs"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Stockage Standard",
+       "value": "de 0,015 à 0,0185 dollar par Go et par mois"
+      },
+      {
+       "label": "Nouveaux abonnés à l'usage",
+       "value": "dès le 1er janvier 2027"
+      },
+      {
+       "label": "Abonnés existants à l'usage",
+       "value": "à partir de mars 2027"
+      },
+      {
+       "label": "Clients sous contrat",
+       "value": "tarifs actuels maintenus jusqu'au renouvellement"
+      },
+      {
+       "label": "Inchangés",
+       "value": "stockage Accès peu fréquent, opérations de classe A et B, sortie de données gratuite"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "À titre d'illustration, un stockage de 50 To (environ 50 000 Go) passerait d'environ 750 à environ 925 dollars par mois, soit 175 dollars de plus : ce calcul est une estimation fondée sur les tarifs publiés, hors opérations. Cloudflare a aussi introduit des options de bande passante réservée sur liaisons dédiées, par tranches de 100 Gbit/s, et relevé des limites sur son réseau partagé ; les limites par défaut restent de 100 Gbit/s en envoi comme en téléchargement."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un tarif qui reste inférieur à celui d'Amazon"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le nouveau prix de 0,0185 dollar reste en dessous du tarif S3 Standard d'AWS, à 0,023 dollar par Go et par mois pour les premiers 50 To en Virginie du Nord (les prix d'AWS varient selon la région). L'écart n'est pas le seul critère : chez les hyperscalers, la sortie de données est généralement facturée, ce qui pèse sur les charges de travail qui lisent beaucoup. Cloudflare affirme que cette hausse lui permet de continuer à proposer R2 sans frais de sortie, « livré sur son réseau mondial »."
+    },
+    {
+     "type": "paragraph",
+     "text": "La pression sur les coûts est générale : les prix du stockage et de la mémoire s'envolent dans l'industrie, et OVH, dont le directeur général Octave Klaba avait anticipé de fortes hausses liées à la demande, a commencé à relever ses prix de serveurs dédiés au second semestre 2026. Jos Poortvliet, cofondateur de Nextcloud, juge pour sa part que les grands fournisseurs ne peuvent fixer des prix élevés que parce que leurs clients sont captifs, les frais de sortie contribuant à leurs marges."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"270\" rx=\"14\" fill=\"#f4f6fa\"/><defs><marker id=\"a\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#33415c\"/></marker></defs><text x=\"40\" y=\"40\" font-size=\"15\" font-weight=\"600\" fill=\"#111827\">Prix du stockage par Go et par mois (dollars)</text><rect x=\"40\" y=\"70\" width=\"300\" height=\"34\" rx=\"6\" fill=\"#9db4ff\"/><text x=\"350\" y=\"92\" font-size=\"13\" fill=\"#111827\">R2 avant : 0,015</text><rect x=\"40\" y=\"120\" width=\"370\" height=\"34\" rx=\"6\" fill=\"#6f8dff\"/><text x=\"420\" y=\"142\" font-size=\"13\" fill=\"#111827\">R2 après : 0,0185</text><rect x=\"40\" y=\"170\" width=\"460\" height=\"34\" rx=\"6\" fill=\"#c5c9d3\"/><text x=\"510\" y=\"192\" font-size=\"13\" fill=\"#111827\">S3 Standard, Virginie : 0,023</text><text x=\"40\" y=\"240\" font-size=\"12\" fill=\"#374151\">Sortie de données : gratuite sur R2, généralement facturée chez les hyperscalers.</text></svg>",
+     "alt": "Comparaison en barres des prix mensuels par Go : R2 avant 0,015, R2 après 0,0185, S3 Standard 0,023 dollar.",
+     "caption": "Prix du stockage objet par Go et par mois, d'après les tarifs cités (ordre de grandeur, hors opérations)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📸",
+       "title": "Plateforme de médias",
+       "text": "Un site qui diffuse beaucoup d'images conserve l'intérêt de R2, car l'absence de frais de sortie compense en grande partie la hausse du stockage."
+      },
+      {
+       "icon": "💾",
+       "title": "Archives peu consultées",
+       "text": "Une équipe qui stocke surtout des sauvegardes étudie le niveau Accès peu fréquent, dont le tarif n'est pas modifié, pour contenir sa facture."
+      },
+      {
+       "icon": "📅",
+       "title": "Responsable des coûts cloud",
+       "text": "Un responsable financier inscrit la date de mars 2027 à son calendrier et simule l'impact sur ses volumes avant le renouvellement d'un contrat."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2026",
+       "text": "Raspberry Pi relève ses prix, signe de la hausse générale du coût du matériel."
+      },
+      {
+       "label": "H2 2026",
+       "text": "OVH commence à relever ses prix de serveurs dédiés ; les coûts du matériel montent."
+      },
+      {
+       "label": "1er janvier 2027",
+       "text": "Nouveau tarif pour les nouveaux abonnés à l'usage."
+      },
+      {
+       "label": "Mars 2027",
+       "text": "Nouveau tarif pour les abonnés existants à l'usage."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La hausse est réelle, mais elle laisse R2 sous le prix catalogue de S3. L'argument des frais de sortie reste le vrai différenciateur : tant que Cloudflare le maintient, le calcul économique favorise les usages à forte lecture.",
+      "Si le coût des composants continue de monter, d'autres fournisseurs suivront probablement, et le stockage objet cessera de se comporter comme un produit dont les prix ne font que baisser. Les équipes gagneront à intégrer cette hypothèse dans leurs prévisions et à garder leurs données portables."
+     ],
+     "verdict": "Une hausse modérée qui rappelle que le prix du cloud dépend aussi du coût du matériel."
+    }
+   ]
+  }
+ ]
+}
