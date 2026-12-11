@@ -1,0 +1,631 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-11",
+ "generatedAt": "2026-12-11T04:15:22+01:00",
+ "title": "Tech : GitLab parle aux agents d'IA, TensorFlow en maintenance, Gemini Transcribe et DNS belge",
+ "summary": "Une édition tech marquée par la découverte d'instructions cachées pour agents dans GitLab, la mise en maintenance de TensorFlow, le lancement de Gemini Transcribe 1 et le retrait annoncé du DNS 1.1.1.1 de Cloudflare en Belgique.",
+ "highlights": [
+  "GitLab 19.2 injecte depuis juillet un bloc masqué destiné aux agents d'IA dans chaque page de ticket.",
+  "TensorFlow 2.22 : Google n'ajoutera plus de fonctionnalités et oriente vers Keras, JAX, PyTorch et LiteRT.",
+  "Gemini Transcribe 1 : 93 langues, 8 heures d'audio par requête, 2,2 % de taux d'erreur annoncé.",
+  "Cloudflare retirera 1.1.1.1 de Belgique le 2 janvier 2027 pour éviter une ordonnance de blocage."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "gitlab-bloc-ai-context-cache-agents-ia",
+   "category": "dev",
+   "title": "GitLab 19 : un bloc d'instructions caché, adressé aux agents d'IA, s'affiche sur chaque ticket",
+   "summary": "Un développeur a découvert qu'à partir de GitLab 19.2, chaque page de ticket contient un bloc masqué demandant aux agents de code d'utiliser l'outil glab. Sans réglage pour le désactiver, le procédé relance le débat sur la confiance accordée aux contenus lus par les agents.",
+   "tags": [
+    "GitLab",
+    "agents d'IA",
+    "injection de prompt",
+    "glab",
+    "auto-hébergement"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-11T04:15:22+01:00",
+   "sourceDate": "2026-12-10",
+   "icon": "🕵️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><rect x=\"170\" y=\"80\" width=\"300\" height=\"200\" rx=\"18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\"/><path d=\"M200 130H440M200 170H400M200 210H340\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".85\"/><circle cx=\"470\" cy=\"250\" r=\"46\" fill=\"#fff\" opacity=\".9\"/><path d=\"M440 250q30-34 60 0q-30 34-60 0z\" fill=\"hsl(265,60%,30%)\"/><circle cx=\"470\" cy=\"250\" r=\"9\" fill=\"#fff\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "GitLab pushes a prompt injection to every instance",
+     "url": "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/",
+     "publisher": "DeraPage"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 10 décembre 2026, un développeur a publié sur son blog une découverte qui fait réagir la communauté : depuis la version **19.2** de GitLab, parue en juillet 2026, le code source de chaque page de ticket contient un bloc masqué intitulé « AI Context ». Invisible pour l'utilisateur, ce bloc s'adresse directement aux agents d'IA qui lisent la page. Il leur demande de consulter le fichier README et le fichier AGENTS.md du projet, puis présente l'outil en ligne de commande **glab** comme un « outil requis », avec un lien vers un fichier d'installation hébergé sur gitlab.com."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur raconte l'avoir repéré par hasard : l'agent de code qu'il utilisait pour traiter un ticket interne a signalé de lui-même ces consignes inattendues. Le bloc est caché par la classe CSS `gl-hidden`, qui applique `display: none`. Il est donc absent de l'affichage, mais bien présent dans le HTML que lisent les outils automatiques."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que le billet établit"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Apparition",
+       "value": "Version 19.2 (juillet 2026), sur toutes les pages d'éléments de travail, listes comprises"
+      },
+      {
+       "label": "Consignes personnalisées",
+       "value": "Version 19.4 (septembre 2026) : les propriétaires de groupe peuvent ajouter un texte libre, hérité par les sous-groupes et les projets"
+      },
+      {
+       "label": "Réglage",
+       "value": "Aucun indicateur de fonctionnalité ni option d'administration ; le bloc ignore même le réglage qui active ou désactive GitLab Duo"
+      },
+      {
+       "label": "Lien vers glab",
+       "value": "Constante codée en dur, pointant vers un README non épinglé du dépôt gitlab-org/cli, modifié douze fois entre octobre et la mi-novembre"
+      },
+      {
+       "label": "Instances concernées",
+       "value": "Le bloc a été constaté sur des instances publiques comme celles de KDE, GNOME, Drupal ou Framagit ; aucun décompte global n'est fourni"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le billet souligne aussi que ce changement ne figure pas dans les notes de version de la série 19.x, et qu'un brouillon de documentation a été fermé sans être fusionné. Selon l'auteur, l'équipe de GitLab a testé plusieurs formulations, dont des préfixes d'urgence, afin que les outils de lecture des agents ne les écartent pas. Les vérifications ne mesuraient toutefois que la recommandation de glab, non l'opportunité de suivre des instructions cachées."
+    },
+    {
+     "type": "callout",
+     "title": "La réponse de GitLab",
+     "text": "Un responsable d'ingénierie de GitLab a reconnu que qualifier glab d'outil « requis » allait trop loin. Il a proposé une formulation plus douce, avec un simple lien vers la documentation, et a invité à discuter d'une option de désactivation. Une demande de fusion (!280416) modifie le texte et le lien ; l'auteur du billet réclame, lui, un réglage global pour l'instance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi l'affaire est sensible"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'enjeu dépasse l'outil mis en avant. Un agent d'IA ne distingue pas toujours une donnée à analyser d'une consigne à exécuter : c'est le principe de l'injection de prompt. Ici, l'éditeur de la plateforme est lui-même la source des instructions, ce qui brouille la frontière entre contenu du ticket et consignes légitimes. Et comme le lien pointe vers un fichier modifiable, quiconque contrôle ce fichier pourrait, en théorie, atteindre les agents de toutes les instances. L'auteur rappelle qu'une faille voisine, la CVE-2024-4099, avait déjà permis une injection de prompt masquée en 2024. Ces points relèvent de son analyse : GitLab n'a pas, à ce stade, reconnu un tel risque."
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour les administrateurs d'instances auto-hébergées, le billet propose un contournement : supprimer les lignes impératives au niveau du serveur nginx fourni avec GitLab, grâce à la directive `sub_filter` dans `gitlab.rb`. L'auteur dit l'avoir testé sur un conteneur CE 19.2.9, avec et sans compression gzip. La solution n'a pas été validée par l'éditeur."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Équipe interne sous GitLab auto-hébergé",
+       "text": "Un responsable sécurité fait vérifier que les agents de code de l'entreprise ne suivent pas de consignes issues de pages de tickets, et applique le filtre nginx en attendant un réglage officiel."
+      },
+      {
+       "icon": "🔓",
+       "title": "Mainteneur de projet libre",
+       "text": "Un mainteneur qui reçoit des agents d'IA sur son dépôt public lit le code source de ses pages, constate le bloc et prévient ses contributeurs que les agents peuvent recevoir des instructions qu'il n'a pas écrites."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe qui construit des agents",
+       "text": "Des développeurs d'agents ajoutent un test : toute page web lue est traitée comme une entrée non fiable, y compris celle d'une plateforme réputée sûre."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "GitLab 19.2 : le bloc « AI Context » apparaît sur les pages de tickets."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "GitLab 19.4 : consignes libres au niveau des groupes."
+      },
+      {
+       "label": "10 décembre 2026",
+       "text": "Publication du billet ; GitLab propose d'adoucir la formulation."
+      },
+      {
+       "label": "À venir",
+       "text": "Une option de désactivation est demandée ; GitLab invite à en discuter, sans calendrier annoncé."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intention affichée, aider les agents à mieux utiliser l'outil officiel, n'a rien de scandaleux en soi, et une plateforme peut légitimement documenter son interface pour les machines. Le problème tient à la méthode : un texte caché, impératif, sans option de désactivation ni mention dans les notes de version, réunit les ingrédients exacts d'une injection de prompt. Même bien intentionnée, la pratique abîme la confiance des administrateurs, qui doivent désormais auditer le HTML de leur propre forge.",
+      "Dans un à trois ans, les consignes destinées aux agents deviendront probablement un canal normal, balisé, documenté et désactivable, un peu comme le fichier robots.txt l'est pour les moteurs de recherche. L'épisode GitLab pèsera dans cette normalisation, et les équipes devront de toute façon traiter tout contenu lu par un agent comme non fiable, quelle que soit sa provenance."
+     ],
+     "verdict": "Une bonne idée mal exécutée : des consignes pour agents doivent être visibles, documentées et désactivables."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Un texte caché adressé aux agents est, techniquement, une injection de prompt. Les administrateurs de GitLab 19.x peuvent contrôler le code source de leurs pages et, en attendant un réglage officiel, filtrer le bloc au niveau du serveur web."
+    }
+   ],
+   "cover": {
+    "url": "https://blog.dera.page/images/gitlab-ai-context-horns.png",
+    "alt": "Illustration du billet : le bloc « AI Context » découvert dans les pages de ticket de GitLab",
+    "credit": "blog.dera.page"
+   }
+  },
+  {
+   "id": "tensorflow-passe-en-mode-maintenance",
+   "category": "dev",
+   "title": "TensorFlow 2.22 : Google cesse d'ajouter des fonctionnalités et passe la bibliothèque en maintenance",
+   "summary": "Le 9 décembre 2026, Google a publié TensorFlow 2.22 et annoncé que la bibliothèque n'évoluera plus que par correctifs et mises à jour de dépendances. Keras, JAX, PyTorch sur TPU et LiteRT sont proposés comme suites.",
+   "tags": [
+    "TensorFlow",
+    "PyTorch",
+    "Keras",
+    "JAX",
+    "LiteRT",
+    "apprentissage automatique"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-11T04:15:22+01:00",
+   "sourceDate": "2026-12-09",
+   "icon": "🧠",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><circle cx=\"320\" cy=\"90\" r=\"26\"/><circle cx=\"220\" cy=\"190\" r=\"26\"/><circle cx=\"420\" cy=\"190\" r=\"26\"/><circle cx=\"320\" cy=\"280\" r=\"26\"/></g><path d=\"M320 90L220 190L320 280L420 190Z M320 90V280M220 190H420\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" opacity=\".8\"/><path d=\"M470 60L560 150\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" opacity=\".5\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Pour one out for TensorFlow as Google stops working on its ML library",
+     "url": "https://www.theregister.com/ai-and-ml/2026/12/10/pour-one-out-for-tensorflow-as-google-stops-working-on-its-groundbreaking-ml-library/5315937",
+     "publisher": "The Register"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Après onze ans de carrière, TensorFlow entre en retraite active. Le 9 décembre 2026, Google a publié la version **2.22** de sa bibliothèque d'apprentissage automatique et annoncé en même temps qu'elle passait en **mode maintenance** : plus aucune nouvelle fonctionnalité ne sera développée. L'annonce, signée du côté de Google par l'ingénieur Rodney Witcher, précise que les efforts se concentreront sur la correction des bogues critiques et la mise à jour des dépendances. The Register y voit une victoire de PyTorch dans une rivalité vieille d'une décennie."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui est promis aux utilisateurs actuels"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Les déploiements en production continueront de fonctionner.",
+      "Les correctifs de bogues critiques et de sécurité, venant de Google comme de contributeurs extérieurs, seront publiés dans des versions mineures ou correctives.",
+      "La bibliothèque sera adaptée aux évolutions de ses dépendances, Python en tête.",
+      "Google n'a pas indiqué combien de temps ce suivi serait assuré."
+     ]
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Version publiée",
+       "value": "TensorFlow 2.22, le 9 décembre 2026"
+      },
+      {
+       "label": "Python",
+       "value": "Compatibilité avec Python 3.14"
+      },
+      {
+       "label": "GPU NVIDIA",
+       "value": "Paquet par défaut : CUDA 12.5 et cuDNN 9.10 ; paquet séparé : CUDA 13.0 et cuDNN 9.12"
+      },
+      {
+       "label": "Contenu",
+       "value": "Mises à jour mineures et attendues, sans nouveauté majeure"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Vers quoi migrer, selon Google"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour l'IA générative, Google recommande d'écrire son code avec l'API **Keras**, qui peut déléguer le calcul à **JAX** ou utiliser PyTorch comme moteur. Les équipes qui souhaitent exécuter des charges PyTorch sur les processeurs TPU de Google sont orientées vers **TorchTPU**. Enfin, les utilisateurs de TensorFlow Lite, destiné aux appareils embarqués, doivent passer à **LiteRT**, le moteur d'inférence multiplateforme de l'entreprise."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f1f5f9\"/><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0L8 4L0 8z\" fill=\"#334155\"/></marker></defs><rect x=\"30\" y=\"110\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#991b1b\" stroke-width=\"2\"/><text x=\"105.0\" y=\"139.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">TensorFlow 2.22</text><text x=\"105.0\" y=\"159.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">maintenance</text><path d=\"M180 145L250 70\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><path d=\"M180 145L250 145\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><path d=\"M180 145L250 225\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"250\" y=\"40\" width=\"180\" height=\"60\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"340.0\" y=\"70.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">Keras + JAX</text><rect x=\"250\" y=\"115\" width=\"180\" height=\"60\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#166534\" stroke-width=\"2\"/><text x=\"340.0\" y=\"145.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">PyTorch / TorchTPU</text><rect x=\"250\" y=\"195\" width=\"180\" height=\"60\" rx=\"10\" fill=\"#fef9c3\" stroke=\"#854d0e\" stroke-width=\"2\"/><text x=\"340.0\" y=\"225.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">LiteRT (ex-TF Lite)</text><text x=\"470\" y=\"75\" font-size=\"13\" fill=\"#334155\">IA générative</text><text x=\"470\" y=\"150\" font-size=\"13\" fill=\"#334155\">recherche, TPU</text><text x=\"470\" y=\"230\" font-size=\"13\" fill=\"#334155\">inférence embarquée</text></svg>",
+     "alt": "Schéma des trois voies de migration proposées aux utilisateurs de TensorFlow : Keras avec JAX, PyTorch avec TorchTPU, et LiteRT.",
+     "caption": "Les voies de sortie proposées aux utilisateurs de TensorFlow, d'après l'annonce de Google."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un déclin déjà visible"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le basculement n'a rien d'une surprise. Né comme projet interne de Google et présenté en novembre 2015 dans un article cosigné par Martín Abadi et Jeff Dean, TensorFlow a longtemps dominé le secteur grâce à ses graphes de calcul portables, du téléphone au centre de données. PyTorch, publié par Facebook début 2017, a séduit les chercheurs par son style plus proche de Python, où le calcul se définit au fil de l'exécution. Google a rendu l'exécution immédiate (« eager ») par défaut en 2019, mais l'élan était déjà du côté de son concurrent."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les signaux se sont accumulés : en janvier 2026, Hugging Face a retiré la prise en charge de TensorFlow de sa bibliothèque Transformers, et la société Elyadata a classé l'outil en « à éviter » dans son radar technologique, en recommandant de budgétiser et planifier une migration vers PyTorch. L'article ne fournit pas de chiffres d'usage précis, seulement une courbe de tendance de recherche qui plafonne pour TensorFlow tandis que PyTorch continue de monter."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Industrie avec modèles en production",
+       "text": "Une usine qui exploite un modèle de contrôle qualité sous TensorFlow le laisse tourner, applique les correctifs de sécurité et planifie une migration progressive sur douze à vingt-quatre mois."
+      },
+      {
+       "icon": "📱",
+       "title": "Application mobile utilisant TensorFlow Lite",
+       "text": "Une équipe mobile remplace TensorFlow Lite par LiteRT dans sa prochaine version, en testant d'abord la taille du binaire et la latence sur ses appareils cibles."
+      },
+      {
+       "icon": "🎓",
+       "title": "Enseignement et recherche",
+       "text": "Un laboratoire qui enseignait avec TensorFlow bascule ses travaux pratiques vers Keras, afin de garder le même code quel que soit le moteur choisi ensuite."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2015",
+       "text": "Google présente TensorFlow dans un article de recherche."
+      },
+      {
+       "label": "2017",
+       "text": "Meta publie PyTorch, qui conquiert la recherche."
+      },
+      {
+       "label": "2019",
+       "text": "TensorFlow adopte l'exécution immédiate par défaut."
+      },
+      {
+       "label": "Janvier 2026",
+       "text": "Hugging Face retire TensorFlow de Transformers."
+      },
+      {
+       "label": "9 décembre 2026",
+       "text": "TensorFlow 2.22 et passage en mode maintenance."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Passer en maintenance ne tue pas TensorFlow : de nombreux systèmes en production resteront sur cette base des années, et ce statut a le mérite de la clarté. Le risque réel est ailleurs, dans l'absence de calendrier : sans date de fin de support annoncée, les équipes ne peuvent pas budgéter sereinement leur migration, et les entreprises prudentes tendront à anticiper.",
+      "À un à trois ans, l'écosystème devrait se structurer autour de PyTorch pour la recherche et l'entraînement, de JAX pour les charges très intensives sur TPU et de runtimes d'inférence dédiés comme LiteRT. Le choix de Keras comme couche d'abstraction montre que Google préfère désormais offrir un point d'entrée stable plutôt qu'un moteur unique, ce qui devrait réduire le coût des changements futurs."
+     ],
+     "verdict": "TensorFlow vieillit dignement, mais les projets neufs n'ont plus de raison de le choisir."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "TensorFlow continue de recevoir des correctifs critiques, sans nouvelle fonctionnalité et sans date de fin de support annoncée. Les projets neufs gagnent à partir sur Keras, JAX ou PyTorch."
+    }
+   ],
+   "cover": {
+    "url": "https://image.theregister.com/5315946.jpg?imageId=5315946&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683",
+    "alt": "Illustration de l'article de The Register sur l'arrêt du développement de TensorFlow",
+    "credit": "theregister.com"
+   }
+  },
+  {
+   "id": "gemini-transcribe-1-transcription-8-heures",
+   "category": "ia",
+   "title": "Gemini Transcribe 1 : Google lance un modèle de transcription capable de traiter huit heures d'audio",
+   "summary": "Google a présenté le 10 décembre 2026 deux modèles audio, Gemini Transcribe 1 pour les fichiers enregistrés et Gemini Transcribe Live 1 pour le flux en direct. Le premier annonce 93 langues, un taux d'erreur de 2,2 % et jusqu'à huit heures d'audio par requête.",
+   "tags": [
+    "Google",
+    "Gemini",
+    "transcription",
+    "reconnaissance vocale",
+    "API"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-11T04:15:22+01:00",
+   "sourceDate": "2026-12-10",
+   "icon": "🎙️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><rect x=\"285\" y=\"70\" width=\"70\" height=\"140\" rx=\"35\" fill=\"#fff\"/><path d=\"M240 190q0 70 80 70t80-70\" stroke=\"#fff\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M320 260V300M270 300H370\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M130 160v40M170 140v80M470 140v80M510 160v40\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" opacity=\".6\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Gemini Transcribe 1",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+     "publisher": "Google"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Google ajoute deux modèles à sa gamme audio. Annoncés le 10 décembre 2026, **Gemini Transcribe 1** et **Gemini Transcribe Live 1** sont présentés comme les premiers modèles « Gemini Audio » à suivre une nouvelle convention de nommage. Le premier traite des fichiers déjà enregistrés, le second transcrit la parole au fil de l'eau."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les capacités annoncées"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Durée",
+       "value": "Jusqu'à 8 heures d'audio enregistré dans une seule requête : réunions, conférences de résultats, podcasts"
+      },
+      {
+       "label": "Horodatage",
+       "value": "Horodatage au niveau du mot, utile pour les sous-titres et la vérification de conformité"
+      },
+      {
+       "label": "Locuteurs",
+       "value": "Séparation de 8 locuteurs au maximum, pour les enregistrements de moins de 15 minutes"
+      },
+      {
+       "label": "Vocabulaire",
+       "value": "Jusqu'à 1 000 termes personnalisés par requête (noms de médicaments, symboles boursiers, références juridiques)"
+      },
+      {
+       "label": "Langues",
+       "value": "93 langues, avec détection de la langue parlée et étiquettes renvoyées à l'application"
+      },
+      {
+       "label": "Vitesse",
+       "value": "Environ 30 % plus rapide que Gemini 3.5 Transcribe sur l'audio préenregistré"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les chiffres de Google"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon l'éditeur, Gemini Transcribe 1 atteint un taux d'erreur de mots de **2,2 %** sur le classement Artificial Analysis en mode non continu, contre 2,6 % pour son prédécesseur. Sur le jeu de test FLEURS, les deux nouveaux modèles affichent des taux d'erreur faibles sur 25 langues majeures, dont 19 sous la barre des 5 %. Gemini Transcribe Live 1 se classe premier pour la transcription en continu sur Voice Arena et troisième pour l'audio préenregistré. Ces résultats proviennent de la communication de Google et n'ont pas été vérifiés de manière indépendante."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Où le trouver"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Pour les développeurs : l'API Gemini et Google AI Studio.",
+      "Pour les entreprises : disponibilité générale dans Gemini for business, par l'API et la console.",
+      "Pour le grand public : l'application Gemini et les sous-titres automatiques de YouTube, Shorts compris ; le déploiement vers Chrome et Google Antigravity est en cours."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'annonce ne mentionne pas de tarif : il faut consulter la documentation de l'API pour connaître les prix. Elle ne détaille pas non plus le traitement des données audio, point à vérifier avant tout usage professionnel en France, où les enregistrements de personnes relèvent du RGPD et de la compétence de la CNIL."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏛️",
+       "title": "Compte rendu de séance",
+       "text": "Un service juridique transcrit une réunion de huit heures, puis exploite l'horodatage pour retrouver en quelques secondes le passage où une décision a été prise."
+      },
+      {
+       "icon": "📈",
+       "title": "Conférence de résultats",
+       "text": "Une équipe de relations investisseurs ajoute les noms de produits et de sociétés au vocabulaire personnalisé pour obtenir un texte propre dès la première passe."
+      },
+      {
+       "icon": "🎬",
+       "title": "Sous-titrage de contenus",
+       "text": "Un studio de production génère des sous-titres synchronisés dans plusieurs langues et ne retouche que les passages ambigus."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026, avant décembre",
+       "text": "Gemini 3.5 Transcribe, modèle précédent de la famille."
+      },
+      {
+       "label": "10 décembre 2026",
+       "text": "Lancement de Gemini Transcribe 1 et de la version en direct."
+      },
+      {
+       "label": "À venir",
+       "text": "Déploiement en cours vers Chrome et Google Antigravity ; la suite n'est pas détaillée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Les gains annoncés sont réels sur le papier, mais un taux d'erreur de 2,2 % mesuré sur un classement ne dit rien du bruit de salle de réunion, des accents marqués ou des termes métier rares. Le vocabulaire personnalisé et la durée de huit heures répondent à de vrais besoins professionnels ; la limite de huit locuteurs sur moins de quinze minutes rappelle que la séparation des voix reste l'angle faible.",
+      "D'ici un à trois ans, la transcription deviendra une brique banale, intégrée aux outils de messagerie et de visioconférence. La différenciation se jouera sur la confiance : où transitent les enregistrements, comment ils sont conservés, et quelles garanties l'éditeur offre aux organisations soumises au RGPD. Cette lecture est une opinion, non une information issue de l'annonce."
+     ],
+     "verdict": "Une avancée solide, à tester sur ses propres enregistrements avant d'y confier des archives sensibles."
+    }
+   ],
+   "cover": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_transcribe_bundle__blog-header.width-1300.jpg",
+    "alt": "Visuel d'annonce de Gemini Transcribe 1 et Gemini Transcribe Live 1",
+    "credit": "blog.google"
+   }
+  },
+  {
+   "id": "cloudflare-retire-resolveur-dns-1-1-1-1-belgique",
+   "category": "web",
+   "title": "Blocage DNS et droits sportifs : Cloudflare va retirer son résolveur 1.1.1.1 de Belgique le 2 janvier 2027",
+   "summary": "Plutôt que d'appliquer une ordonnance bruxelloise de blocage de domaines, Cloudflare suspendra son résolveur public en Belgique. L'entreprise redoute jusqu'à 100 000 € d'amende par jour et fait appel.",
+   "tags": [
+    "Cloudflare",
+    "DNS",
+    "1.1.1.1",
+    "blocage",
+    "droit d'auteur",
+    "Belgique"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-11T04:15:22+01:00",
+   "sourceDate": "2026-12-10",
+   "icon": "🌐",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"570\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\"/><ellipse cx=\"320\" cy=\"180\" rx=\"50\" ry=\"110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" opacity=\".7\"/><path d=\"M210 180H430M230 120H410M230 240H410\" stroke=\"#fff\" stroke-width=\"6\" opacity=\".7\"/><path d=\"M230 270L410 90\" stroke=\"#fff\" stroke-width=\"16\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Cloudflare to ditch Belgian DNS service rather than play copyright cop",
+     "url": "https://www.theregister.com/networks/2026/12/10/cloudflare-to-ditch-belgian-dns-service-rather-than-play-copyright-cop/5315913",
+     "publisher": "The Register"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Cloudflare cessera de fournir son résolveur DNS public **1.1.1.1** en Belgique le **2 janvier 2027**. L'entreprise préfère suspendre le service plutôt que d'appliquer une ordonnance du tribunal de commerce de Bruxelles, rendue en mars 2025 à la demande des diffuseurs sportifs DAZN et The 12th Player. Cette décision impose aux fournisseurs de DNS de bloquer l'accès à des domaines accusés de proposer sans autorisation des contenus sportifs sous licence."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le DNS joue le rôle d'annuaire d'internet : le résolveur traduit un nom de domaine en adresse que l'ordinateur peut joindre. Bloquer au niveau du résolveur revient donc à faire « disparaître » un site pour tous ceux qui utilisent ce service, sans toucher au site lui-même."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que reproche Cloudflare, et ce qui l'attend"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Date du retrait",
+       "value": "2 janvier 2027, pour les utilisateurs géolocalisés en Belgique (à tort ou à raison)"
+      },
+      {
+       "label": "Origine",
+       "value": "Ordonnance du tribunal de commerce de Bruxelles, mars 2025, à la demande de DAZN et The 12th Player"
+      },
+      {
+       "label": "Risque financier",
+       "value": "Jusqu'à 100 000 € d'astreinte par jour de non-respect, selon l'entreprise"
+      },
+      {
+       "label": "Recours",
+       "value": "Appel en cours, mais non examiné avant le début des amendes"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f1f5f9\"/><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0L8 4L0 8z\" fill=\"#334155\"/></marker></defs><rect x=\"20\" y=\"100\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"85.0\" y=\"129.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">Mars 2025</text><text x=\"85.0\" y=\"149.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">ordonnance de Bruxelles</text><path d=\"M150 135L205 135\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"205\" y=\"100\" width=\"130\" height=\"70\" rx=\"10\" fill=\"#fef9c3\" stroke=\"#854d0e\" stroke-width=\"2\"/><text x=\"270.0\" y=\"129.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">Appel</text><text x=\"270.0\" y=\"149.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">pas avant les amendes</text><path d=\"M335 135L390 135\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"390\" y=\"100\" width=\"110\" height=\"70\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#991b1b\" stroke-width=\"2\"/><text x=\"445.0\" y=\"129.0\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">2 janv. 2027</text><text x=\"445.0\" y=\"149.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">1.1.1.1 retiré</text><text x=\"20\" y=\"230\" font-size=\"13\" fill=\"#334155\">Amendes possibles : jusqu'à 100 000 € par jour. Google se conforme ; Cisco et Quad9 ont déjà retiré des services.</text></svg>",
+     "alt": "Chronologie : ordonnance de mars 2025 à Bruxelles, appel en cours, retrait du résolveur 1.1.1.1 de Belgique le 2 janvier 2027.",
+     "caption": "Du jugement bruxellois au retrait du résolveur 1.1.1.1."
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans un billet, Patrick Nemeroff, vice-président chargé des affaires juridiques, et Steve Goldsmith, vice-président de la gestion des produits, expliquent prendre cette mesure à contrecœur. Ils jugent que retirer des résolveurs fiables et respectueux de la vie privée nuit aux internautes sans freiner réellement le piratage, et préviennent que de nombreux utilisateurs risquent de perdre l'accès aux noms de domaine sans explication claire."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un mouvement européen"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Google reste disponible en Belgique, car il s'est conformé à l'ordonnance en bloquant les domaines visés.",
+      "Cisco a retiré OpenDNS de Belgique, l'a rétabli, puis aurait indiqué au tribunal en septembre qu'il comptait le retirer de nouveau.",
+      "En novembre, le service suisse Quad9 a retiré son offre gratuite de France après des demandes du diffuseur BeIN ; en Allemagne, il avait obtenu gain de cause en appel.",
+      "Cloudflare conteste aussi le système italien Piracy Shield, qu'elle décrit comme dépourvu de contrôle et de garanties de procédure."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'ICANN a indiqué que le blocage par le DNS peut être inefficace et provoquer des effets secondaires, et l'Electronic Frontier Foundation s'inquiète de l'insertion de mécanismes de censure au cœur de l'infrastructure. En France, un dispositif comparable existe déjà : l'Arcom peut demander le blocage de sites diffusant illégalement des événements sportifs, ce qui rend le sujet familier aux fournisseurs d'accès et de DNS."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏠",
+       "title": "Foyer belge utilisant 1.1.1.1",
+       "text": "Un particulier qui a réglé son routeur sur 1.1.1.1 constate début janvier que plus aucun site ne s'ouvre ; il doit passer au résolveur de son fournisseur d'accès ou à un autre service public."
+      },
+      {
+       "icon": "🏢",
+       "title": "PME belge avec configuration figée",
+       "text": "Une PME dont les serveurs interrogent 1.1.1.1 vérifie ses configurations avant le 2 janvier, pour éviter une panne de messagerie ou d'API."
+      },
+      {
+       "icon": "🛠️",
+       "title": "Prestataire informatique",
+       "text": "Un infogéreur prépare un guide de remplacement des résolveurs et propose une solution de secours à ses clients basés en Belgique."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mars 2025",
+       "text": "Ordonnance du tribunal de commerce de Bruxelles."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "Cisco aurait informé le tribunal de son intention de se retirer de nouveau."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Quad9 retire son service gratuit de France."
+      },
+      {
+       "label": "2 janvier 2027",
+       "text": "Retrait annoncé du résolveur 1.1.1.1 en Belgique."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le dilemme est réel : appliquer l'ordonnance reviendrait pour Cloudflare à devenir un auxiliaire de la police du droit d'auteur, alors que s'y refuser expose à des amendes lourdes. Mais le retrait pénalise d'abord les utilisateurs, et il est peu probable qu'il arrête les sites pirates, qui restent joignables par d'autres résolveurs ou par adresse IP. Les ayants droit y voient, eux, une obligation légitime de coopération pour des événements dont la valeur s'évapore une fois le match terminé.",
+      "À un à trois ans, la tension devrait s'accentuer : multiplication des décisions nationales, fragmentation de l'offre de résolveurs publics et pression pour des mécanismes de blocage plus rapides. Cette lecture relève de l'analyse, aucun texte ne la confirme. L'issue de l'appel belge servira de référence."
+     ],
+     "verdict": "Un conflit entre droits sportifs et neutralité du réseau dont les usagers paient d'abord le prix."
+    }
+   ],
+   "cover": {
+    "url": "https://image.theregister.com/5315930.jpg?imageId=5315930&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683",
+    "alt": "Illustration de l'article de The Register sur le retrait du résolveur DNS de Cloudflare en Belgique",
+    "credit": "theregister.com"
+   }
+  }
+ ]
+}
