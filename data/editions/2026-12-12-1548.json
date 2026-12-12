@@ -1,0 +1,521 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-12",
+ "generatedAt": "2026-12-12T15:53:00+01:00",
+ "title": "Tech : HashiCorp suspend HCP Terraform, PyTorch accélère l'entraînement, un talkie-walkie piraté par les ondes et un océan en 97 ko",
+ "summary": "Quatre sujets techniques de la journée : l'incident de sécurité qui a conduit HashiCorp à suspendre HCP Terraform, les optimisations de PyTorch annoncées par Meta et Nvidia, la démonstration de piratage à distance d'un Baofeng DM-32 et une démonstration WebGPU de 97 ko.",
+ "highlights": [
+  "HashiCorp suspend HCP Terraform après un accès non autorisé ; les produits auto-hébergés ne sont pas concernés",
+  "Meta et Nvidia annoncent un entraînement de 2 à 4 fois plus rapide avec PyTorch sur Vera Rubin",
+  "Un paquet radio DMR suffit à contrôler un Baofeng DM-32 à distance",
+  "Abyssal Garden : un monde sous-marin WebGPU dans un fichier HTML de 97 ko"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "hashicorp-hcp-terraform-suspendu",
+   "category": "cybersecurite",
+   "icon": "🔐",
+   "title": "HashiCorp suspend HCP Terraform après un accès non autorisé, quelques jours après une intrusion dans ses systèmes de build",
+   "summary": "Après une compromission de ses chaînes d'intégration continue révélée le 7 décembre, HashiCorp a coupé son service HCP Terraform le 9 décembre. Les produits auto-hébergés ne sont pas concernés, mais les clients du service hébergé doivent se préparer à une rotation de secrets.",
+   "tags": [
+    "HashiCorp",
+    "Terraform",
+    "chaîne d'approvisionnement",
+    "secrets",
+    "CI/CD"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-12T15:52:00+01:00",
+   "sourceDate": "2026-12-10",
+   "sources": [
+    {
+     "title": "HCP Terraform breached, HashiCorp suspends service to contain intrusion",
+     "url": "https://www.helpnetsecurity.com/2026/12/10/hashicorp-hcp-terraform-breach-service-suspended/",
+     "publisher": "Help Net Security"
+    },
+    {
+     "title": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline",
+     "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "cover": {
+    "url": "https://img.helpnetsecurity.com/wp-content/uploads/2026/12/10093414/hashicorp-1500.webp",
+    "alt": "Visuel illustrant l'incident de sécurité de HashiCorp",
+    "credit": "helpnetsecurity.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"320\" cy=\"180\" r=\"90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" opacity=\".9\"/><rect x=\"270\" y=\"160\" width=\"100\" height=\"80\" rx=\"12\" fill=\"#fff\"/><path d=\"M290 160v-25a30 30 0 0 1 60 0v25\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\"/><circle cx=\"320\" cy=\"198\" r=\"10\" fill=\"hsl(175,65%,30%)\"/><path d=\"M80 300h120M440 70h120M110 90h80\" stroke=\"#fff\" stroke-width=\"6\" opacity=\".5\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "HashiCorp, filiale d'IBM, a suspendu HCP Terraform, la version hébergée de son outil d'infrastructure as code, après avoir constaté un accès non autorisé dans son environnement cloud. L'épisode survient quelques jours seulement après la révélation d'une activité malveillante dans les systèmes d'intégration continue (CI) qui servent à construire, signer et distribuer ses logiciels. Pour les équipes qui pilotent leurs serveurs avec Terraform, l'enjeu est double : continuité du service et confiance dans les logiciels téléchargés."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait, et ce qui reste inconnu"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon le bulletin de sécurité cité par Help Net Security, HashiCorp a repéré une activité potentiellement malveillante dans ses chaînes CI le 5 décembre et l'a rendue publique le 7. La crainte portait alors sur l'exposition d'identifiants servant à construire, signer et publier des versions. Par précaution, l'entreprise a restreint la publication de nouvelles versions pendant qu'elle fait tourner, c'est-à-dire renouvelle, les identifiants potentiellement touchés, y compris ceux de signature."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le 8 décembre, HashiCorp indiquait avoir examiné l'exposition de sa clé de signature « Signore1 » sans trouver de preuve de vol ni d'exfiltration. L'examen des signatures effectuées entre le 4 et le 8 décembre n'a révélé aucune signature illégitime réussie. L'entreprise précise toutefois que ces conclusions ne valent que pour les systèmes, identifiants et artefacts déjà examinés. Le 9 décembre, c'est HCP Terraform qui a été coupé : le bulletin ne donne aucune date de retour, ne nomme pas l'attaquant, n'explique pas comment il est entré et ne dit pas si les deux incidents sont liés."
+    },
+    {
+     "type": "keyvalue",
+     "title": "Repères de l'incident",
+     "items": [
+      {
+       "label": "5 décembre 2026",
+       "value": "Activité suspecte détectée dans les systèmes CI"
+      },
+      {
+       "label": "7 décembre 2026",
+       "value": "Premier bulletin de sécurité, publication de versions restreinte"
+      },
+      {
+       "label": "8 décembre 2026",
+       "value": "Aucune preuve de compromission de la clé Signore1"
+      },
+      {
+       "label": "9 décembre 2026",
+       "value": "Suspension de HCP Terraform"
+      },
+      {
+       "label": "Produits non concernés",
+       "value": "Vault, Terraform, Packer, Boundary, Consul et Nomad auto-hébergés, selon HashiCorp"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"240\" rx=\"14\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Chronologie de l'incident HashiCorp (décembre 2026)</text><line x1=\"70\" y1=\"120\" x2=\"570\" y2=\"120\" stroke=\"#5b6b82\" stroke-width=\"3\"/><circle cx=\"110\" cy=\"120\" r=\"9\" fill=\"#c27a00\"/><text x=\"110\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">5 déc.</text><text x=\"110\" y=\"152\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Activité suspecte</text><text x=\"110\" y=\"170\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">dans les systèmes CI</text><circle cx=\"250\" cy=\"120\" r=\"9\" fill=\"#c27a00\"/><text x=\"250\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">7 déc.</text><text x=\"250\" y=\"152\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Bulletin de sécurité</text><text x=\"250\" y=\"170\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">versions restreintes</text><circle cx=\"390\" cy=\"120\" r=\"9\" fill=\"#1f7a5a\"/><text x=\"390\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">8 déc.</text><text x=\"390\" y=\"152\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Clé « Signore1 »</text><text x=\"390\" y=\"170\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">aucune preuve de vol</text><circle cx=\"530\" cy=\"120\" r=\"9\" fill=\"#b3261e\"/><text x=\"530\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">9 déc.</text><text x=\"530\" y=\"152\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">HCP Terraform</text><text x=\"530\" y=\"170\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">service suspendu</text><text x=\"320\" y=\"215\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Produits auto-hébergés (Vault, Terraform, Packer, Consul, Nomad) : non concernés, selon HashiCorp.</text></svg>",
+     "alt": "Frise chronologique de l'incident HashiCorp du 5 au 9 décembre 2026",
+     "caption": "Chronologie de l'incident, d'après le bulletin de sécurité de HashiCorp."
+    },
+    {
+     "type": "heading",
+     "text": "Le point de vue de la recherche"
+    },
+    {
+     "type": "paragraph",
+     "text": "La société de sécurité Aikido, citée par la même source, relie l'activité CI à deux comptes GitHub automatisés de HashiCorp. Ils auraient poussé, le 5 décembre, du code voleur de secrets dans douze dépôts de l'entreprise, avec des identifiants dérobés dans au moins six d'entre eux (Vault, Packer, fournisseurs AWS, Google et Azure pour Terraform). La liste des secrets évoqués comprend des clés de publication de production et de préproduction, ainsi qu'un jeton Vercel permettant de modifier des liens de téléchargement. Il s'agit de l'analyse d'un tiers : HashiCorp ne l'a pas confirmée dans les passages consultés."
+    },
+    {
+     "type": "paragraph",
+     "text": "Un autre média spécialisé titre samedi que HashiCorp a confirmé que des clients ont été touchés et que le service reste hors ligne ; cette page n'a pas pu être consultée, ce détail est donc à prendre avec prudence."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Équipe plateforme d'une PME",
+       "text": "Une équipe qui déploie son cloud via HCP Terraform ne peut plus lancer d'exécution : elle bascule temporairement sur une exécution locale ou sur un serveur auto-hébergé, après avoir vérifié ses sauvegardes d'état."
+      },
+      {
+       "icon": "🔑",
+       "title": "Responsable sécurité",
+       "text": "Il fait inventorier les secrets présents dans les variables d'espace de travail et dans les états Terraform, puis planifie leur rotation en commençant par les identifiants cloud capables de modifier l'infrastructure."
+      },
+      {
+       "icon": "📦",
+       "title": "Mainteneur d'un module interne",
+       "text": "Il fige ses dépendances avec le fichier de verrouillage, n'installe les fournisseurs que depuis le Terraform Registry officiel et suspend les mises à jour automatiques le temps de l'enquête."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "5 décembre 2026",
+       "text": "Activité suspecte détectée dans les systèmes d'intégration continue."
+      },
+      {
+       "label": "7 décembre 2026",
+       "text": "Premier bulletin de sécurité et restriction des nouvelles versions."
+      },
+      {
+       "label": "9 décembre 2026",
+       "text": "Suspension de HCP Terraform ; aucune date de reprise annoncée."
+      },
+      {
+       "label": "À venir",
+       "text": "Mises à jour régulières promises par HashiCorp ; notification des clients si un impact est établi."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cet incident illustre le risque propre aux chaînes de livraison : ce ne sont pas les produits qui sont attaqués, mais les secrets qui servent à les construire et à les signer. Le fait que HashiCorp n'ait, à ce stade, trouvé aucune signature frauduleuse est rassurant, mais l'enquête reste ouverte et les conclusions sont limitées aux éléments déjà examinés.",
+      "À un horizon d'un à trois ans, on peut s'attendre à une généralisation des signatures sans clé longue durée, des identifiants éphémères en CI et de la vérification de provenance des artefacts. Cette évolution est une opinion, pas une annonce : elle dépendra de la pression des clients et des régulateurs."
+     ],
+     "verdict": "Rien n'indique une compromission des logiciels publiés, mais les clients de HCP Terraform doivent traiter leurs secrets comme potentiellement exposés."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les produits auto-hébergés ne sont pas concernés selon HashiCorp. Côté clients du service hébergé : examiner les journaux au regard des indicateurs publiés, figer les versions, n'utiliser que les canaux officiels et préparer la rotation des secrets."
+    }
+   ]
+  },
+  {
+   "id": "pytorch-torchtitan-meta-nvidia-muse",
+   "category": "ia",
+   "icon": "🚀",
+   "title": "PyTorch : Meta et Nvidia annoncent un entraînement jusqu'à quatre fois plus rapide sur Vera Rubin, par le seul logiciel",
+   "summary": "Les optimisations de TorchTitan, validées sur le modèle ouvert Muse Spark Open de 816 milliards de paramètres, promettent des gains de 2 à 4 fois sur 64 GPU, avec l'entraînement d'un tel modèle dans un seul rack.",
+   "tags": [
+    "PyTorch",
+    "TorchTitan",
+    "Nvidia",
+    "Meta",
+    "entraînement"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-12T15:52:00+01:00",
+   "sourceDate": "2026-12-11",
+   "sources": [
+    {
+     "title": "Meta, Nvidia team up to juice PyTorch training performance for Muse",
+     "url": "https://www.theregister.com/systems/2026/12/11/meta-nvidia-team-up-to-juice-pytorch-training-performance-for-muse/5316245",
+     "publisher": "The Register"
+    }
+   ],
+   "cover": {
+    "url": "https://image.theregister.com/5298012.jpg?imageId=5298012&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683",
+    "alt": "Illustration de l'article sur l'optimisation de PyTorch par Meta et Nvidia",
+    "credit": "theregister.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M120 260l90-120 80 60 90-110 110 70\"/></g><g fill=\"#fff\"><circle cx=\"120\" cy=\"260\" r=\"12\"/><circle cx=\"210\" cy=\"140\" r=\"12\"/><circle cx=\"290\" cy=\"200\" r=\"12\"/><circle cx=\"380\" cy=\"90\" r=\"12\"/><circle cx=\"490\" cy=\"160\" r=\"12\"/></g><rect x=\"440\" y=\"230\" width=\"110\" height=\"70\" rx=\"10\" fill=\"#fff\" opacity=\".85\"/><path d=\"M460 250h70M460 270h50\" stroke=\"hsl(320,60%,30%)\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "PyTorch est la bibliothèque la plus utilisée pour développer des modèles d'IA, mais elle a longtemps passé pour moins performante que des outils plus spécialisés. Meta, qui la développe, et Nvidia viennent de publier le détail d'une série d'optimisations qui, selon eux, accélèrent l'entraînement de 2 à 4 fois, uniquement grâce au logiciel. La démonstration a été faite sur Muse Spark Open, un modèle à poids ouverts de 816 milliards de paramètres."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui a changé"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les travaux portent sur TorchTitan, la bibliothèque libre d'entraînement de PyTorch. Ils ont été validés sur les systèmes en rack GB300 NVL72 de génération précédente et sur les Vera Rubin NVL72 actuels, avec 64 GPU. Les gains viennent surtout d'une meilleure exploitation des grands domaines de calcul et des interconnexions rapides entre GPU et processeur, qui donnent accès à la mémoire système quand la mémoire HBM ne suffit pas."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Parallélisme de contexte** : les longues séquences d'entraînement sont réparties entre plusieurs GPU.",
+      "**Délestage des activations et de l'optimiseur** vers la mémoire LPDDR, ce qui libère de la HBM et permet d'entraîner le modèle entier dans un seul rack.",
+      "**Noyaux FlashAttention 4 optimisés** et implémentation « dropless » des mélanges d'experts (MoE), pour de meilleures communications.",
+      "**Deux précisions testées** : BF16 et MXFP8, un format en virgule flottante à facteur d'échelle partagé."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Vera Rubin promet environ trois fois plus de calcul en virgule flottante que Grace Blackwell, ce que reflètent les résultats en BF16. En MXFP8, le gain annoncé atteint 4 fois, au-delà de ce que le matériel seul laisserait attendre : la différence viendrait donc du réglage logiciel. Les deux entreprises préparent ensuite des points de contrôle asynchrones, qui sauvegardent l'état de l'entraînement sans l'interrompre, la prise en charge de types 8 bits pour l'attention et de nouveaux noyaux GPU."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 245\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"245\" rx=\"14\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Accélération annoncée de l'entraînement (64 GPU)</text><rect x=\"150\" y=\"70\" width=\"90\" height=\"30\" rx=\"6\" fill=\"#8a94a6\"/><text x=\"140\" y=\"90\" text-anchor=\"end\" font-size=\"13\" fill=\"#1b2433\">Référence</text><text x=\"248\" y=\"90\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2433\">1×</text><rect x=\"150\" y=\"115\" width=\"180\" height=\"30\" rx=\"6\" fill=\"#a53f93\"/><text x=\"140\" y=\"135\" text-anchor=\"end\" font-size=\"13\" fill=\"#1b2433\">BF16, optimisé</text><text x=\"338\" y=\"135\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2433\">≈ 2×</text><rect x=\"150\" y=\"160\" width=\"360\" height=\"30\" rx=\"6\" fill=\"#6b2a8a\"/><text x=\"140\" y=\"180\" text-anchor=\"end\" font-size=\"13\" fill=\"#1b2433\">MXFP8, Vera Rubin</text><text x=\"518\" y=\"180\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2433\">≈ 4×</text><text x=\"320\" y=\"225\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Chiffres annoncés par Meta et Nvidia, sur le modèle Muse Spark Open ; non vérifiés indépendamment.</text></svg>",
+     "alt": "Barres comparant l'accélération de l'entraînement : référence 1×, BF16 environ 2×, MXFP8 environ 4×",
+     "caption": "Gains annoncés par Meta et Nvidia ; ordres de grandeur issus de la fourchette de 2 à 4 fois."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Laboratoire d'IA européen",
+       "text": "Il réentraîne un modèle ouvert sur ses propres données : à budget de calcul égal, un entraînement plus rapide permet davantage d'essais avant la version finale."
+      },
+      {
+       "icon": "🎓",
+       "title": "Équipe de recherche universitaire",
+       "text": "Elle utilise TorchTitan, libre d'accès, pour reproduire des expériences de grande taille sans réécrire sa pile logicielle."
+      },
+      {
+       "icon": "💶",
+       "title": "Direction informatique",
+       "text": "Elle compare le coût d'une location de rack à celui d'un entraînement raccourci et évalue si une mise à jour logicielle évite un achat de matériel."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2025",
+       "text": "Premiers formats à microéchelle (MX) évoqués avec la sortie de gpt-oss, selon The Register."
+      },
+      {
+       "label": "11 décembre 2026",
+       "text": "Publication par Meta et Nvidia des optimisations validées sur Muse Spark Open."
+      },
+      {
+       "label": "À venir",
+       "text": "Points de contrôle asynchrones, attention en 8 bits et nouveaux noyaux GPU, annoncés comme prochaines étapes."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Les chiffres viennent de ceux qui vendent et qui développent : ils sont mesurés sur un seul modèle, une seule configuration de 64 GPU et sans publication indépendante à ce stade. Un gain « logiciel » de 4 fois sur du matériel dernier cri est plausible, car ces systèmes sont récents, mais il s'obtient en grande partie en utilisant des formats moins précis, avec un risque de perte de qualité à vérifier.",
+      "À un à trois ans, la compétition se jouera de plus en plus sur l'efficacité logicielle : si ces optimisations se généralisent dans PyTorch, elles profiteront au-delà de Meta, et les entraînements de grands modèles ouverts deviendront accessibles à davantage d'acteurs. C'est une projection, non un fait."
+     ],
+     "verdict": "Un progrès réel mais à confirmer : des gains annoncés par les fabricants, mesurés sur un seul cas."
+    }
+   ]
+  },
+  {
+   "id": "baofeng-dm-32-piratee-par-les-ondes",
+   "category": "electronique",
+   "icon": "📻",
+   "title": "Baofeng DM-32 : un simple paquet radio DMR suffit à prendre le contrôle de l'émetteur-récepteur",
+   "summary": "Un chercheur montre qu'un dépassement de tampon dans le décodage des messages numériques permet de piloter à distance ce talkie-walkie bon marché : voyants, écran, émission et changement de canal.",
+   "tags": [
+    "radio",
+    "DMR",
+    "Baofeng",
+    "dépassement de tampon",
+    "sécurité embarquée"
+   ],
+   "importance": 3,
+   "readingMinutes": 3,
+   "publishedAt": "2026-12-12T15:52:00+01:00",
+   "sourceDate": "2026-12-11",
+   "sources": [
+    {
+     "title": "Baofeng DM-32 Radio Hacked Over-the-Air",
+     "url": "https://hackaday.com/2026/12/11/baofeng-dm-32-radio-hacked-over-the-air/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "cover": {
+    "url": "https://hackaday.com/wp-content/uploads/2026/12/baofeng_hack_featured.png",
+    "alt": "Illustration de la démonstration de piratage du talkie-walkie Baofeng DM-32",
+    "credit": "hackaday.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(70,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><rect x=\"250\" y=\"70\" width=\"140\" height=\"230\" rx=\"18\" fill=\"#fff\"/><rect x=\"270\" y=\"95\" width=\"100\" height=\"70\" rx=\"6\" fill=\"hsl(30,70%,25%)\"/><text x=\"320\" y=\"140\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\" font-family=\"monospace\">PWND</text><rect x=\"276\" y=\"195\" width=\"88\" height=\"14\" rx=\"7\" fill=\"hsl(30,60%,40%)\"/><rect x=\"276\" y=\"222\" width=\"88\" height=\"14\" rx=\"7\" fill=\"hsl(30,60%,40%)\"/><path d=\"M320 70V30\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\".8\" stroke-linecap=\"round\"><path d=\"M200 120q-40 40 0 80M160 100q-70 60 0 120M440 120q40 40 0 80M480 100q70 60 0 120\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un talkie-walkie semble loin d'un ordinateur. C'est pourtant ce qu'il est : un microcontrôleur qui décode des signaux, les interprète et agit en conséquence. Le chercheur connu sous le pseudonyme MAVProxyUser en fait la démonstration sur le Baofeng DM-32, un appareil populaire pour son prix : un simple message envoyé par radio suffit à en prendre la main."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que montre la démonstration"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon Hackaday, l'attaque passe par le mode numérique DMR (Digital Mobile Radio). Un paquet volontairement mal formé est interprété par une routine de l'appareil qui ne contrôle pas correctement la taille des données reçues : c'est un dépassement de tampon, une classe de faille bien connue des années 1990. À la réception, le talkie-walkie clignote, affiche « PWND », passe en émission et reste bloqué sur l'émetteur."
+    },
+    {
+     "type": "paragraph",
+     "text": "La démonstration est présentée comme complète : voyants clignotants, affichage de graphiques, déclenchement de l'émission et changement de canal. Le contrôle s'obtient uniquement en faisant jouer des sons par les ondes, sans accès physique à l'appareil. Hackaday suppose que d'autres modèles de poche, qui reposent sur des décodeurs numériques écrits de façon similaire, pourraient être aussi vulnérables, mais il s'agit d'une conjecture : aucun autre modèle n'a été testé dans la source consultée."
+    },
+    {
+     "type": "keyvalue",
+     "title": "Fiche rapide",
+     "items": [
+      {
+       "label": "Appareil",
+       "value": "Baofeng DM-32 (talkie-walkie numérique DMR)"
+      },
+      {
+       "label": "Type de faille",
+       "value": "Dépassement de tampon dans le décodage de paquets"
+      },
+      {
+       "label": "Vecteur",
+       "value": "Message radio numérique (DMR), à distance"
+      },
+      {
+       "label": "Effets montrés",
+       "value": "Voyants, écran, émission forcée, changement de canal"
+      },
+      {
+       "label": "Correctif",
+       "value": "Non mentionné dans la source"
+      }
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📡",
+       "title": "Radioamateur",
+       "text": "Il lit le détail de l'attaque pour comprendre pourquoi un décodeur doit toujours vérifier la longueur d'un message avant de le copier en mémoire."
+      },
+      {
+       "icon": "🏗️",
+       "title": "Chef de chantier",
+       "text": "Il utilise ces appareils bon marché pour coordonner ses équipes et envisage de les isoler des canaux sensibles et de prévoir un autre moyen de communication en cas de panne."
+      },
+      {
+       "icon": "🔬",
+       "title": "Chercheur en sécurité embarquée",
+       "text": "Il s'inspire de la méthode pour tester d'autres équipements radio : envoi de trames malformées et observation du comportement."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 1990",
+       "text": "Les dépassements de tampon deviennent la faille type des logiciels mal protégés."
+      },
+      {
+       "label": "11 décembre 2026",
+       "text": "Hackaday relaie la démonstration sur le DM-32."
+      },
+      {
+       "label": "À venir",
+       "text": "Aucune information sur un correctif ou sur d'autres modèles testés."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce travail rappelle qu'un objet très simple devient une surface d'attaque dès qu'il décode des données venues de l'extérieur. Le problème n'est pas propre à la marque : il tient à l'absence de vérification d'entrées dans un micrologiciel conçu pour coûter peu. La gravité réelle dépend de la portée de l'attaque et de la facilité de l'exécuter hors laboratoire, ce que la source ne détaille pas.",
+      "À un ou trois ans, on peut espérer que les tests de fuzzing, qui consistent à envoyer des données aléatoires à un décodeur, deviennent courants chez les fabricants de radios numériques. C'est un souhait argumenté, pas une certitude."
+     ],
+     "verdict": "Une démonstration spectaculaire et une leçon classique : tout décodeur radio doit traiter ses entrées comme hostiles."
+    }
+   ]
+  },
+  {
+   "id": "abyssal-garden-monde-sous-marin-97-ko",
+   "category": "web",
+   "icon": "🌊",
+   "title": "Abyssal Garden : un monde sous-marin complet dans un seul fichier HTML de 97 ko, grâce à WebGPU",
+   "summary": "Une démonstration générée avec un agent de programmation montre ce que WebGPU permet : visuels et audio produits par le code, hors ligne, sans modèle 3D, sans image ni moteur.",
+   "tags": [
+    "WebGPU",
+    "HTML",
+    "démoscène",
+    "IA générative",
+    "navigateur"
+   ],
+   "importance": 3,
+   "readingMinutes": 3,
+   "publishedAt": "2026-12-12T15:52:00+01:00",
+   "sourceDate": "2026-12-12",
+   "sources": [
+    {
+     "title": "A Dreamy Underwater World, in a 97 kB HTML File",
+     "url": "https://hackaday.com/2026/12/12/a-dreamy-underwater-world-in-a-97-kb-html-file/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "cover": {
+    "url": "https://hackaday.com/wp-content/uploads/2026/12/sponge-garden.jpg",
+    "alt": "Capture de la démonstration Abyssal Garden, un monde sous-marin dans le navigateur",
+    "credit": "hackaday.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><g fill=\"#fff\" opacity=\".85\"><circle cx=\"120\" cy=\"90\" r=\"10\"/><circle cx=\"150\" cy=\"140\" r=\"6\"/><circle cx=\"500\" cy=\"70\" r=\"8\"/><circle cx=\"540\" cy=\"130\" r=\"5\"/></g><path d=\"M0 300q80-40 160 0t160 0 160 0 160 0v60H0z\" fill=\"#fff\" opacity=\".35\"/><path d=\"M240 300c-10-60 20-90 0-140M320 300c0-80 30-110 10-170M400 300c10-50-10-80 20-120\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/><ellipse cx=\"320\" cy=\"110\" rx=\"46\" ry=\"22\" fill=\"#fff\"/><circle cx=\"338\" cy=\"104\" r=\"5\" fill=\"hsl(210,70%,25%)\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Que peut-on faire tenir dans un seul fichier de 97 ko ? Pour son projet Abyssal Garden, le développeur Noniv répond par un petit monde sous-marin où l'on peut nager. Tout fonctionne hors ligne dans le navigateur, sans installation, et tout est calculé à la volée par le code, des visuels jusqu'au son."
+    },
+    {
+     "type": "heading",
+     "text": "Comment cela fonctionne"
+    },
+    {
+     "type": "paragraph",
+     "text": "La clé est WebGPU, une interface qui donne aux applications web un accès direct au processeur graphique de la machine, sur plusieurs plateformes. Le fichier `index.html`, de 97,2 ko, contient toute l'expérience : aucun modèle 3D, aucune piste audio, aucune ressource externe, et ni moteur de jeu ni bibliothèque. Les formes du fond marin, la lumière et les sons sont produits par du code au moment du chargement."
+    },
+    {
+     "type": "paragraph",
+     "text": "Particularité notable : le fichier n'est pas lisible par un humain et n'a pas été écrit à la main. C'est le résultat d'un agent d'IA de programmation, à partir d'une consigne relativement simple que l'auteur publie avec des conseils de personnalisation. Après modification de la consigne, on régénère un nouveau fichier. Le code est disponible sur GitHub."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Compatibilité** : Noniv recommande Chrome ou Edge sur ordinateur ; des lecteurs rapportent un affichage correct sur Mac, iPad et téléphone, mais aussi un message d'absence d'adaptateur WebGPU dans Firefox.",
+      "**Temps de préparation** : quelques secondes, pendant lesquelles la scène est construite.",
+      "**Hors ligne** : aucune connexion n'est nécessaire une fois le fichier chargé."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎮",
+       "title": "Créateur de jeux indépendant",
+       "text": "Il s'inspire de cette approche pour livrer un prototype jouable en un seul fichier, facile à partager et à tester."
+      },
+      {
+       "icon": "🧑‍🏫",
+       "title": "Enseignant en informatique",
+       "text": "Il montre à ses élèves ce que fait le processeur graphique, en comparaison avec des animations qui chargent des mégaoctets d'images."
+      },
+      {
+       "icon": "🌐",
+       "title": "Développeur web soucieux de légèreté",
+       "text": "Il étudie la génération procédurale comme piste pour réduire le poids des pages, en gardant en tête le besoin d'un navigateur compatible."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 1990-2000",
+       "text": "La démoscène fait tenir des animations spectaculaires dans quelques kilooctets."
+      },
+      {
+       "label": "12 décembre 2026",
+       "text": "Hackaday présente Abyssal Garden, 97,2 ko de HTML."
+      },
+      {
+       "label": "À venir",
+       "text": "Une généralisation de WebGPU dans tous les navigateurs reste nécessaire pour que ce type de démonstration soit universel."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La démonstration est belle, mais son intérêt tient autant à la méthode qu'au résultat : un agent d'IA produit un code compact et peu lisible. On gagne en rapidité de création, on perd en capacité à relire et à maintenir ce qu'on publie. Les retours de lecteurs, entre plantage et réussite, rappellent aussi que WebGPU n'est pas encore disponible partout.",
+      "À un ou deux ans, des expériences comparables pourraient se multiplier, au point de brouiller la frontière entre démo, jeu et application web légère. Cela relève de l'opinion, non d'une annonce."
+     ],
+     "verdict": "Une vitrine réjouissante de WebGPU et de la génération de code, avec les limites de compatibilité à garder en tête."
+    }
+   ]
+  }
+ ]
+}
