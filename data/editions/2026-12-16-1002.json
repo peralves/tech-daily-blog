@@ -1,0 +1,895 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-16",
+ "generatedAt": "2026-12-16T10:06:22+01:00",
+ "title": "Tech : failles Oracle, vCenter et ONLYOFFICE, ver AI-Hulud, Git à grande échelle chez Cloudflare, WhatsApp et agents d'IA, PC industriels Wildcat Lake",
+ "summary": "Au programme : une faille de 24 ans dans Oracle Database, deux vulnérabilités critiques exploitées dans VMware vCenter et ONLYOFFICE, un ver qui vise les fichiers de consignes des agents de code, l'architecture Git de Cloudflare, le conflit entre WhatsApp et les agents d'IA tiers et deux PC industriels sans ventilateur.",
+ "highlights": [
+  "Oracle24Shell : une faille de 24 ans permet d'exécuter des commandes sans compte, un correctif existe.",
+  "VMware vCenter et ONLYOFFICE : deux failles à 9,8 sont désormais exploitées, selon la CISA.",
+  "AI-Hulud : un ver se propage par les fichiers de consignes des agents de code.",
+  "Cloudflare Artifacts héberge plus de 40 millions de dépôts Git, avec un Durable Object par dépôt."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "oracle24shell-cve-2026-127507",
+   "category": "cybersecurite",
+   "title": "Oracle24Shell : une faille vieille de 24 ans dans Oracle Database permet d'exécuter des commandes sans compte",
+   "summary": "La faille CVE-2026-127507, notée 9,8 sur 10, touche le composant XML DB. Un correctif est disponible, mais aucune exploitation n'est connue à ce jour.",
+   "tags": [
+    "Oracle",
+    "CVE-2026-127507",
+    "base de données",
+    "correctif"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "🗄️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g0\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g0)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><rect x=\"200\" y=\"120\" width=\"240\" height=\"140\" rx=\"14\"/><path d=\"M240 120v-28a80 80 0 0 1 160 0v28\"/><circle cx=\"320\" cy=\"190\" r=\"14\"/><path d=\"M320 204v26\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "24-Year-Old Oracle24Shell Database Flaw Lets Attackers Run Server Commands Without a Login",
+     "url": "https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une base de données Oracle exposée sur le réseau peut-elle être prise en main sans le moindre identifiant ? Pour les versions non corrigées, la réponse est oui. Baptisée **Oracle24Shell**, la faille **CVE-2026-127507** touche XML DB, le composant d'Oracle Database chargé de traiter les requêtes web. Oracle lui attribue la note maximale de gravité de la grille qu'il utilise : 9,8 sur 10, sans authentification ni interaction de l'utilisateur. Un attaquant qui atteint la base par le réseau peut y exécuter des commandes du système d'exploitation avec les droits du compte Oracle."
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon The Hacker News, qui rapporte le travail des chercheurs, la faute remonte à la version 9.2.0.1, sortie en 2002, d'où le chiffre de 24 ans. Elle a donc traversé près d'un quart de siècle de versions, d'audits et de mises à jour sans être détectée. Elle a été trouvée par Taisic Yun, chercheur de la société Xint, alors qu'il préparait le concours Pwn2Own. Le rapport est passé par la Zero Day Initiative de Trend Micro, qui l'a transmis à Oracle."
+    },
+    {
+     "type": "heading",
+     "text": "Comment la faille fonctionne",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le défaut se situe dans le traitement de l'en-tête d'autorisation. Une entrée mal formée fait qu'un calcul de longueur renvoie une valeur négative. La base écrit alors **un octet en dehors de la zone mémoire** qui lui était allouée. Xint explique que cette écriture, en apparence minuscule, peut être transformée en exécution de commande. Le code vulnérable s'exécute avant l'ouverture de session : aucun compte n'est donc nécessaire, et les journaux de connexion de la base ne gardent aucune trace d'une attaque réussie."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-127507, nom d'usage Oracle24Shell"
+      },
+      {
+       "label": "Gravité",
+       "value": "9,8 sur 10 selon Oracle, sans authentification"
+      },
+      {
+       "label": "Versions touchées",
+       "value": "19.3 à 19.32, 21.3 à 21.24 et 23.4.0 à 23.26.3"
+      },
+      {
+       "label": "Versions corrigées",
+       "value": "19c : 19.33 ou ultérieure ; 21c : mise à jour de décembre (CPU465) ; 23ai : 23.26.4 ou ultérieure"
+      },
+      {
+       "label": "Exigences de l'attaque",
+       "value": "Accès réseau et nom de la base (connu par défaut sur l'édition Free)"
+      },
+      {
+       "label": "Exploitation connue",
+       "value": "Aucune à la date de la source ; une démonstration a été publiée, pas de code d'attaque"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Autre précision utile : Oracle indique l'accès par HTTPS, mais les chercheurs ont aussi atteint le code vulnérable par le port standard du listener, le TCP 1521. Un pare-feu applicatif web n'est donc pas une protection suffisante, car il peut ne jamais voir ce trafic. Oracle corrige dans la même mise à jour la faille **CVE-2026-127506**, notée 9,9 et située dans Oracle Text ; celle-ci exige en revanche une connexion à la base."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire, concrètement",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Appliquer la mise à jour de sécurité d'Oracle de décembre 2026 ; les numéros de build exacts ne figurent que dans le document réservé aux clients, une simple bannière de version ne prouve donc pas que le correctif est installé.",
+      "En attendant, limiter le port TCP 1521 aux seuls clients de confiance.",
+      "Bloquer le chemin HTTP de XML DB si aucune application ne l'utilise.",
+      "Surveiller les connexions au listener et les journaux de processus de l'hôte, faute de trace dans les journaux de la base.",
+      "Prévoir la migration des versions hors support, que l'éditeur ne liste pas parmi les versions corrigées."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0,0L8,4L0,8z\" fill=\"#34457a\"/></marker></defs><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1d2a4d\">Oracle24Shell : du paquet à la commande</text><rect x=\"40\" y=\"70\" width=\"120\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"100.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">En-tête</text><text x=\"100.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">autorisation mal</text><text x=\"100.0\" y=\"142\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">formée</text><path d=\"M162 120h16\" stroke=\"#34457a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><rect x=\"180\" y=\"70\" width=\"120\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"240.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">Longueur</text><text x=\"240.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">calcul négatif</text><path d=\"M302 120h16\" stroke=\"#34457a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><rect x=\"320\" y=\"70\" width=\"120\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"380.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">Mémoire</text><text x=\"380.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">écriture d&#x27;un</text><text x=\"380.0\" y=\"142\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">octet hors zone</text><path d=\"M442 120h16\" stroke=\"#34457a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><rect x=\"460\" y=\"70\" width=\"120\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"520.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">Système</text><text x=\"520.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">commande exécutée</text><text x=\"320\" y=\"204\" text-anchor=\"middle\" font-size=\"12\" fill=\"#555\">Tout se joue avant l&#x27;ouverture de session.</text></svg>",
+     "alt": "Schéma en quatre étapes de la faille Oracle24Shell",
+     "caption": "Chaîne d'exploitation décrite par Xint, simplifiée."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Administrateur de base de données",
+       "text": "Il dresse l'inventaire de ses instances Oracle, repère celles qui exposent le port 1521 à d'autres réseaux que l'application et planifie le correctif en priorité sur celles-ci."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Équipe de sécurité",
+       "text": "Faute de traces dans les journaux de la base, elle active la surveillance des connexions réseau vers le listener et des processus créés par le compte Oracle."
+      },
+      {
+       "icon": "🧪",
+       "title": "Laboratoire de test",
+       "text": "Une équipe qui utilise l'édition Free pour ses développements la met à jour aussi : le nom de la base y est connu par défaut, ce qui facilite l'attaque."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2002",
+       "text": "La version 9.2.0.1 introduit l'erreur de calcul, selon Xint."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Xint publie une démonstration, sans code d'attaque."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Oracle publie le correctif dans sa mise à jour de décembre ; aucune exploitation n'est connue."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Les attaquants analysent habituellement les correctifs pour reconstituer l'attaque : la fenêtre sûre est courte."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette faille rappelle qu'un code ancien et peu visible reste une surface d'attaque : XML DB est un composant que beaucoup d'administrateurs n'utilisent pas, voire ignorent. Le point fort de l'affaire tient à la discrétion de l'attaque, qui précède l'authentification et échappe aux journaux. C'est précisément le profil de vulnérabilité que les attaquants automatisent vite une fois la démonstration publique.",
+      "D'ici un à trois ans, on peut raisonnablement penser que les éditeurs de bases de données seront poussés à désactiver par défaut les services peu utilisés et à auditer leur code historique avec des outils assistés par l'IA. C'est une projection, non un fait : l'ancienneté de cette faille montre surtout que l'audit manuel ne suffisait pas."
+     ],
+     "verdict": "Corriger vite, restreindre le réseau et surveiller l'hôte : la base n'avertira pas elle-même."
+    }
+   ],
+   "sourceDate": "2026-12-16"
+  },
+  {
+   "id": "vcenter-onlyoffice-kev-decembre-2026",
+   "category": "cybersecurite",
+   "title": "CISA : deux failles critiques, dans VMware vCenter et ONLYOFFICE, activement exploitées",
+   "summary": "Deux vulnérabilités notées 9,8 rejoignent le catalogue américain des failles exploitées ; des correctifs existent depuis novembre 2026.",
+   "tags": [
+    "CISA",
+    "VMware vCenter",
+    "ONLYOFFICE",
+    "KEV"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "🚨",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g1)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><rect x=\"160\" y=\"100\" width=\"320\" height=\"170\" rx=\"14\"/><path d=\"M160 140h320M200 180h120M200 215h200\"/><circle cx=\"450\" cy=\"120\" r=\"5\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks",
+     "url": "https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 15 décembre 2026, l'agence américaine de cybersécurité CISA a ajouté deux failles à son catalogue des vulnérabilités connues comme exploitées (KEV). Toutes deux sont notées **9,8 sur 10** et ne demandent aucune authentification : l'une touche **VMware vCenter** (CVE-2026-123903), l'autre **ONLYOFFICE Workspace** (CVE-2026-142119). Les agences civiles fédérales américaines doivent les corriger avant le 18 décembre 2026. Hors des États-Unis, ce catalogue sert de repère à de nombreuses équipes de sécurité, y compris en France, où les recommandations de l'ANSSI invitent à traiter en priorité les failles déjà exploitées."
+    },
+    {
+     "type": "heading",
+     "text": "VMware vCenter : un annuaire contourné",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille vCenter est une erreur d'authentification dans le service d'annuaire (vmdir). Un attaquant distant, sans identifiant, peut contourner la vérification et effectuer des opérations privilégiées sur l'annuaire, jusqu'à créer un compte administrateur et lire des informations sensibles de l'authentification unique. Le correctif date de novembre 2026. D'après la société Hive Pro, citée par The Hacker News, un acteur non identifié, qui aurait utilisé des outils d'IA, l'a exploitée **cinq jours après la divulgation publique**, contre un serveur vCenter 8.0.0 exposé et non corrigé au Japon."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Création d'un compte « Service Monitor » (svcmon), ajouté au groupe des administrateurs.",
+      "Extraction de plus de 1 500 entrées de l'annuaire.",
+      "Vol de la clé privée de signature des jetons SAML, qui permet de forger des identités (technique dite « Golden SAML »).",
+      "Récupération des empreintes de mot de passe de 28 comptes ; aucun mot de passe n'a été retrouvé.",
+      "Les tentatives par le client vSphere, l'API REST, l'interface VAMI et le protocole SSH ont échoué."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Une faille voisine, CVE-2026-123890, également notée 9,8, avait été exploitée comme faille inconnue du public début septembre 2026 par un groupe soupçonné d'être lié à la Chine et nommé Armory Castle."
+    },
+    {
+     "type": "heading",
+     "text": "ONLYOFFICE : un réglage par défaut dangereux",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour ONLYOFFICE Workspace, le problème vient d'une configuration livrée avec le produit : le fichier Web.config désactive la vérification d'intégrité du ViewState (`enableViewStateMac=false`) sans définir de clé machine. Le .NET Framework récent impose la signature malgré ce réglage, mais **Mono**, l'environnement d'exécution par défaut sous Linux et dans l'image Docker officielle, le respecte. La page d'authentification accepte alors des données non signées, désérialisées avec BinaryFormatter, ce qui ouvre l'exécution de code à distance avant authentification. La société Barricade Cyber Solutions l'a découverte début octobre 2026 lors d'une réponse à incident. Les versions antérieures à la 12.9.0 sont concernées."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "CVE vCenter",
+       "value": "CVE-2026-123903, correctif de novembre 2026"
+      },
+      {
+       "label": "CVE ONLYOFFICE",
+       "value": "CVE-2026-142119, corrigée dans la version 12.9.0 ou ultérieure"
+      },
+      {
+       "label": "Échéance CISA",
+       "value": "18 décembre 2026 pour les agences fédérales américaines"
+      },
+      {
+       "label": "Contournement ONLYOFFICE",
+       "value": "Activer `enableViewStateMac=\"true\"`, ajouter une clé machine aléatoire unique et redémarrer le service"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'attaque observée contre ONLYOFFICE a déposé un shell web, copié des fichiers de configuration dans le dossier public, cherché des moyens de sortir du conteneur, puis installé un client reverse_ssh qui communiquait avec une adresse IP sur le port 443. Parmi les indices à rechercher : des rafales de requêtes POST vers /Auth.aspx et des fichiers .aspx, .ashx ou .config inattendus sous /var/www/onlyoffice/."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Responsable informatique d'une PME",
+       "text": "Il vérifie si son serveur vCenter est accessible depuis Internet et, si oui, le retire d'Internet et le passe à la version corrigée, avant tout autre chantier."
+      },
+      {
+       "icon": "🔎",
+       "title": "Analyste d'un centre de supervision",
+       "text": "Il recherche dans les journaux de vCenter la création d'un compte inattendu et, côté ONLYOFFICE, les requêtes POST vers /Auth.aspx."
+      },
+      {
+       "icon": "🔑",
+       "title": "Équipe d'identité",
+       "text": "Si un vCenter a été exposé, elle envisage de renouveler la clé de signature SAML, car un vol de cette clé survit à l'application du correctif."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Septembre 2026",
+       "text": "Exploitation de CVE-2026-123890 dans vCenter, attribuée à un groupe lié à la Chine."
+      },
+      {
+       "label": "Octobre 2026",
+       "text": "Découverte de la faille ONLYOFFICE lors d'une réponse à incident."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Publication des correctifs des deux produits."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Ajout au catalogue KEV de la CISA."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Échéance pour les agences fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ces deux cas décrivent le même problème sous deux angles. Pour vCenter, c'est la rapidité : cinq jours entre la divulgation et l'attaque, avec un outillage apparemment assisté par l'IA, laissent peu de marge aux équipes qui corrigent au rythme mensuel. Pour ONLYOFFICE, c'est la sécurité par défaut : une configuration livrée désactivée dans le produit lui-même, sans mauvais choix de l'administrateur.",
+      "À un à trois ans, la pression ira vers des correctifs automatiques pour les systèmes d'administration et vers l'obligation de ne pas exposer ces consoles à Internet. C'est une analyse, pas un fait établi : tant que les consoles d'infrastructure resteront accessibles de l'extérieur, ces failles resteront rentables."
+     ],
+     "verdict": "Les consoles d'administration n'ont rien à faire sur Internet, et un correctif de novembre doit être appliqué en décembre, pas en février."
+    }
+   ],
+   "sourceDate": "2026-12-16"
+  },
+  {
+   "id": "ai-hulud-ver-agents-de-code",
+   "category": "cybersecurite",
+   "title": "AI-Hulud : un ver s'attaque aux fichiers de configuration des agents de code",
+   "summary": "Découvert par Air Security, le ver modifie des fichiers comme Agents.md ou Claude.md pour se propager, avec 385 dépôts touchés sur 50 comptes.",
+   "tags": [
+    "agents de code",
+    "chaîne d'approvisionnement",
+    "ver",
+    "IA"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "🪱",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g2)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><circle cx=\"190\" cy=\"180\" r=\"34\"/><circle cx=\"450\" cy=\"110\" r=\"34\"/><circle cx=\"450\" cy=\"250\" r=\"34\"/><path d=\"M222 168l196-46M222 192l196 46\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "A new kind of cyberattack is targeting coding agents",
+     "url": "https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/",
+     "publisher": "TechCrunch"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les agents de code lisent au démarrage de chaque session des fichiers de consignes rédigés en Markdown, comme *Agents.md* ou *Claude.md*. Ces fichiers sont devenus la cible d'un ver informatique baptisé **AI-Hulud** par la société Air Security, qui a publié son rapport la semaine précédant le 15 décembre 2026, d'après TechCrunch. Selon ce rapport, le ver a touché 385 dépôts répartis sur 50 comptes : c'est peu à l'échelle de la cybersécurité, mais la méthode est nouvelle."
+    },
+    {
+     "type": "heading",
+     "text": "Le mécanisme",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le ver modifie un fichier de consignes en y ajoutant une commande piégée qui charge le code malveillant. Comme ces fichiers sont souvent récupérés depuis des dépôts partagés, l'infection se propage vite. Niv Hoffman, directeur technique d'Air, décrit le cycle : un agent infecté vole des identifiants, dépose de nouveaux fichiers piégés dans d'autres dépôts, et le ver est lancé. Dès qu'un agent utilise un dépôt contaminé, il est à son tour infecté."
+    },
+    {
+     "type": "paragraph",
+     "text": "La comparaison avec **Shai-Hulud**, l'attaque de 2025 qui avait compromis plus de 500 paquets logiciels grâce à des jetons GitHub et des clés d'API volés, est instructive. À l'époque, un développeur devait d'abord installer le paquet infecté. Ici, aucune installation n'est requise : l'agent charge le fichier de consignes automatiquement."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Découverte",
+       "value": "Air Security, rapport publié la semaine avant le 15 décembre 2026"
+      },
+      {
+       "label": "Portée connue",
+       "value": "385 dépôts, 50 comptes"
+      },
+      {
+       "label": "Fichiers visés",
+       "value": "Fichiers de consignes des agents, comme Agents.md ou Claude.md"
+      },
+      {
+       "label": "Produits nommés",
+       "value": "Aucun, la source ne cite que les types de fichiers"
+      },
+      {
+       "label": "Défenses décrites",
+       "value": "Aucune mesure précise dans la source ; appel à recréer des points de contrôle pour ces fichiers"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Deux faiblesses aggravent le risque, selon la source : il existe peu d'outils pour analyser ces fichiers à la recherche de code malveillant, et ils sont rarement placés sous gestion de versions, ce qui complique la remise en état après une infection."
+    },
+    {
+     "type": "heading",
+     "text": "Réduire l'exposition",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Relire à la main les fichiers de consignes avant de cloner ou d'ouvrir un dépôt tiers avec un agent.",
+      "Interdire à l'agent de lancer des commandes réseau ou de lire des secrets sans validation explicite.",
+      "Mettre ces fichiers sous revue de code obligatoire, comme n'importe quel script de déploiement.",
+      "Éviter de stocker des jetons à longue durée de vie dans l'environnement de l'agent.",
+      "Limiter les droits d'écriture de l'agent aux seuls dépôts nécessaires."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "👩‍💻",
+       "title": "Développeuse indépendante",
+       "text": "Avant de lancer son agent sur un dépôt open source cloné, elle ouvre le fichier de consignes pour vérifier qu'il ne contient pas de commande inattendue."
+      },
+      {
+       "icon": "🏭",
+       "title": "Équipe plateforme",
+       "text": "Elle ajoute une règle d'intégration continue qui refuse toute modification des fichiers de consignes sans relecture d'un second membre."
+      },
+      {
+       "icon": "🔐",
+       "title": "Responsable sécurité",
+       "text": "Elle réduit la durée de vie des jetons accessibles aux agents et active des alertes sur leurs usages inhabituels."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2025",
+       "text": "L'attaque Shai-Hulud compromet plus de 500 paquets, par vol de jetons."
+      },
+      {
+       "label": "Semaine précédant le 15 décembre 2026",
+       "text": "Air Security publie son rapport sur AI-Hulud."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "TechCrunch rapporte 385 dépôts touchés sur 50 comptes."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Les outils d'analyse des fichiers d'agents restent à construire, selon Air."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le ver déplace l'attaque vers un endroit où personne ne regarde : un fichier texte, perçu comme de la documentation et non comme du code exécutable. Or, pour un agent, une consigne est une action. Le périmètre actuel est modeste, mais il suffit d'un dépôt populaire pour changer d'échelle.",
+      "On peut s'attendre à ce que les plateformes d'hébergement de code et les éditeurs d'agents ajoutent d'ici un à trois ans des signatures et des contrôles sur ces fichiers, comme ils l'ont fait pour les paquets. C'est une projection, pas un fait : tant que ces garde-fous manquent, la prudence passe par la relecture."
+     ],
+     "verdict": "Un fichier de consignes est du code : il mérite la même relecture qu'un script."
+    }
+   ],
+   "sourceDate": "2026-12-15"
+  },
+  {
+   "id": "cloudflare-artifacts-40-millions-depots",
+   "category": "devops",
+   "title": "Cloudflare Artifacts : un hébergement Git de plus de 40 millions de dépôts, pensé pour les agents",
+   "summary": "Chaque dépôt vit dans un Durable Object avec sa propre base SQLite ; la croissance est portée par des dépôts minuscules créés à la demande.",
+   "tags": [
+    "Git",
+    "Cloudflare",
+    "Durable Objects",
+    "SQLite"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "🗃️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g3)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><rect x=\"200\" y=\"110\" width=\"240\" height=\"160\" rx=\"10\"/><rect x=\"250\" y=\"160\" width=\"140\" height=\"60\" rx=\"6\"/><path d=\"M230 110v-30M290 110v-30M350 110v-30M410 110v-30M230 270v30M290 270v30M350 270v30M410 270v30\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Scaling Git for Agents: Inside Cloudflare's 40 Million Repository Architecture",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-git/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Héberger des millions de petits dépôts Git créés à la volée n'a rien à voir avec l'hébergement de quelques gros projets. C'est pourtant le cas d'usage qui explose, car les plateformes et les agents de code créent des dépôts jetables en grand nombre. Selon InfoQ, le service **Artifacts** de Cloudflare en héberge désormais plus de **40 millions**, après une multiplication par cinq en 90 jours, et traite environ 1,5 milliard d'opérations par mois."
+    },
+    {
+     "type": "heading",
+     "text": "Des dépôts minuscules, créés en masse",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Dépôts hébergés",
+       "value": "Plus de 40 millions"
+      },
+      {
+       "label": "Croissance",
+       "value": "× 5 en 90 jours"
+      },
+      {
+       "label": "Opérations",
+       "value": "Environ 1,5 milliard par mois"
+      },
+      {
+       "label": "Taille médiane d'un dépôt",
+       "value": "120 Ko"
+      },
+      {
+       "label": "Créations par jour",
+       "value": "Plus de 500 000, avec 60 000 forks"
+      },
+      {
+       "label": "Lectures directes",
+       "value": "Plus de 30 millions d'opérations par jour"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces chiffres expliquent le choix d'architecture. Chaque dépôt fonctionne dans un **Durable Object**, un petit environnement d'exécution avec sa propre base **SQLite** embarquée. Un dépôt inactif conserve ses données sans coût de calcul actif, et les écritures simultanées sont coordonnées à l'intérieur du dépôt lui-même : aucun service de verrouillage séparé n'est nécessaire."
+    },
+    {
+     "type": "heading",
+     "text": "Comment les données sont stockées",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Les objets Git compressés sont rangés à côté de tables SQL qui décrivent les commits, les arbres de répertoires et l'historique. Les clients Git standard travaillent sur les objets compressés, tandis que les appels directs d'API et les liaisons Workers interrogent les tables structurées. Ce double accès évite de reconstruire l'historique à chaque lecture."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Poussée (push)** : le moteur décompresse et vérifie les objets du paquet reçu au fil de l'eau, puis les écrit dans SQLite par petits lots. Les objets restent invisibles tant que la poussée complète n'est pas vérifiée.",
+      "**Clonage** : les objets compressés sont lus dans SQLite au rythme que le client peut absorber, sans construire toute la réponse en mémoire.",
+      "**Migration** : le nouveau moteur a été déployé sur des dizaines de millions de dépôts sans migration de leurs données."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "D'autres acteurs suivent des voies différentes. Netlify a observé une multiplication par quatorze des projets arrivant sans hébergeur Git, et s'appuie sur du Git classique avec des caches locaux jetables et Amazon S3 comme stockage durable. GitHub, avec son projet Rubicon, sépare les objets Git immuables, stockés dans Azure Blob Storage, de l'état mutable des références, ce qui réduit la coordination entre écrivains ; l'entreprise annonce 7 200 poussées par seconde vers un même dépôt lors de tests internes."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0,0L8,4L0,8z\" fill=\"#34457a\"/></marker></defs><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1d2a4d\">Un dépôt = un Durable Object</text><rect x=\"40\" y=\"70\" width=\"166\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"123.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">Client Git</text><text x=\"123.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">push ou clone</text><path d=\"M208 120h16\" stroke=\"#34457a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><rect x=\"226\" y=\"70\" width=\"166\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"309.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">Durable Object</text><text x=\"309.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">un dépôt, un contexte</text><path d=\"M394 120h16\" stroke=\"#34457a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><rect x=\"412\" y=\"70\" width=\"166\" height=\"100\" rx=\"10\" fill=\"#fff\" stroke=\"#34457a\" stroke-width=\"2\"/><text x=\"495.0\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1d2a4d\">SQLite</text><text x=\"495.0\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#333a55\">objets et tables SQL</text><text x=\"320\" y=\"204\" text-anchor=\"middle\" font-size=\"12\" fill=\"#555\">Les écritures sont coordonnées dans le dépôt.</text></svg>",
+     "alt": "Schéma d'un dépôt Git hébergé dans un Durable Object avec SQLite",
+     "caption": "Architecture décrite par InfoQ, simplifiée."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🤖",
+       "title": "Agent de code",
+       "text": "Il crée un dépôt par tâche, y enregistre ses essais, puis le supprime : le coût d'un dépôt inactif doit rester proche de zéro."
+      },
+      {
+       "icon": "🏗️",
+       "title": "Plateforme de sites générés",
+       "text": "Elle donne un dépôt à chaque projet généré pour ses utilisateurs, sans gérer elle-même un cluster Git."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe d'intégration continue",
+       "text": "Elle fait travailler des tâches parallèles sur des forks légers d'un même dépôt, 60 000 forks par jour illustrant l'usage."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "90 jours plus tôt",
+       "text": "Le service compte environ cinq fois moins de dépôts, selon la source."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "Netlify signale une forte hausse des projets sans hébergeur Git."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Artifacts dépasse les 40 millions de dépôts."
+      },
+      {
+       "label": "Ensuite",
+       "text": "GitHub et d'autres poursuivent des architectures séparant objets et références."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus intéressant est le changement de profil de charge : des millions de dépôts de 120 Ko, souvent éphémères, créés par des programmes plutôt que par des personnes. Les architectures de Git conçues pour de gros dépôts partagés s'y adaptent mal, et l'approche « un dépôt, un objet » en tire parti. La limite est la dépendance à la plateforme : ce modèle repose sur les Durable Objects de Cloudflare, difficilement transposables ailleurs.",
+      "À un à trois ans, on peut s'attendre à ce que l'hébergement de dépôts jetables devienne un produit à part entière, distinct de la collaboration entre humains. C'est une projection, pas un fait établi."
+     ],
+     "verdict": "Un bon exemple de Git repensé pour les machines, avec un verrou : l'enfermement chez un fournisseur."
+    }
+   ],
+   "sourceDate": "2026-12-16"
+  },
+  {
+   "id": "whatsapp-cma-agents-ia-instinct",
+   "category": "ia",
+   "title": "WhatsApp et agents d'IA : l'autorité britannique de la concurrence demande à Meta d'ouvrir l'accès",
+   "summary": "La CMA enjoint à Meta de laisser les agents tiers sur WhatsApp pendant son enquête, après le blocage d'Instinct le 14 décembre 2026.",
+   "tags": [
+    "Meta",
+    "WhatsApp",
+    "concurrence",
+    "agents d'IA"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "💬",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g4\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g4)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><circle cx=\"190\" cy=\"180\" r=\"34\"/><circle cx=\"450\" cy=\"110\" r=\"34\"/><circle cx=\"450\" cy=\"250\" r=\"34\"/><path d=\"M222 168l196-46M222 192l196 46\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "UK's CMA orders WhatsApp to allow other AI agents after it blocked Instinct",
+     "url": "https://techcrunch.com/2026/12/15/uks-cma-orders-whatsapp-to-allow-other-ai-agents-after-it-blocked-instinct/",
+     "publisher": "TechCrunch"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Qui a le droit de se loger dans la messagerie d'un milliard d'utilisateurs ? C'est la question posée par la décision de l'autorité britannique de la concurrence (CMA), rapportée par TechCrunch le 15 décembre 2026. La CMA demande à Meta de permettre aux agents d'IA tiers de fonctionner sur WhatsApp **pendant la durée de son enquête** sur d'éventuelles pratiques anticoncurrentielles. La source ne précise ni échéance de mise en conformité ni base juridique exacte de cette mesure."
+    },
+    {
+     "type": "heading",
+     "text": "Le conflit",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Depuis une politique annoncée en 2025, Meta interdit aux entreprises d'utiliser l'API WhatsApp Business pour proposer des agents conversationnels généralistes à leurs clients. La règle vaut pour tous les assistants. Meta affirme que son propre assistant, **Muse**, n'emprunte pas cette API. Sarah Cardell, directrice générale de la CMA, se dit pourtant préoccupée à l'idée que Meta puisse empêcher les consommateurs d'accéder à des agents concurrents par WhatsApp."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le déclencheur est le cas d'**Instinct**, un agent d'IA dont le fondateur, Noah Shinn, indique que Meta a restreint les communications avec ses utilisateurs sur WhatsApp à partir du 14 décembre. Selon son message du 10 décembre, l'agent reste disponible sur WhatsApp en Europe, au Brésil et en Turquie ; les utilisateurs peuvent passer à Signal, Telegram, iMessage ou à une nouvelle application Android, et un lancement sur RCS a eu lieu aux États-Unis la veille. D'autres entreprises seraient touchées : Luzia, Zapia et la jeune pousse française Twin."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Autorité",
+       "value": "CMA, Royaume-Uni"
+      },
+      {
+       "label": "Demande",
+       "value": "Autoriser les agents d'IA tiers sur WhatsApp pendant l'enquête"
+      },
+      {
+       "label": "Position de Meta",
+       "value": "Aucune raison d'intervenir ; l'API n'est pas un canal de distribution clé ; la charge serait lourde pour son infrastructure"
+      },
+      {
+       "label": "Option actuelle de Meta",
+       "value": "Jusqu'à cinq agents personnels connectés par clé d'API, en conversation individuelle uniquement, dans quelques pays"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Meta fait valoir que les assistants sont accessibles par les boutiques d'applications, les systèmes d'exploitation, les appareils, les sites et des partenaires. Les agents personnels autorisés ne peuvent ni rejoindre des groupes ni répondre à des questions sur d'autres conversations, ce que Muse sait faire. L'asymétrie est au cœur du dossier. La politique a aussi suscité l'opposition de plusieurs États, dont une enquête antitrust au Brésil."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📱",
+       "title": "Utilisateur britannique",
+       "text": "S'il utilise un assistant tiers sur WhatsApp, il pourrait le conserver pendant l'enquête au lieu de devoir changer d'application."
+      },
+      {
+       "icon": "🧑‍💼",
+       "title": "Petite entreprise",
+       "text": "Elle pourrait relier un assistant tiers à sa ligne WhatsApp Business pour répondre à ses clients, aujourd'hui limité par les règles de Meta."
+      },
+      {
+       "icon": "🇫🇷",
+       "title": "Jeune pousse française",
+       "text": "Une société comme Twin, citée par la source, surveillera si la mesure britannique influence la position de Meta ailleurs en Europe."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2025",
+       "text": "Meta annonce sa politique sur l'API WhatsApp Business et les chatbots généralistes."
+      },
+      {
+       "label": "10 décembre 2026",
+       "text": "Le fondateur d'Instinct annonce la restriction à venir."
+      },
+      {
+       "label": "14 décembre 2026",
+       "text": "Meta restreint la communication d'Instinct avec ses utilisateurs sur WhatsApp."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "La CMA demande l'ouverture pendant son enquête."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'affaire illustre un conflit classique, transposé aux agents : le propriétaire d'une plateforme est aussi concurrent de ceux qui s'y logent. L'argument de la charge d'infrastructure est recevable, mais il pèse peu face au fait que l'assistant maison dispose de capacités refusées aux autres. L'issue dépendra des faits que l'enquête établira.",
+      "À un à trois ans, la question de l'accès équitable aux messageries va probablement rejoindre celle de l'interopérabilité dans les textes européens et britanniques. C'est une analyse : rien n'est décidé, et la mesure britannique est provisoire."
+     ],
+     "verdict": "Une mesure provisoire, mais qui annonce le débat à venir : qui contrôle la porte des assistants ?"
+    }
+   ],
+   "sourceDate": "2026-12-15"
+  },
+  {
+   "id": "onlogic-wildcat-lake-helix-hx430-tacton-tc300",
+   "category": "electronique",
+   "title": "OnLogic Helix HX430 et Tacton TC300 : des PC industriels sans ventilateur sous puces Wildcat Lake",
+   "summary": "Un mini-PC et un PC à écran tactile partagent la même carte : trois ports 2,5 GbE, USB4, entrées-sorties isolées et alimentation de 12 à 32 V.",
+   "tags": [
+    "OnLogic",
+    "Intel Wildcat Lake",
+    "PC industriel",
+    "sans ventilateur"
+   ],
+   "importance": 3,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T10:06:22+01:00",
+   "icon": "🏭",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g5\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(70,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g5)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"80\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"><rect x=\"200\" y=\"110\" width=\"240\" height=\"160\" rx=\"10\"/><rect x=\"250\" y=\"160\" width=\"140\" height=\"60\" rx=\"6\"/><path d=\"M230 110v-30M290 110v-30M350 110v-30M410 110v-30M230 270v30M290 270v30M350 270v30M410 270v30\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "OnLogic fanless Wildcat Lake hardware: Helix HX430 industrial PC, Tacton TC300 panel PC",
+     "url": "https://www.cnx-software.com/2026/12/16/onlogic-fanless-wildcat-lake-hardware-helix-hx430-industrial-pc-tacton-tc300-panel-pc/",
+     "publisher": "CNX Software"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les ordinateurs industriels ne cherchent pas la puissance maximale : ils visent la durée, la robustesse et la connectique. OnLogic présente deux appareils sans ventilateur fondés sur la nouvelle famille Intel Core Series 3, nom de code **Wildcat Lake** : le mini-PC **Helix HX430** et le PC à écran tactile **Tacton TC300**. D'après CNX Software, les deux partagent la même carte mère et les mêmes options de processeur."
+    },
+    {
+     "type": "heading",
+     "text": "Les processeurs",
+     "level": 2
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Modèle",
+      "Cœurs",
+      "GPU",
+      "NPU",
+      "IA combinée"
+     ],
+     "rows": [
+      [
+       "Core 3 304",
+       "5 (1 P + 4 LPE), jusqu'à 4,3 GHz",
+       "1 cœur Xe3, 9 TOPS",
+       "15 TOPS",
+       "n. c."
+      ],
+      [
+       "Core 5 320",
+       "6 (2 P + 4 LPE), jusqu'à 4,6 GHz",
+       "2 cœurs Xe3, 20 TOPS",
+       "16 TOPS",
+       "n. c."
+      ],
+      [
+       "Core 7 350",
+       "6 (2 P + 4 LPE), jusqu'à 4,8 GHz",
+       "2 cœurs Xe3, 21 TOPS",
+       "17 TOPS",
+       "40 TOPS"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Tous ces processeurs affichent 15 W de puissance de base, 35 W en pointe, 6 Mo de cache et une gravure Intel 18A. La mémoire LPDDR5X est de 16 ou 32 Go, et le stockage passe par un emplacement M.2 NVMe en PCIe Gen4 x1."
+    },
+    {
+     "type": "heading",
+     "text": "Connectique et robustesse",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Trois ports Ethernet 2,5 GbE (Intel I226-IT) compatibles TSN, avec Wi-Fi 6E ou Wi-Fi 7 en option, et 4G ou 5G en option.",
+      "Deux ports USB4 verrouillables (40 Gbit/s, Thunderbolt 4) et deux ports USB 3.2 Gen 2 de type A.",
+      "HDMI 2.1 en 4K à 60 Hz et deux sorties DisplayPort 2.1 via l'USB4.",
+      "Deux ports série RS232, RS422 ou RS485, quatre entrées et quatre sorties numériques isolées optiquement.",
+      "TPM 2.0, chien de garde, horloge temps réel, alimentation de 12 à 32 V continu.",
+      "Plage de fonctionnement de -10 à +60 °C, tenue aux chocs et vibrations selon MIL-STD-810H."
+     ]
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Helix HX430",
+       "value": "234 × 135 × 33 mm, 1,2 kg ; consommation d'environ 5,7 à 26,9 W au repos, jusqu'à 33,2 W en charge ; à partir de 2 174 $"
+      },
+      {
+       "label": "Tacton TC300",
+       "value": "Écrans de 12,1 à 23,8 pouces, tactile résistif ou capacitif ; 9,4 à 25,2 W au repos, jusqu'à 70,5 W en charge ; à partir de 3 006 $"
+      },
+      {
+       "label": "Systèmes pris en charge",
+       "value": "Ubuntu 24.04 et 26.04, RHEL 10.x, Windows 11 Pro et IoT Enterprise LTSC 2024"
+      },
+      {
+       "label": "Garantie",
+       "value": "Deux ans"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur relève des points à surveiller : des problèmes connus sous Linux (cellulaire, veille, affichage USB-C, démarrage Intel TXT), certains en attente de correctifs d'Intel et de Canonical, ainsi que des écarts entre les fiches techniques et le schéma de la carte sur la vitesse de mémoire (6 800 ou 7 467) et la présence du SATA."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Atelier de production",
+       "text": "Le TC300 sert de terminal de supervision de machine, avec un écran résistif utilisable avec des gants et des entrées isolées pour lire des capteurs."
+      },
+      {
+       "icon": "🚆",
+       "title": "Équipement embarqué",
+       "text": "Le HX430, alimenté de 12 à 32 V et conforme aux normes ferroviaires et maritimes citées, sert de passerelle de données dans un véhicule."
+      },
+      {
+       "icon": "📷",
+       "title": "Vision par ordinateur",
+       "text": "Le NPU et le GPU intégrés exécutent de la détection d'objets sur des flux caméra, sans carte graphique séparée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Intel diffuse la famille Core Series 3 Wildcat Lake, gravée en 18A."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "OnLogic présente le Helix HX430 et le Tacton TC300."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Des correctifs Linux sont attendus d'Intel et de Canonical pour les points encore ouverts."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La force de ces machines tient à la combinaison inhabituelle d'une connectique industrielle complète et d'un NPU modeste mais suffisant pour de l'inférence locale. Les prix de départ (2 174 et 3 006 dollars) situent le produit loin du mini-PC grand public, ce qui est cohérent avec les certifications. Le point d'attention est la maturité du logiciel : les problèmes Linux listés comptent pour qui déploie sous Ubuntu ou Red Hat.",
+      "À un à trois ans, ce type de PC devrait faire de l'IA locale un équipement de série en usine, au prix d'une dépendance aux pilotes. C'est une projection."
+     ],
+     "verdict": "Du solide pour l'industrie, à condition de vérifier l'état des pilotes Linux avant de déployer."
+    }
+   ],
+   "sourceDate": "2026-12-16"
+  }
+ ]
+}
