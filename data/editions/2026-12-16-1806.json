@@ -1,0 +1,844 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-16",
+ "generatedAt": "2026-12-16T18:06:36+01:00",
+ "title": "Tech : Julia et Redis visés par des attaques de chaîne d'approvisionnement, faille SAP exploitée, Gemini Titanium et openpilot 1.0",
+ "summary": "Les secrets des systèmes de CI sont à nouveau la cible : Julia et Redis subissent des intrusions, tandis que des attaquants exploitent une faille d'authentification de score 10 dans SAP NetWeaver. Côté IA, Google présente Gemini Titanium pour la cyberdéfense et comma.ai publie openpilot 1.0.",
+ "highlights": [
+  "Julia : quatre clés AWS et deux jetons PyPI volés lors d'une seconde compromission de la CI, sans artefact falsifié constaté.",
+  "SAP NetWeaver : la faille CVE-2026-120017 (score 10) est exploitée environ un mois après son correctif.",
+  "Redis : deux comptes GitHub détournés pour viser la clé de signature des paquets Linux.",
+  "Gemini Titanium : un modèle de cyberdéfense réservé à des partenaires vérifiés, aux résultats annoncés par Google.",
+  "openpilot 1.0 : un modèle de conduite de bout en bout pour 335 voitures compatibles."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "julia-ci-piratee-cles-aws-pypi",
+   "category": "cybersecurite",
+   "title": "Julia : l'infrastructure d'intégration continue piratée pour la seconde fois, des clés AWS et des jetons PyPI dérobés",
+   "summary": "Le projet du langage Julia révèle le vol de quatre clés AWS, de deux jetons PyPI et d'autres secrets dans ses systèmes de CI, un second incident après celui de mai. Aucun artefact falsifié n'a été trouvé.",
+   "tags": [
+    "supply chain",
+    "CI/CD",
+    "Julia",
+    "AWS",
+    "secrets"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-16",
+   "icon": "🧪",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(215 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g1)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70 L440 115 V190 C440 250 390 290 320 315 C250 290 200 250 200 190 V115 Z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"/><path d=\"M270 190 L305 225 L375 150\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens",
+     "url": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiSHqJ0jdjxMRu4XuG_ZuD3aYntaHlWX1Hr1r7T2bGzP1FY4_ajG9ErsDPdKarGoz3wKTVsniEiPxJ3_CzerwtSF4lfDJrwHiTHKW_p5Pplu4O0SXn2PtBlMTXG8ThJ9QuhYXhZ3jRkPrdCm3NE2jR35EK8GSy7ka3LvGCKd2p-H2kYFhZSr994rc0k2Wg/s1600/julia.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la compromission de la CI du langage Julia",
+    "credit": "thehackernews.com"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les mainteneurs du langage de programmation Julia ont reconnu une nouvelle compromission des systèmes d'intégration continue (CI) qui construisent et distribuent le langage. Des secrets encore valides y ont été volés : quatre clés d'accès AWS, deux jetons de publication PyPI, une clé de déploiement SSH, une clé d'accès Cloudflare R2 et plusieurs autres éléments sensibles. Il s'agit du deuxième incident de ce type pour le projet cette année, ce qui en fait un cas d'école de la difficulté à purger complètement des secrets après une première brèche."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'intrusion a été découverte de façon indirecte. L'équipe de sécurité de l'entreprise turbopuffer a signalé qu'un utilisateur IAM rattaché au compte AWS de Julia avait tenté d'accéder à ses systèmes. Cet utilisateur ne servait qu'à tester des scripts de CI. Dans un dépôt, une copie de la clé qui scelle les secrets de la CI de Julia avait été enregistrée par mégarde. Cette clé avait déjà été exposée lors de l'incident de mai, puis réutilisée pour protéger des secrets à l'échelle de l'écosystème, « dans la fausse impression » que ces clés étaient indépendantes, selon l'avis publié par le projet. Elle a de nouveau fuité, cette fois dans la sortie d'un dépôt de benchmarks de SciML."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui a été volé, et ce qui a été utilisé"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**4 clés IAM AWS** : les journaux CloudTrail montrent entre 154 et 205 appels d'API tentés avec chacune, surtout pour collecter des données ou lancer de l'inférence sur AWS Bedrock. La quasi-totalité a échoué.",
+      "**2 jetons PyPI** pour les paquets enzyme-ad et enzyme-jax : les journaux indiquent qu'ils n'ont jamais été utilisés et PyPI ne signale aucune activité suspecte.",
+      "**1 clé de déploiement SSH** : utilisée pour créer des branches avec des scripts GitHub Actions dans le dépôt SciMLBenchmarksOutput et pour tenter une élévation de privilèges, qui aurait échoué. Le jeton d'envoi Codecov du dépôt a bien été dérobé.",
+      "**1 clé d'accès Cloudflare R2** : elle pouvait en théorie écraser des artefacts. Les journaux ne permettent pas de savoir si cela a été tenté, mais la comparaison avec le stockage S3 amont n'a révélé aucune différence, et Julia vérifie les artefacts téléchargés par un hachage d'arborescence.",
+      "**1 clé HLL des serveurs de paquets** : elle sert à hacher les adresses IP dans les journaux ; elle permet de vérifier une correspondance, pas d'inverser le hachage.",
+      "Des **journaux d'accès** des serveurs de paquets (adresses IP et statistiques d'usage des 30 derniers jours) ont pu être exfiltrés : l'équipe juge cela peu probable mais ne peut pas l'exclure."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'avis précise que l'attaquant a aussi récupéré des secrets déjà révoqués et tenté d'utiliser un jeton JuliaHub expiré. La date du début de l'accès malveillant n'est pas connue."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"36\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2433\">Comment une clé a servi deux fois</text><rect x=\"20\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"84\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Mai 2026</text><text x=\"84\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">1re compromission</text><text x=\"84\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">: clé de</text><text x=\"84\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">scellement exposée</text><path d=\"M152 145 H174 M166 138 L174 145 L166 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"178\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"241\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Juin–juillet</text><text x=\"241\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Rotation des</text><text x=\"241\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">secrets de</text><text x=\"241\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">signature</text><path d=\"M309 145 H331 M324 138 L331 145 L324 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"335\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"399\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Réutilisation</text><text x=\"399\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Même clé pour</text><text x=\"399\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">d&#x27;autres secrets</text><path d=\"M466 145 H488 M482 138 L488 145 L482 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"492\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"556\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Décembre</text><text x=\"556\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Fuite dans un</text><text x=\"556\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">dépôt de</text><text x=\"556\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">benchmarks</text></svg>",
+     "alt": "Chronologie en quatre étapes montrant comment une même clé de scellement a été exposée en mai puis de nouveau en décembre.",
+     "caption": "Une clé exposée en mai, réutilisée dans l'écosystème, puis divulguée de nouveau : le schéma de l'incident selon l'avis du projet."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Constats et mesures prises"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les mainteneurs affirment n'avoir trouvé ni artefact falsifié ni version Python malveillante, et aucune trace d'un usage du jeton Codecov pour fausser des rapports de couverture. Les secrets compromis ont été révoqués et les utilisateurs n'ont, selon eux, aucune action à mener. Une clé de signature GPG a été révoquée et Apple a été sollicitée pour révoquer un certificat de signature de code, tous deux hérités de la CI de base. Conséquence pratique : d'anciennes versions de Julia peuvent échouer aux vérifications de signature, et certains systèmes d'exploitation peuvent refuser de les lancer selon leurs réglages. Il est recommandé de passer aux versions 1.13.5 ou 1.10.14, signées avec des clés non touchées."
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur l'origine de l'attaque, l'article indique que l'objectif apparent était d'élever les accès pour exécuter de l'inférence d'IA sur AWS Bedrock, via des adresses IP tournantes qui semblent provenir de routeurs domestiques compromis. Les scripts GitHub Actions utilisés ressemblent à ceux d'une campagne précédente, assistée par IA et restée sans succès contre la CI hébergée du projet ; l'équipe pense que l'acteur est le même, ou qu'il partage les mêmes outils. L'intrus de mai, lui, était un chercheur en sécurité connu et coopératif, ce qui n'est pas le cas ici. Le projet veut abandonner les jetons d'API à longue durée de vie et demande aux fournisseurs de prendre en charge la fédération d'identité de charge de travail OIDC, l'authentification par clé publique ou des points de révocation."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧰",
+       "title": "Équipe plateforme",
+       "text": "Inventorier les secrets de CI, vérifier qu'aucune clé « de test » n'a de droits sur l'environnement de production et supprimer ceux qui ne servent plus."
+      },
+      {
+       "icon": "🔑",
+       "title": "Mainteneur open source",
+       "text": "Remplacer les jetons de publication durables par une publication de confiance (OIDC) afin qu'un secret volé n'ouvre plus l'accès à un registre."
+      },
+      {
+       "icon": "📦",
+       "title": "Équipe qui utilise Julia",
+       "text": "Passer aux versions 1.13.5 ou 1.10.14 et vérifier que les outils de contrôle de signature ne bloquent pas d'anciennes installations."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mai 2026",
+       "text": "Premier incident : une clé de scellement des secrets de CI est exposée."
+      },
+      {
+       "label": "11 juin 2026",
+       "text": "Divulgation de l'incident, arrêt de tous les services de CI."
+      },
+      {
+       "label": "3 juillet 2026",
+       "text": "Tous les secrets de signature ont fait l'objet d'une rotation."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Nouvelle compromission révélée, versions 1.13.5 et 1.10.14 recommandées."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus instructif dans ce dossier n'est pas l'ampleur du vol, plutôt limité en conséquences, mais la cause : une clé de « scellement » considérée comme jetable a fini par protéger des secrets sans rapport. Les rotations après incident échouent souvent sur ce point précis, la dépendance cachée entre secrets. La transparence du projet, qui détaille chaque clé et ce qu'on peut en prouver, est un modèle à suivre.",
+      "À un à trois ans, l'enjeu sera de réduire la valeur d'un secret volé : des jetons très courts, liés à l'identité du dépôt et du flux de travail, rendent ce type de campagne beaucoup moins rentable, même quand les attaquants s'appuient sur des outils d'IA."
+     ],
+     "verdict": "Un secret durable dans une CI finit par fuiter ; la bonne réponse est de ne plus en avoir."
+    }
+   ]
+  },
+  {
+   "id": "sap-netweaver-saml-cvss-10-exploitee",
+   "category": "cybersecurite",
+   "title": "SAP NetWeaver : une faille d'authentification de score 10 exploitée un mois après le correctif",
+   "summary": "La faille CVE-2026-120017 permet de se connecter à SAP NetWeaver AS ABAP sous n'importe quel compte en forgeant une réponse SAML non signée. Onapsis observe des attaques depuis la deuxième semaine de décembre.",
+   "tags": [
+    "SAP",
+    "SAML",
+    "CVE-2026-120017",
+    "exploitation",
+    "ERP"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-16",
+   "icon": "🏭",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(215 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g2)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70 L440 115 V190 C440 250 390 290 320 315 C250 290 200 250 200 190 V115 Z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".95\"/><path d=\"M270 190 L305 225 L375 150\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Hackers Exploit CVSS 10.0 SAP NetWeaver Flaw to Target Privileged Accounts",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-sap-netweaver.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg9uSxZETlJKJ4XxQSsAbyIv5p9LBD_-Q3iB4kAzNlbUrhBRDHIhFwRRDNGY84Z2TwDWdpgfuM4SD3QnTwzfSH4kAt0lWcjW4txdffoyBbEX0PIllTIf5TJzgaIravdzyIHN2NLrU3g9Bz-Gvmj9DYyOYsm2iTWZxT-HIElJ3Aa_h4JTUeA0eHTWwvLT8fe/s1600/sap-flaw.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la faille SAP NetWeaver",
+    "credit": "thehackernews.com"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un correctif publié en novembre n'a pas suffi à protéger tout le monde : des attaquants exploitent désormais activement une faille critique de SAP NetWeaver AS ABAP et d'ABAP Platform. Référencée CVE-2026-120017 et notée 10 sur 10 au barème CVSS, elle touche le fournisseur de service SAML 2.0 et permet de contourner l'authentification. Pour les entreprises qui font tourner leur gestion financière, leurs achats ou leur paie sur SAP, c'est le type de vulnérabilité qui impose d'agir sans attendre la prochaine fenêtre de maintenance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le mécanisme de la faille"
+    },
+    {
+     "type": "paragraph",
+     "text": "La cause est simple à énoncer : le système ne vérifie pas la signature des assertions SAML qu'il reçoit. SAML est le protocole qui permet à un annuaire d'identité de dire à une application « cet utilisateur est bien authentifié ». Si la signature n'est pas contrôlée, n'importe qui peut fabriquer une telle affirmation. L'attaquant n'a besoin d'aucun compte : il lui faut seulement accéder au service de consommation d'assertions (ACS), ou à un service ICF où SAML 2.0 est activé comme mode de connexion, et connaître le nom d'un utilisateur existant. Il peut alors se connecter sous cette identité, y compris un compte privilégié, avec à la clé une compromission complète du système et potentiellement des systèmes connectés. L'article précise que la faille se manifeste « sous certaines configurations » et ne liste pas de versions affectées."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"36\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2433\">Déroulé observé par Onapsis</text><rect x=\"20\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"84\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">1. Métadonnées</text><text x=\"84\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Téléchargement du</text><text x=\"84\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">descripteur SAML</text><text x=\"84\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">du service</text><path d=\"M152 145 H174 M166 138 L174 145 L166 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"178\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"241\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">2. Fiori</text><text x=\"241\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Requête de la page</text><text x=\"241\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">de lancement pour</text><text x=\"241\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">le même client</text><path d=\"M309 145 H331 M324 138 L331 145 L324 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"335\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"399\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">3. Réponses forgées</text><text x=\"399\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Envois rapprochés</text><text x=\"399\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">non signés vers</text><text x=\"399\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">l&#x27;ACS</text><path d=\"M466 145 H488 M482 138 L488 145 L482 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"492\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"556\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">4. Comptes cibles</text><text x=\"556\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">DDIC, SAP* et</text><text x=\"556\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">autres comptes</text><text x=\"556\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">privilégiés</text></svg>",
+     "alt": "Quatre étapes de l'attaque contre SAP NetWeaver, du téléchargement des métadonnées à l'usurpation de comptes privilégiés.",
+     "caption": "La séquence d'attaque décrite par Onapsis, de la reconnaissance à l'usurpation de comptes privilégiés."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qu'ont observé les chercheurs"
+    },
+    {
+     "type": "paragraph",
+     "text": "La société de sécurité Onapsis a détecté les premières exploitations durant la deuxième semaine de décembre 2026, soit environ un mois après la correction, publiée en novembre lors du cycle mensuel de correctifs de SAP. Aucun code d'exploitation public n'existe : les attaquants se servent de leurs propres outils automatisés, avec des chaînes d'identification (user agents) conçues pour l'occasion. La séquence est la suivante : récupération des métadonnées du fournisseur de service SAML sur /sap/saml2/sp/metadata, requête de la page de lancement Fiori sur /sap/bc/ui2/flp pour le même client, puis envoi, en succession rapide, de réponses SAML forgées et non signées vers /sap/saml2/sp/acs/<client>, en visant des comptes standard très privilégiés comme DDIC et SAP*."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que vérifier dès maintenant"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Appliquer le correctif SAP publié en novembre (l'article ne donne pas le numéro de la note de sécurité : le consulter sur le portail officiel de SAP).",
+      "Chercher des rafales de requêtes POST contenant un paramètre SAMLResponse vers l'ACS ou tout service ICF.",
+      "Examiner les connexions réussies des comptes DDIC, SAP* et autres comptes privilégiés.",
+      "Rechercher la création d'utilisateurs, des changements de rôles ou d'autorisations, et des appels RFC ou de services web inattendus effectués avec des identités usurpées."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Onapsis rappelle que cette alerte survient peu après une autre exploitation confirmée sur SAP : CVE-2025-42884 (score 6,5), qui touche NetWeaver Enterprise Portal, constatée moins d'un mois plus tôt."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛡️",
+       "title": "Responsable sécurité d'un grand groupe",
+       "text": "Vérifier si SAML est activé sur les systèmes ABAP exposés, confirmer le correctif de novembre et revoir les connexions des comptes privilégiés depuis début décembre."
+      },
+      {
+       "icon": "🔍",
+       "title": "Équipe de détection (SOC)",
+       "text": "Créer une règle sur les rafales de POST SAMLResponse et sur les connexions DDIC ou SAP* depuis des adresses inhabituelles."
+      },
+      {
+       "icon": "🌐",
+       "title": "Administrateur d'un portail partenaires",
+       "text": "Réduire l'exposition à Internet des services ICF et placer l'accès derrière un contrôle réseau, en attendant d'avoir confirmé le correctif."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2026",
+       "text": "SAP publie le correctif lors de son cycle mensuel."
+      },
+      {
+       "label": "Deuxième semaine de décembre 2026",
+       "text": "Onapsis détecte les premières exploitations actives."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Publication de l'analyse et des indicateurs de détection."
+      },
+      {
+       "label": "Suite",
+       "text": "Les entreprises restées non corrigées restent exposées tant que le correctif n'est pas appliqué."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le délai d'un mois entre correctif et exploitation est devenu la norme, y compris pour des cibles réputées lourdes à maintenir comme les ERP. Les systèmes SAP s'arrêtent difficilement, ce qui pousse à reporter les mises à jour, et c'est précisément ce report que les attaquants misent. Ici, l'absence d'exploit public n'a rien changé : des outils automatisés maison suffisent.",
+      "À court terme, on peut s'attendre à voir davantage de campagnes sur l'authentification fédérée, un maillon commun à de nombreux produits. Cela devrait pousser à contrôler plus systématiquement les signatures et à segmenter l'accès aux services SAML, formulé ici comme une hypothèse de notre part."
+     ],
+     "verdict": "Un score de 10 et une exploitation active : le correctif de novembre est à traiter comme une urgence."
+    }
+   ]
+  },
+  {
+   "id": "artex-outils-ia-attaque-dette-technique",
+   "category": "cybersecurite",
+   "title": "ARTEX et ses copies : des outils d'attaque pilotés par IA mettent la dette technique à l'épreuve",
+   "summary": "Selon Krebs on Security, des plateformes d'intrusion autonomes, faciles à utiliser, alimentent une vague de brèches et de pannes. Le FBI alerte, et des chercheurs estiment que 5 à 10 % des cibles d'ARTEX sont compromises.",
+   "tags": [
+    "IA offensive",
+    "ARTEX",
+    "dette technique",
+    "FBI",
+    "intrusion"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-15",
+   "icon": "🤖",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(215 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g3)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".9\"><path d=\"M170 250 L320 120 L470 250 M170 250 H470 M320 120 V250\"/></g><g fill=\"#fff\"><circle cx=\"170\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"120\" r=\"26\"/><circle cx=\"470\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"250\" r=\"16\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "AI Attack Tools are Making Margin Calls on Tech Debt",
+     "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
+     "publisher": "Krebs on Security"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le journaliste spécialisé Brian Krebs décrit, dans une analyse publiée le 15 décembre 2026, une accélération marquée des brèches et des pannes dans des entreprises et des administrations américaines. Leur point commun : des plateformes d'attaque pilotées par intelligence artificielle, simples à prendre en main, qui automatisent la découverte puis l'exploitation de faiblesses déjà connues. Le propos n'est pas celui de failles exotiques, mais d'une dette technique, c'est-à-dire de l'accumulation de configurations négligées, d'identifiants exposés et de systèmes non corrigés, dont la facture arrive plus vite quand l'attaquant ne se fatigue jamais."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Des outils à la portée de tous"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le nom qui revient est ARTEX, un outil de test d'intrusion autonome fondé sur l'IA, publié sur GitHub en juillet 2026. Son auteur l'a retiré en octobre après des articles de presse sur des intrusions, mais des copies circulaient déjà : CyberStrikeAI et Cairn en font partie. Ces plateformes demandent peu de compétences techniques, surtout des comptes chez des fournisseurs de modèles de langage ; l'article note que des modèles chinois, dotés de moins de garde-fous, jouent un rôle. Les tactiques sont classiques : pulvérisation de mots de passe, attaques par force brute, exploitation de systèmes non corrigés et recherche de clés d'API laissées dans du code public."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le FBI a publié via l'IC3 une alerte (PSA 261205) sur un pic d'attaques liées à ARTEX. Elle précise que les outils visent surtout des systèmes périphériques : portails de partenaires et de fournisseurs, services pour mobiles, applications d'employés, services hérités et intégrations tierces."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que disent les chiffres et les chercheurs"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Hunt Intelligence** suit près de 12 000 adresses IP distinctes liées à des plateformes ARTEX actives sur 30 jours ; son directeur Chris Ueland estime que 5 à 10 % des cibles sont compromises.",
+      "**Huntress** (rapport du 7 décembre 2026) décrit un incident où un agent a lancé plus de 270 commandes en moins d'une heure, dont 82 en dix minutes.",
+      "**Infrawatch** (11 décembre) : un acteur sinophone utilisant ARTEX a installé des web shells sur 81 serveurs de l'administration américaine en moins de 13 heures, en exploitant CVE-2026-142748, corrigée par Microsoft 24 heures plus tôt.",
+      "**Censys** a recensé près de 1,5 million de serveurs Microsoft exposés vulnérables ; au lendemain du correctif, seul un faible pourcentage à un chiffre des serveurs qui indiquent leur version était à jour.",
+      "**NorForge** (Snorre Fagerland) a trouvé fin octobre des panneaux de contrôle Cairn ouverts, où les agents partageaient leurs trouvailles sur un « tableau noir » interne."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"36\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2433\">De la faille connue à la brèche</text><rect x=\"20\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"84\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Scan</text><text x=\"84\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Recherche</text><text x=\"84\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">d&#x27;identifiants et</text><text x=\"84\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">de services</text><text x=\"84\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">exposés</text><path d=\"M152 145 H174 M166 138 L174 145 L166 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"178\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"241\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Essai massif</text><text x=\"241\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Mots de passe,</text><text x=\"241\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">force brute,</text><text x=\"241\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">correctifs</text><text x=\"241\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">manquants</text><path d=\"M309 145 H331 M324 138 L331 145 L324 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"335\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"399\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Prise en main</text><text x=\"399\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Web shell,</text><text x=\"399\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">élévation de</text><text x=\"399\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">privilèges</text><path d=\"M466 145 H488 M482 138 L488 145 L482 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"492\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(175 55% 92%)\" stroke=\"hsl(175 55% 38%)\" stroke-width=\"2\"/><text x=\"556\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Rebond</text><text x=\"556\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Intégrations</text><text x=\"556\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">tierces, portails</text><text x=\"556\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">partenaires</text></svg>",
+     "alt": "Quatre étapes d'une attaque automatisée : scan, essai massif, prise en main, rebond.",
+     "caption": "Schéma simplifié du mode opératoire décrit dans l'analyse, sans outil ni charge spécifique."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les réponses suggérées"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les experts cités recommandent de détecter des comportements plutôt que des indicateurs de compromission : rafales d'activité, vitesse, tentatives de connexion répétées. Huntress conseille de surveiller les pics d'activité des comptes, la désactivation d'outils de sécurité et le trafic sortant inhabituel. Réduire la surface exposée est l'autre axe : une directive de la Maison-Blanche (NSPM-19, 11 décembre 2026) demande aux agences de retirer toute exposition à Internet qui n'est pas nécessaire. L'article note enfin que les sociétés de réponse à incident sont débordées, et que la banque centrale de Nouvelle-Zélande a mis son site hors ligne par précaution. Ces éléments proviennent d'une seule analyse, qui cite des acteurs de la sécurité parfois commerciaux : les ordres de grandeur sont à prendre avec prudence."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔎",
+       "title": "Équipe de sécurité",
+       "text": "Inventorier portails partenaires, applications mobiles et services hérités exposés, puis fermer ou protéger ceux qui ne sont plus utiles."
+      },
+      {
+       "icon": "🔁",
+       "title": "Responsable des correctifs",
+       "text": "Raccourcir le délai d'application des correctifs sur les systèmes exposés à Internet : l'attaque peut survenir dans les 24 heures."
+      },
+      {
+       "icon": "📈",
+       "title": "Direction informatique",
+       "text": "Suivre des indicateurs de comportement (rafales de connexions, commandes en série) plutôt que de se reposer sur des listes d'indicateurs figées."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "ARTEX est publié sur GitHub."
+      },
+      {
+       "label": "Octobre 2026",
+       "text": "Retrait par son auteur après des reportages ; les copies subsistent."
+      },
+      {
+       "label": "7–11 décembre 2026",
+       "text": "Rapports de Huntress et d'Infrawatch, alerte du FBI, directive NSPM-19."
+      },
+      {
+       "label": "2027",
+       "text": "Si la tendance se confirme, les délais entre correctif et exploitation continueront de raccourcir."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée forte de l'analyse est que l'IA ne crée pas de nouvelle catégorie de faille ; elle supprime le facteur limitant de l'attaquant, le temps humain. Ce que l'on tolérait parce que « personne n'aura le temps de tout essayer » devient exploitable à grande échelle. C'est une mauvaise nouvelle pour les périphéries oubliées, c'est-à-dire les portails partenaires et les intégrations.",
+      "À un à trois ans, la parade passera moins par de nouveaux produits que par une hygiène d'exposition et de correctifs plus stricte, et par une détection fondée sur la vitesse et le comportement. C'est notre lecture de l'article, non un fait établi."
+     ],
+     "verdict": "La dette technique se paie désormais comptant, et plus vite que prévu."
+    }
+   ]
+  },
+  {
+   "id": "redis-comptes-github-pirates-cle-signature",
+   "category": "devops",
+   "title": "Redis : deux comptes GitHub d'ingénieurs détournés pour viser la clé de signature des paquets Linux",
+   "summary": "Un attaquant a poussé 27 commits dans neuf dépôts Redis en quinze minutes pour tenter de dérober des secrets, dont la clé qui signe les paquets APT. Aucune version piégée n'a été constatée à ce stade.",
+   "tags": [
+    "supply chain",
+    "GitHub Actions",
+    "Redis",
+    "signature",
+    "CI/CD"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-16",
+   "icon": "🗝️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g4\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(200 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g4)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".9\"><path d=\"M170 250 L320 120 L470 250 M170 250 H470 M320 120 V250\"/></g><g fill=\"#fff\"><circle cx=\"170\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"120\" r=\"26\"/><circle cx=\"470\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"250\" r=\"16\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key",
+     "url": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiGpmyzpZyNcGiLDkBYMkaN6kEH9F7bV9PVlaW5qnR2uEbzAVM35yelmO4WLp3HLTXSQcP7WYtQ0F0FWClLQMJBTW3Seqgd2dnIw6CbAFF6UGeuLj8NR6TbhWi7QNhzAkdscYsqeHg_BXe8fHGr7RB5zW8Pz1MeKINdNSobhcv-v-wCz9ALAhX1QwWsDpQ/s1600/redis-breach.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur le détournement de comptes Redis",
+    "credit": "thehackernews.com"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Après HashiCorp le 5 décembre et bex le lendemain, c'est au tour de Redis. Un lundi, un attaquant a utilisé les comptes GitHub de deux ingénieurs de l'éditeur pour pousser des workflows de vidage de secrets dans neuf dépôts, selon deux sociétés de sécurité. Deux de ces workflows visaient la partie du système de build qui détient la clé de signature des paquets Linux. Au moment de l'article, aucune version altérée n'avait été identifiée et Redis n'avait pas commenté publiquement."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Comment l'attaque a été montée"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après l'analyse de StepSecurity, qui a reconstitué la chronologie à partir des traces publiques de GitHub, l'outil de test de charge memtier_benchmark, publié le 8 décembre, exécutait une tâche de signature dans un environnement nommé « Build ». Cet environnement chargeait la clé privée des index APT de packages.redis.io, mais ne limitait ni les branches autorisées à l'utiliser ni ne demandait d'approbation : une tâche lancée depuis une branche jetable pouvait donc l'appeler. L'attaquant a poussé 27 commits en environ 15 minutes : une sonde inoffensive et 26 workflows de vidage de secrets. Ces derniers affichaient les secrets dans des journaux de build publics, encodés en hexadécimal pour échapper au masquage de GitHub, ou les réécrivaient dans les dépôts. Aucun n'envoyait de données vers un serveur externe."
+    },
+    {
+     "type": "paragraph",
+     "text": "Copier la clé ne suffirait pas à diffuser un faux paquet : il faudrait aussi un accès en écriture au stockage du dépôt. Comment les comptes ont été pris n'est pas public."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui a pu être exposé"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Des clés Amazon Web Services.",
+      "Deux clés privées d'applications GitHub.",
+      "Un jeton de publication de la bibliothèque jsonpath_rs.",
+      "Des jetons OpenAI et Claude Code.",
+      "Éventuellement la clé de signature des paquets : seuls les journaux d'audit de Redis permettraient de le dire."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon Aikido Security, à l'origine de la divulgation, ces secrets doivent être considérés comme aux mains de l'attaquant tant que Redis n'a pas annoncé leur rotation. Dans le fournisseur Terraform de Redis Cloud, un second compte a recréé trois fois la même branche et un push de tag a lancé la publication de la version 2.21.0 pendant la fenêtre d'attaque ; la revue de cette version n'a rien révélé d'anormal, mais l'auteur du tag est inconnu."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"36\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2433\">Pourquoi la clé était atteignable</text><rect x=\"20\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(160 55% 92%)\" stroke=\"hsl(160 55% 38%)\" stroke-width=\"2\"/><text x=\"84\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Compte détourné</text><text x=\"84\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Un ingénieur</text><text x=\"84\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Redis, accès au</text><text x=\"84\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">dépôt</text><path d=\"M152 145 H174 M166 138 L174 145 L166 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"178\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(160 55% 92%)\" stroke=\"hsl(160 55% 38%)\" stroke-width=\"2\"/><text x=\"241\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Branche jetable</text><text x=\"241\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Un workflow est</text><text x=\"241\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">poussé sans revue</text><path d=\"M309 145 H331 M324 138 L331 145 L324 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"335\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(160 55% 92%)\" stroke=\"hsl(160 55% 38%)\" stroke-width=\"2\"/><text x=\"399\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Environnement Build</text><text x=\"399\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Aucune restriction</text><text x=\"399\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">de branche ni</text><text x=\"399\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">approbation</text><path d=\"M466 145 H488 M482 138 L488 145 L482 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"492\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(160 55% 92%)\" stroke=\"hsl(160 55% 38%)\" stroke-width=\"2\"/><text x=\"556\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Clé de signature</text><text x=\"556\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Chargée par la</text><text x=\"556\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">tâche de signature</text></svg>",
+     "alt": "Chaîne en quatre étapes menant d'un compte détourné à la clé de signature.",
+     "caption": "Le maillon faible : un environnement de build accessible depuis n'importe quelle branche."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Conseils pour les utilisateurs"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Suspendre les mises à jour automatiques et figer paquets, images de conteneurs et fournisseur Terraform sur des versions antérieures au 14 décembre ; faire l'inventaire de ce qui a été installé depuis.",
+      "Vérifier les sommes de contrôle ou passer par un miroir interne, et référencer les images par leur condensat (digest).",
+      "Les images officielles Redis 8.2, 8.4, 8.6 et 8.8 construisent les modules Search, JSON et séries temporelles à partir de tags GitHub non protégés en écriture ; les images redis:8 et 8.10 s'appuient sur une archive à somme de contrôle figée.",
+      "Surveiller l'empreinte de la clé de signature et vérifier toute clé de remplacement par un autre canal."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔒",
+       "title": "Équipe DevOps",
+       "text": "Restreindre les environnements GitHub qui portent des secrets de signature aux branches protégées et exiger une approbation manuelle."
+      },
+      {
+       "icon": "📌",
+       "title": "Exploitant de Redis en production",
+       "text": "Épingler les images par condensat et geler les mises à jour automatiques le temps que Redis publie son point de situation."
+      },
+      {
+       "icon": "🧾",
+       "title": "Responsable de la conformité",
+       "text": "Ajouter au registre des risques les secrets accessibles depuis la CI et planifier leur rotation après tout incident chez un fournisseur."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "5 décembre 2026",
+       "text": "Attaque contre HashiCorp : secrets volés dans 12 dépôts."
+      },
+      {
+       "label": "6 décembre 2026",
+       "text": "Incident bex, avec un modèle de workflow quasi identique (sans preuve d'un même opérateur)."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Publication de memtier_benchmark, dont l'environnement de build est visé."
+      },
+      {
+       "label": "Lundi suivant",
+       "text": "Attaque contre neuf dépôts Redis ; réponse officielle attendue."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Trois incidents semblables en un mois chez de grands éditeurs montrent qu'une faiblesse de configuration, ici un environnement de build ouvert à toutes les branches, vaut plus qu'une faille logicielle. Rien n'indique pour l'instant que la clé ait été compromise, mais l'incertitude elle-même a un coût : tous les utilisateurs doivent figer leurs versions.",
+      "À un à trois ans, on peut s'attendre à ce que les plateformes de CI rendent la restriction des secrets par branche et par approbation le comportement par défaut, ce qui supprimerait ce type d'attaque à bas coût : une opinion, pas une annonce."
+     ],
+     "verdict": "Une clé de signature ne devrait jamais être joignable depuis une branche jetable."
+    }
+   ]
+  },
+  {
+   "id": "gemini-titanium-modele-cyberdefense-google",
+   "category": "ia",
+   "title": "Gemini Titanium : Google présente un modèle de pointe pour la cyberdéfense, réservé à des partenaires vérifiés",
+   "summary": "Google DeepMind dévoile Gemini Titanium, orienté découverte de vulnérabilités, correctifs et opérations de sécurité, accessible via le niveau Fairwind Beacon. Les performances annoncées sont celles du constructeur.",
+   "tags": [
+    "Google",
+    "Gemini",
+    "cybersécurité",
+    "modèle",
+    "Fairwind"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-16",
+   "icon": "🛰️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g5\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(0 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g5)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"230\" y=\"110\" width=\"180\" height=\"140\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"275\" y=\"150\" width=\"90\" height=\"60\" rx=\"8\" fill=\"#fff\" opacity=\".9\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".85\"><path d=\"M260 110V80M320 110V80M380 110V80M260 250V280M320 250V280M380 250V280M230 150H200M230 180H200M230 210H200M410 150H440M410 180H440M410 210H440\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Gemini Titanium (blog Google)",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+     "publisher": "Google"
+    }
+   ],
+   "cover": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-titanium__blog-cover__16-9.width-1300.png",
+    "alt": "Visuel de présentation de Gemini Titanium",
+    "credit": "blog.google"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Google DeepMind a présenté le 16 décembre 2026 Gemini Titanium, qualifié de modèle de pointe pour la cyberdéfense. Il s'appuie sur la pile de sûreté et de sécurité de Gemini 4, complétée par des garde-fous et une vérification des utilisateurs. Contrairement à un modèle grand public, il n'est pas ouvert à tous : l'accès passe par Fairwind Beacon, un niveau renforcé du programme Fairwind réservé aux exploitants d'infrastructures critiques, aux gouvernements alliés et aux prestataires autorisés de tests d'intrusion et de recherche en sécurité."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que le modèle est censé faire"
+    },
+    {
+     "type": "paragraph",
+     "text": "Google le positionne sur sept domaines : découverte de vulnérabilités, exploitation, tests d'intrusion, correction, rétro-ingénierie de logiciels malveillants, assistance aux opérations de sécurité et tests adverses d'IA. Trois sont nouveaux pour les modèles Gemini : la rétro-ingénierie, les opérations de sécurité en entreprise et le red teaming d'IA. Le tarif est de 6 dollars par million de jetons en entrée et 30 dollars par million en sortie. Le déploiement commence auprès d'équipes internes ; des partenaires, des agences gouvernementales et des fournisseurs d'infrastructures critiques auront ensuite un accès par API via Gemini pour les entreprises. CodeMender, l'agent de correction de Google, intégrera Titanium « dans les prochaines semaines » pour les partenaires Fairwind Beacon, et Wiz l'emploiera dans son agent Red Agent."
+    },
+    {
+     "type": "callout",
+     "variant": "info",
+     "title": "Partenaires cités",
+     "text": "Armadin, Chainguard, CrowdStrike, Fortinet, Menlo Security, Palo Alto Networks, SentinelOne, Snowflake et Zscaler figurent parmi les partenaires Fairwind Beacon."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les résultats annoncés par Google"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Chrome (CodeMender)** : cinq fois plus de vulnérabilités vérifiées que des modèles concurrents de même catégorie, dont 140 inédites ; correctifs jugés de meilleure qualité dans plus de 97 % des cas.",
+      "**Wiz (Red Agent)** : un contournement d'accès cloud non authentifié enchaîné en 15 minutes en une seule exécution, alors que des efforts antérieurs de plus de 370 heures n'avaient donné aucune découverte critique.",
+      "**Mandiant** : environ 99,05 % d'un programme autonome reconstruit octet pour octet, contre moins de 1 % avec le modèle précédent.",
+      "**Google Security Operations** : 85,2 % d'exactitude sur des alertes réelles de clients, plus de 2,3 fois plus rapide que le meilleur modèle précédent.",
+      "**Test préliminaire** : cinq chercheurs ou groupes, en 48 heures, ont rapporté plus de 100 failles inédites sur des systèmes critiques, toutes en cours de divulgation responsable."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur les mesures publiques, Google annonce 92,2 % de réussite à la première tentative sur SEC-bench Pro et 0,3 % de réussite d'attaque sur le banc d'injection de requêtes indirectes Gray Swan 2.0, contre 2,3 % pour Gemini 4 Neon. Plusieurs mesures sont internes ou réalisées par le constructeur, et les témoignages viennent de partenaires de Google."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Limites et garde-fous"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'accès est limité aux organisations vérifiées. Les protections contre les menaces chimiques, biologiques, radiologiques et nucléaires et contre la distillation restent actives, et les contrôles de mésusage cyber sont configurables pour les tests autorisés. Google évoque un élargissement progressif, sans calendrier. Le risque évident d'un tel outil est son usage dual : ce qui trouve et corrige une faille peut aussi servir à l'exploiter, d'où le choix d'un déploiement par paliers."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧯",
+       "title": "Opérateur d'infrastructure critique",
+       "text": "Faire passer un audit de vulnérabilités sur un parc de logiciels hérités avant de décider quoi corriger en priorité."
+      },
+      {
+       "icon": "🔬",
+       "title": "Analyste de logiciels malveillants",
+       "text": "Reconstituer le comportement d'un binaire suspect par rétro-ingénierie assistée, puis rédiger des règles de détection."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe de red teaming",
+       "text": "Tester des assistants d'IA internes contre l'injection de requêtes avant leur mise en production."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Les modèles de pointe sont de plus en plus utilisés pour trouver des failles, avec des pipelines de correction comme CodeMender."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Annonce de Gemini Titanium et du niveau Fairwind Beacon."
+      },
+      {
+       "label": "Prochaines semaines",
+       "text": "Arrivée de Titanium dans CodeMender pour les partenaires."
+      },
+      {
+       "label": "Plus tard",
+       "text": "Élargissement progressif, sans date annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus significatif n'est pas le score, mais le choix de distribution : un modèle puissant en cyber est confié à un cercle vérifié plutôt que publié. On voit se dessiner un modèle à deux vitesses, où les défenseurs accrédités obtiennent un avantage temporaire. Les chiffres, eux, viennent du constructeur et de ses partenaires : ils indiquent une direction, pas un classement indépendant.",
+      "À un à trois ans, la question sera celle de l'écart entre ce que voient les défenseurs et ce qu'obtiennent des attaquants avec des outils moins encadrés, comme ARTEX et ses copies, décrits ce jour. C'est une analyse, non un constat."
+     ],
+     "verdict": "Un outil prometteur pour la défense, dont les performances restent à confirmer hors du cercle de Google."
+    }
+   ]
+  },
+  {
+   "id": "openpilot-1-0-conduite-assistee-open-source",
+   "category": "electronique",
+   "title": "openpilot 1.0 : l'aide à la conduite open source de comma.ai passe à un modèle de conduite de bout en bout",
+   "summary": "Dix ans après les premières versions, comma.ai publie openpilot 1.0 : un seul modèle appris sur 10 millions de minutes de conduite pilote direction, accélération et freinage sur 335 voitures compatibles.",
+   "tags": [
+    "openpilot",
+    "comma.ai",
+    "aide à la conduite",
+    "open source",
+    "embarqué"
+   ],
+   "importance": 4,
+   "readingMinutes": 3,
+   "publishedAt": "2026-12-16T18:06:36+01:00",
+   "sourceDate": "2026-12-16",
+   "icon": "🚘",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g6\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30 65% 38%)\"/><stop offset=\"1\" stop-color=\"hsl(70 70% 52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g6)\"/><circle cx=\"560\" cy=\"50\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><path d=\"M180 240 L215 170 C225 150 240 140 262 140 H378 C400 140 415 150 425 170 L460 240 Z\" fill=\"#fff\" opacity=\".92\"/><g fill=\"hsl(30 60% 35%)\"><circle cx=\"245\" cy=\"250\" r=\"30\"/><circle cx=\"395\" cy=\"250\" r=\"30\"/></g><g fill=\"#fff\"><circle cx=\"245\" cy=\"250\" r=\"14\"/><circle cx=\"395\" cy=\"250\" r=\"14\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "OpenPilot 1.0 (blog comma.ai)",
+     "url": "https://blog.comma.ai/openpilot1.0/",
+     "publisher": "comma.ai"
+    }
+   ],
+   "cover": {
+    "url": "https://blog.comma.ai/img/3e0ba8938c14de00/launch/cover.jpg",
+    "alt": "Visuel de lancement d'openpilot 1.0",
+    "credit": "blog.comma.ai"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "L'équipe de comma.ai a publié openpilot 1.0, qui marque les dix ans de la première version alpha. Le projet, une aide à la conduite open source que l'on installe sur des voitures déjà en circulation, franchit un cap : direction, accélérateur et freins sont désormais commandés par un seul modèle de conduite, appris de bout en bout à partir de 10 millions de minutes de conduite humaine. Aucun programmeur n'a écrit de règles explicites pour s'arrêter aux feux rouges, rester dans sa voie ou ralentir dans les virages : le système les a déduites en observant des conducteurs."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que change la version 1.0"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon comma.ai, openpilot est la première politique de conduite de bout en bout livrée à des utilisateurs réels : la direction en 2021, l'accélération en bêta en 2022, puis les deux dans la 1.0. Une surveillance du conducteur par la vision aide à maintenir son attention, et la nouveauté de cette version est une détection de somnolence, active en permanence, même quand openpilot n'est pas engagé. Avec un conducteur attentif, le système peut, d'après la page, rouler pendant des heures sans désengagement. Le projet affirme aussi obtenir des performances de pointe sur le banc d'essai de conduite de NVIDIA, face aux modèles ouverts NVIDIA Alpamayo et Qwen-Drive ; ce résultat est auto-déclaré et n'a pas été vérifié de façon indépendante ici."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Quelques chiffres du projet"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Indicateur",
+      "Valeur"
+     ],
+     "rows": [
+      [
+       "Versions publiées",
+       "102"
+      ],
+      [
+       "Voitures compatibles",
+       "335 (26 marques)"
+      ],
+      [
+       "Étoiles GitHub",
+       "64 000"
+      ],
+      [
+       "Distance parcourue",
+       "plus de 420 millions de miles"
+      ],
+      [
+       "Contributeurs",
+       "972"
+      ],
+      [
+       "Données d'apprentissage",
+       "10 millions de minutes de conduite"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'installation, avec le boîtier comma four, prend environ cinq minutes selon le projet. La liste des véhicules pris en charge, parmi lesquels des Toyota, Hyundai, Ford et Rivian, est consultable sur comma.ai/vehicles. Recherche, jeux de données et code sont publics et le logiciel est libre d'utilisation, de modification et de diffusion ; la page ne nomme pas la licence précise."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"36\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2433\">Deux approches de la conduite assistée</text><rect x=\"20\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(30 55% 92%)\" stroke=\"hsl(30 55% 38%)\" stroke-width=\"2\"/><text x=\"84\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Approche à règles</text><text x=\"84\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Perception, puis</text><text x=\"84\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">règles écrites à</text><text x=\"84\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">la main</text><path d=\"M152 145 H174 M166 138 L174 145 L166 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"178\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(30 55% 92%)\" stroke=\"hsl(30 55% 38%)\" stroke-width=\"2\"/><text x=\"241\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Bout en bout</text><text x=\"241\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Un modèle appris</text><text x=\"241\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">sur la conduite</text><text x=\"241\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">humaine</text><path d=\"M309 145 H331 M324 138 L331 145 L324 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"335\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(30 55% 92%)\" stroke=\"hsl(30 55% 38%)\" stroke-width=\"2\"/><text x=\"399\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Surveillance</text><text x=\"399\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Caméra sur le</text><text x=\"399\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">conducteur,</text><text x=\"399\" y=\"161\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">détection de</text><text x=\"399\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">somnolence</text><path d=\"M466 145 H488 M482 138 L488 145 L482 152\" stroke=\"#2b3648\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"492\" y=\"70\" width=\"128\" height=\"150\" rx=\"12\" fill=\"hsl(30 55% 92%)\" stroke=\"hsl(30 55% 38%)\" stroke-width=\"2\"/><text x=\"556\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">Conducteur</text><text x=\"556\" y=\"125\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">Reste responsable</text><text x=\"556\" y=\"143\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3648\">et attentif</text></svg>",
+     "alt": "Comparaison entre une conduite assistée à règles et un modèle appris de bout en bout, avec surveillance du conducteur.",
+     "caption": "Schéma de principe : un modèle appris remplace les règles écrites, la surveillance du conducteur reste au centre."
+    },
+    {
+     "type": "paragraph",
+     "text": "À retenir : il s'agit d'une aide à la conduite, pas d'une conduite autonome ; le conducteur reste responsable. Les questions d'homologation et de cadre réglementaire pour une utilisation en France ne sont pas abordées par la source et doivent être vérifiées avant toute installation."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛣️",
+       "title": "Conducteur de longs trajets",
+       "text": "Déléguer le maintien de voie et la gestion de la vitesse sur autoroute tout en restant attentif, avec une alerte en cas de somnolence."
+      },
+      {
+       "icon": "🔧",
+       "title": "Bricoleur et passionné d'électronique",
+       "text": "Étudier le code ouvert, tester des modifications sur banc d'essai et contribuer au projet."
+      },
+      {
+       "icon": "🧑‍🔬",
+       "title": "Chercheur en conduite autonome",
+       "text": "Réutiliser les données et le modèle publics comme base de comparaison pour d'autres approches de bout en bout."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2016",
+       "text": "Première version alpha d'openpilot (dix ans avant la 1.0)."
+      },
+      {
+       "label": "2021",
+       "text": "Premier contrôle de la direction par un modèle de bout en bout."
+      },
+      {
+       "label": "2022",
+       "text": "Accélération en bêta."
+      },
+      {
+       "label": "2026",
+       "text": "Sortie d'openpilot 1.0, avec détection de somnolence ; « prochaine étape : 2027 »."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le projet apporte une preuve intéressante : un système ouvert, entraîné sur des données de conducteurs ordinaires, peut tenir longtemps sans intervention. Sa force est la transparence du code et des données, rare dans un domaine dominé par des solutions fermées. Sa limite est que les performances citées proviennent de l'équipe, que l'étendue réelle du support reste liée à des véhicules précis, et que le cadre légal d'utilisation varie selon les pays.",
+      "À un à trois ans, la vraie question sera la validation indépendante et la place des aides à la conduite apprises face aux exigences de sécurité. C'est un pari d'analyse, pas un fait."
+     ],
+     "verdict": "Une avancée marquante pour l'open source, à juger sur des évaluations indépendantes."
+    }
+   ]
+  }
+ ]
+}
