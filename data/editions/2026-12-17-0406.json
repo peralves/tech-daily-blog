@@ -1,0 +1,1001 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-17",
+ "generatedAt": "2026-12-17T04:06:20+01:00",
+ "title": "Tech : faille Linux Dirty Wrap, Cisco ASA exploitée, alertes du BSI sur Keenadu et voix temps réel chez Google",
+ "summary": "Une faille du noyau Linux donne les droits root aux utilisateurs locaux, Cisco confirme l'exploitation d'une faille VPN de score 10 et l'Allemagne alerte les propriétaires de tablettes infectées. Côté IA, Google lance ses modèles vocaux full-duplex.",
+ "highlights": [
+  "Linux : Dirty Wrap (CVE-2026-145930) permet de devenir root, correctifs disponibles et code d'exploitation public.",
+  "Cisco : la faille CVE-2026-131524 des pare-feu ASA et FTD, de score 10, est exploitée ; aucun contournement.",
+  "Keenadu : le BSI allemand affiche des alertes sur les tablettes Android infectées.",
+  "IA : Google présente Gemini Live Duplex 1, un modèle vocal qui écoute et parle en même temps.",
+  "DevOps : PgBouncer 1.26.2 corrige dix failles."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "dirty-wrap-noyau-linux-ktls-root",
+   "category": "cybersecurite",
+   "title": "Dirty Wrap : une faille du noyau Linux permet à un utilisateur sans privilèges de devenir root",
+   "summary": "Un défaut du module kTLS (CVE-2026-145930), présent depuis 2018, permet d'écraser en mémoire un programme exécuté en root. Un code d'exploitation public existe et les correctifs sont disponibles dans les noyaux stables.",
+   "tags": [
+    "Linux",
+    "noyau",
+    "kTLS",
+    "CVE-2026-145930",
+    "élévation de privilèges"
+   ],
+   "importance": 5,
+   "icon": "🐧",
+   "sourceDate": "2026-12-16",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"321\" cy=\"96\" r=\"69\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"53\" cy=\"89\" r=\"91\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"604\" cy=\"21\" r=\"48\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"335\" cy=\"198\" r=\"55\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"247\" cy=\"139\" r=\"61\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"503\" cy=\"151\" r=\"101\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"611\" cy=\"41\" r=\"101\" fill=\"#fff\" opacity=\"0.12\"/><rect x=\"111\" y=\"60\" width=\"277\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"40\" y=\"115\" width=\"179\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"76\" y=\"170\" width=\"299\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"55\" y=\"225\" width=\"285\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"71\" y=\"280\" width=\"241\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">🐧</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "New Linux « Dirty Wrap » Exploit Lets Unprivileged Users Gain Root Across Major Distributions (The Hacker News)",
+     "url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+     "publisher": "The Hacker News"
+    },
+    {
+     "title": "Linux privilege escalation on every kernel from v4.20 (oss-security)",
+     "url": "https://seclists.org/oss-sec/2026/q4/1214",
+     "publisher": "oss-security"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une nouvelle faille d'élévation de privilèges touche le noyau Linux. Baptisée **Dirty Wrap** et référencée **CVE-2026-145930**, elle permet à un utilisateur local sans droits particuliers d'obtenir les privilèges root sur les principales familles de distributions. Le chercheur Juan Agustin Niccolini a publié un code d'exploitation, ce qui rend l'application des correctifs urgente pour les administrateurs de serveurs partagés, de postes multi-utilisateurs et d'hôtes de conteneurs."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le mécanisme : écraser une copie en mémoire"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le défaut se situe dans kTLS, la partie du noyau qui chiffre les flux TLS pour le compte des programmes. Le code concerné date de décembre 2018. Selon la publication, un processus qui n'a qu'un droit de lecture sur un fichier peut amener le noyau à écraser la copie de ce fichier conservée dans le cache de pages, c'est-à-dire la version en mémoire que les programmes exécutent réellement."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'attaquant peut ainsi modifier la copie en mémoire de `/bin/su`, un programme qui s'exécute avec les droits de l'administrateur. À la prochaine utilisation de `su`, il obtient un interpréteur de commandes root. Comme la modification n'existe qu'en mémoire, le fichier sur le disque reste intact : un redémarrage ou un vidage du cache l'efface, mais les contrôles d'intégrité fondés sur le disque ne la détectent pas à eux seuls."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Chaîne d&#x27;attaque simplifiée de Dirty Wrap</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">1</text><text x=\"103.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Utilisateur local</text><text x=\"103.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">sans droits</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">2</text><text x=\"243.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Appel kTLS</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">détourné</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Cache de pages de</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">su écrasé</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">4</text><text x=\"523.0\" y=\"100\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Interpréteur root</text></svg>",
+     "alt": "Quatre étapes : utilisateur local, appel kTLS détourné, écrasement du cache de pages de su, obtention d'un interpréteur root.",
+     "caption": "Principe simplifié de l'attaque : seule la copie en mémoire du programme est modifiée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Systèmes concernés et état des correctifs"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-145930"
+      },
+      {
+       "label": "Composant",
+       "value": "kTLS (chiffrement TLS dans le noyau)"
+      },
+      {
+       "label": "Noyaux concernés",
+       "value": "À partir de la version 4.20, selon la fiche CVE ; l'exposition réelle dépend de la compilation et des rétroportages"
+      },
+      {
+       "label": "Exploitation constatée",
+       "value": "Aucune attaque en conditions réelles signalée à la date de publication de la source"
+      },
+      {
+       "label": "Gravité",
+       "value": "Importante, score préliminaire de 7,8 chez Red Hat"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les correctifs figurent dans les branches stables du noyau : 6.1.195, 6.6.165, 6.12.122, 6.18.68 et 7.3.9, ainsi que dans la version de développement 7.4-rc6. Côté distributions, Debian a publié des correctifs pour sa version instable et pour *trixie*, tandis que *bookworm* était encore signalée comme vulnérable. Red Hat classe la faille comme importante sans avoir publié de paquets corrigés, et Ubuntu n'avait pas encore de fiche dédiée. L'attaque exige de pouvoir déjà exécuter du code sur la machine : il ne s'agit pas d'une faille exploitable à distance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le cas des conteneurs"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le chercheur affirme que la faille permet aussi de sortir d'un conteneur Docker, avec comme conséquence au minimum des déplacements latéraux entre conteneurs et au maximum la prise de contrôle de l'hôte. Cette évasion ne fonctionne que si le module kTLS est déjà chargé par l'hôte, ce qui arrive automatiquement sur certains systèmes. Il rapporte un accès root à l'hôte depuis un conteneur par défaut, sans privilège supplémentaire, sous Ubuntu 22.04 et 24.04."
+    },
+    {
+     "type": "usecases",
+     "title": "Ce que cela change concrètement",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Hébergeur mutualisé",
+       "text": "Sur un serveur où plusieurs clients disposent d'un accès shell, un compte compromis pourrait devenir root et lire les données des autres clients."
+      },
+      {
+       "icon": "🐳",
+       "title": "Hôte de conteneurs",
+       "text": "Une équipe qui exécute des charges de travail de tiers dans des conteneurs doit vérifier si kTLS est chargé et mettre le noyau à jour avant tout autre durcissement."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Équipe de réponse à incident",
+       "text": "Après un doute d'intrusion, un redémarrage efface la trace en mémoire : il faut donc collecter les preuves avant de redémarrer."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Décembre 2018",
+       "text": "Apparition du code vulnérable dans kTLS."
+      },
+      {
+       "label": "Janvier 2024",
+       "text": "Correction de CVE-2024-0646, un défaut voisin, mais sans résoudre le problème de fond."
+      },
+      {
+       "label": "30 octobre 2026",
+       "text": "Premiers correctifs publics dans le noyau, rédigés par le chercheur."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Publication de la CVE, du code d'exploitation et des noyaux stables corrigés."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Contournements possibles"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le chercheur recommande de bloquer le module kTLS par une entrée de configuration `modprobe`, puis de décharger les modules `tls` et `bonding`. Une simple liste noire ne suffit pas, car `bonding` recharge `tls`. Restreindre les espaces de noms utilisateur n'aide pas non plus sur les hôtes qui chargent kTLS indépendamment. Ce blocage désactive en outre le TLS noyau pour les programmes qui en dépendent : la mise à jour du noyau reste la solution à privilégier."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Dirty Wrap est la dernière d'une série de failles d'écriture dans le cache de pages cette année, après Copy Fail et la chaîne Dirty Frag. Le point notable est que les mesures prises contre les précédentes ne protègent pas contre celle-ci, et inversement : la défense par rustines successives montre ses limites face à une classe entière de défauts.",
+      "Le chercheur indique avoir trouvé la faille lors d'un audit assisté par un grand modèle de langage. Si cette méthode se généralise, on peut s'attendre à des découvertes plus rapides, côté défense comme côté attaque, et donc à des délais de correction de plus en plus serrés pour les distributions et les entreprises. Il s'agit ici d'une analyse, non d'un fait établi."
+     ],
+     "verdict": "Une faille locale, mais à corriger vite sur tout hôte partagé ou de conteneurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour le noyau, redémarrer, puis vérifier que `tls` n'est pas chargé inutilement. Une faille locale devient très dangereuse dès qu'un autre défaut donne un premier accès."
+    }
+   ],
+   "readingMinutes": 4
+  },
+  {
+   "id": "cisco-asa-ftd-vpn-cvss-10-exploitee",
+   "category": "cybersecurite",
+   "title": "Cisco ASA et FTD : une faille VPN de score 10 est exploitée, quatre autres défauts d'authentification sont corrigés",
+   "summary": "Cisco reconnaît l'exploitation de CVE-2026-131524, qui permet une exécution de code root sans authentification sur les pare-feu ASA et FTD. Le correctif existe depuis le 16 septembre ; aucun contournement n'est proposé.",
+   "tags": [
+    "Cisco",
+    "ASA",
+    "FTD",
+    "VPN",
+    "CVE-2026-131524",
+    "CISA"
+   ],
+   "importance": 5,
+   "icon": "🔥",
+   "sourceDate": "2026-12-16",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"275\" cy=\"75\" r=\"94\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"129\" cy=\"134\" r=\"51\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"573\" cy=\"116\" r=\"40\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"110\" cy=\"220\" r=\"52\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"9\" cy=\"353\" r=\"58\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"292\" cy=\"358\" r=\"39\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"115\" cy=\"105\" r=\"56\" fill=\"#fff\" opacity=\"0.05\"/><rect x=\"117\" y=\"60\" width=\"143\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"97\" y=\"115\" width=\"272\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"109\" y=\"170\" width=\"130\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"89\" y=\"225\" width=\"230\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"66\" y=\"280\" width=\"268\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">🔥</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls (The Hacker News)",
+     "url": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Cisco a publié le 15 décembre un avis de sécurité sur **CVE-2026-131524**, une faille de score maximal (CVSS 10,0) dans le serveur web VPN de ses logiciels de pare-feu Secure Firewall ASA et FTD. Elle permet à un attaquant distant, sans identifiants, d'exécuter du code avec les droits root ou de faire planter l'équipement. Cisco indique qu'elle est exploitée : l'agence américaine CISA l'a ajoutée à son catalogue des vulnérabilités exploitées, avec une échéance de correction pour les agences fédérales."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-131524"
+      },
+      {
+       "label": "Score",
+       "value": "CVSS 10,0"
+      },
+      {
+       "label": "Composant",
+       "value": "Serveur web du VPN d'accès distant"
+      },
+      {
+       "label": "Équipements exposés",
+       "value": "ASA et FTD exécutant une version vulnérable, avec VPN SSL activé ou VPN IKEv2 d'accès distant avec services client"
+      },
+      {
+       "label": "Correctif",
+       "value": "Disponible depuis le 16 septembre 2026, dans une version de durcissement planifiée"
+      },
+      {
+       "label": "Contournement",
+       "value": "Aucun"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La fiche CVE recense 133 versions d'ASA et 60 versions de FTD concernées, les plus anciennes étant ASA 9.16.1 et FTD 7.0.0. L'équipe de réponse aux incidents de Cisco affirme avoir eu connaissance de l'exploitation en novembre, à la faveur d'un dossier d'assistance client. Cisco n'a pas précisé qui attaque, combien d'organisations sont touchées, depuis quand ni dans quel but."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le correctif existe depuis trois mois, mais il n'avait pas de CVE propre : depuis juin, Cisco regroupe les corrections de ses versions de durcissement bimensuelles sous des identifiants communs. L'éditeur affirme que les failles exploitées reçoivent tout de même un identifiant individuel, ce qui a été fait le 15 décembre. Les clients qui ne suivaient que les avis CVE n'ont donc pu mesurer l'urgence qu'à cette date."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Quatre autres failles d'authentification VPN"
+    },
+    {
+     "type": "paragraph",
+     "text": "Un second avis décrit quatre défauts de la connexion VPN SSL, qui n'affectent que les configurations où ce VPN est activé et où le groupe de tunnels authentifie les utilisateurs de façon interactive (LDAP, RADIUS ou base locale). Les déploiements qui n'utilisent que l'authentification par certificat, sans enrôlement SCEP, ne sont pas concernés."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "CVE",
+      "Score",
+      "Effet"
+     ],
+     "rows": [
+      [
+       "CVE-2026-131525",
+       "7,4",
+       "Contournement d'authentification via un identifiant résiduel d'une connexion refusée"
+      ],
+      [
+       "CVE-2026-131527",
+       "6,8",
+       "Détournement d'une connexion en cours pour se connecter sans mot de passe"
+      ],
+      [
+       "CVE-2026-131526",
+       "5,3",
+       "Blocage de la validation du mot de passe ou du second facteur d'un autre utilisateur"
+      ],
+      [
+       "CVE-2026-131529",
+       "5,3",
+       "Prise de contrôle d'une session VPN en attente"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Cisco dit n'avoir connaissance d'aucune exploitation de ces quatre failles. Elles ont été signalées par Ilyass El Hadi (Armadin) et Himanshu Anand (watchTowr)."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Marche à suivre pour un administrateur</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">1</text><text x=\"103.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Vérifier le VPN</text><text x=\"103.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">SSL ou IKEv2</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">2</text><text x=\"243.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Identifier la</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">version ASA / FTD</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Installer une</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">version corrigée</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">4</text><text x=\"523.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Rechercher une</text><text x=\"523.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">compromission</text></svg>",
+     "alt": "Quatre étapes : vérifier si le VPN est actif, identifier la version, mettre à jour, rechercher une compromission.",
+     "caption": "Les étapes de traitement d'un parc de pare-feu Cisco."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Versions corrigées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**ASA 9.20** : 9.20.4.54 ; **9.22** : 9.22.3.50 ; **9.24** : 9.24.10.3 ; les branches 9.18 et antérieures ou 9.23 imposent de migrer vers une version corrigée.",
+      "**FTD 7.4** : correctif à chaud 7.4.12-HZ-3 (7.4.13 prévue en janvier 2027) ; **7.6** : 7.6.10-ES-1 (7.6.11 prévue en janvier 2027) ; **10.1** : 10.1.1-F-2 pour la gamme 200, 10.1.1-E-1 pour les autres plateformes.",
+      "Le logiciel de gestion FMC n'est pas concerné ; le service cloud Secure Access a été corrigé sans action des clients."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏥",
+       "title": "Hôpital ou collectivité",
+       "text": "Le pare-feu VPN sert aux agents en télétravail : il faut vérifier la version, planifier une fenêtre de maintenance et examiner les journaux depuis septembre."
+      },
+      {
+       "icon": "🏭",
+       "title": "PME avec prestataire infogéré",
+       "text": "Demander au prestataire la version exacte des pare-feu et la preuve de l'application du correctif, car un équipement en ligne depuis des années est souvent oublié."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de sécurité",
+       "text": "Après la mise à jour, rechercher des traces d'intrusion : le correctif n'efface pas une compromission déjà réalisée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juin 2026",
+       "text": "Cisco regroupe les correctifs de ses versions de durcissement sous des CVE communs."
+      },
+      {
+       "label": "16 septembre 2026",
+       "text": "Premier correctif disponible pour la faille."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Cisco apprend l'exploitation à l'occasion d'un dossier client."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Publication de l'avis et de l'identifiant CVE dédié."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le dossier illustre un risque de communication : une correction diffusée sans identifiant propre n'attire pas l'attention des équipes qui pilotent leur gestion des vulnérabilités à partir des CVE. Même si Cisco affirme que les failles exploitées reçoivent leur identifiant, le délai de trois mois entre le correctif et l'avis a laissé une fenêtre d'exposition.",
+      "Ce n'est, selon la source, au moins que la troisième faille VPN d'ASA et de FTD exploitée cette année. À un horizon d'un à trois ans, la pression devrait monter pour retirer les accès VPN directement exposés au profit de modèles d'accès à moindre confiance. Il s'agit d'une analyse, non d'un fait."
+     ],
+     "verdict": "Un pare-feu exposé et non corrigé doit être traité comme potentiellement compromis."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Aucun contournement n'existe : seule la mise à jour protège. Les équipes doivent aussi chercher d'éventuelles traces d'intrusion antérieures à l'application du correctif."
+    }
+   ],
+   "readingMinutes": 4
+  },
+  {
+   "id": "bsi-keenadu-alerte-appareils-android",
+   "category": "cybersecurite",
+   "title": "Keenadu : l'agence allemande BSI avertit directement les utilisateurs de tablettes Android infectées",
+   "summary": "Pour la première fois, le BSI affiche des alertes sur les appareils touchés par la porte dérobée Keenadu, en détournant les communications du logiciel malveillant vers ses propres serveurs. L'alerte ne supprime pas l'infection.",
+   "tags": [
+    "Keenadu",
+    "Android",
+    "BSI",
+    "firmware",
+    "sinkholing"
+   ],
+   "importance": 4,
+   "icon": "📱",
+   "sourceDate": "2026-12-16",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"301\" cy=\"359\" r=\"85\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"372\" cy=\"318\" r=\"93\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"551\" cy=\"57\" r=\"86\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"141\" cy=\"170\" r=\"53\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"601\" cy=\"317\" r=\"75\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"543\" cy=\"70\" r=\"84\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"568\" cy=\"221\" r=\"55\" fill=\"#fff\" opacity=\"0.05\"/><rect x=\"65\" y=\"60\" width=\"192\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"92\" y=\"115\" width=\"230\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"112\" y=\"170\" width=\"186\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"54\" y=\"225\" width=\"143\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"74\" y=\"280\" width=\"146\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">📱</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself (The Hacker News)",
+     "url": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "L'Office fédéral allemand de la sécurité des technologies de l'information (BSI) a commencé à afficher des avertissements directement sur des appareils Android infectés par **Keenadu**, une porte dérobée livrée dans le micrologiciel et les applications préinstallées de tablettes à bas prix. L'agence affirme n'avoir jamais, auparavant, prévenu des utilisateurs sur leur propre appareil. Elle n'a pas précisé le nombre d'appareils atteints."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une alerte transmise par le logiciel malveillant lui-même"
+    },
+    {
+     "type": "paragraph",
+     "text": "En vertu de l'article 16 de la loi sur le BSI, l'agence a ordonné aux fournisseurs d'accès allemands de réorienter vers ses propres serveurs le trafic entre les appareils infectés et les serveurs de commande des attaquants. Cette technique, appelée *sinkholing*, coupe la liaison avec les opérateurs de la porte dérobée : ils ne peuvent plus joindre ces appareils ni leur envoyer de nouveaux programmes malveillants par ces connexions. Deutsche Telekom Security apporte son soutien à l'opération."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les tentatives de contact qui arrivent dans le « puits » sont signalées aux fournisseurs d'accès, qui préviennent leurs clients. Le message affiché commence par « Potential malware has been detected on this device! », reste impossible à fermer pendant quinze secondes et laisse une icône dans la barre d'état. Il revient au moins huit heures après le précédent tant que l'infection dure. Le vrai message ne demande jamais de saisir un mot de passe ou des coordonnées bancaires."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Fonctionnement du « puits » du BSI</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">1</text><text x=\"103.0\" y=\"94\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Appareil infecté</text><text x=\"103.0\" y=\"112\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">contacte les</text><text x=\"103.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">attaquants</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">2</text><text x=\"243.0\" y=\"94\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Le fournisseur</text><text x=\"243.0\" y=\"112\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">d&#x27;accès détourne</text><text x=\"243.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">le trafic</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Le serveur du BSI</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">répond</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(175,60%,88%)\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,30%)\">4</text><text x=\"523.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Alerte affichée à</text><text x=\"523.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">l&#x27;utilisateur</text></svg>",
+     "alt": "Quatre étapes : l'appareil contacte les attaquants, le trafic est détourné, le BSI répond, l'alerte s'affiche.",
+     "caption": "Le trafic du logiciel malveillant est redirigé, ce qui permet d'afficher l'alerte."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une menace logée dans le micrologiciel"
+    },
+    {
+     "type": "paragraph",
+     "text": "Kaspersky a révélé Keenadu en février 2026. L'éditeur estime que le code a été introduit lors de la fabrication du micrologiciel, dans une attaque contre la chaîne d'approvisionnement : certains micrologiciels infectés portaient une signature valide et se sont diffusés par mises à jour sans fil. Le programme s'injecte dans Zygote, le processus à partir duquel démarrent toutes les applications, si bien qu'une copie s'exécute dans chacune d'elles. Les chercheurs y voient un contrôle quasi illimité de l'appareil, utilisé jusqu'ici surtout pour la fraude publicitaire et la redirection des recherches."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Appareils détectés par Kaspersky",
+       "value": "Plus de 220 000 sur les dix premiers mois de 2026, d'après ses propres détections"
+      },
+      {
+       "label": "Analyse de Sophos",
+       "value": "Plus de 500 appareils compromis, près de 50 modèles bon marché, 40 pays (au 4 mars)"
+      },
+      {
+       "label": "Marques citées",
+       "value": "Des lanceurs d'applications de modèles BLU et Ulefone"
+      },
+      {
+       "label": "Précédent",
+       "value": "Le BSI avait neutralisé BADBOX en décembre 2024, coupant au moins 30 000 appareils en Allemagne"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire si l'on reçoit l'alerte"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Désactiver le Wi-Fi et les données mobiles.",
+      "Ne saisir aucun mot de passe ni donnée bancaire sur l'appareil.",
+      "Demander au fabricant s'il existe un micrologiciel sain pour le modèle exact.",
+      "Changer les mots de passe de ses comptes depuis un autre appareil de confiance.",
+      "Installer le micrologiciel sain ou remplacer l'appareil. Il est considéré comme sain deux jours après l'installation si aucune nouvelle alerte n'apparaît."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un antivirus ou une réinitialisation d'usine ne suffisent pas, car la bibliothèque système infectée ne peut pas être retirée avec les outils Android standards. L'absence d'alerte ne prouve pas qu'un appareil est sain : seuls ceux dont le logiciel malveillant contacte les serveurs détournés reçoivent le message. Alldocube, cité dans les recherches de février, a publié un micrologiciel que Kaspersky juge non infecté."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "👨‍👩‍👧",
+       "title": "Famille",
+       "text": "Une tablette bon marché utilisée par des enfants affiche l'alerte : la couper du réseau et contacter le fabricant avant de continuer à l'utiliser."
+      },
+      {
+       "icon": "🏫",
+       "title": "Établissement scolaire",
+       "text": "Un parc de tablettes achetées en lot doit être inventorié par modèle et par version de micrologiciel, puis comparé aux listes publiées par les chercheurs."
+      },
+      {
+       "icon": "🛒",
+       "title": "Acheteur de matériel",
+       "text": "Privilégier les marques qui publient des mises à jour de sécurité régulières et des micrologiciels signés plutôt que le prix le plus bas."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Décembre 2024",
+       "text": "Le BSI neutralise le réseau BADBOX en Allemagne."
+      },
+      {
+       "label": "Février 2026",
+       "text": "Kaspersky révèle Keenadu."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Premières alertes affichées sur les appareils par le BSI."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'initiative est inédite et efficace pour informer, car elle touche les utilisateurs qui ne lisent aucune actualité de sécurité. Elle a toutefois des limites évidentes : elle n'assainit rien, elle ne concerne que le territoire allemand et elle suppose que le logiciel malveillant contacte encore ses serveurs.",
+      "Elle pose aussi une question de principe : jusqu'où une autorité peut-elle s'appuyer sur le code malveillant pour parler à l'utilisateur ? Le contrôle du commissaire fédéral à la protection des données et la suppression des journaux au bout de trois mois encadrent le dispositif. À un horizon d'un à trois ans, d'autres pays européens pourraient s'en inspirer, ce qui est une hypothèse. En France, aucune mesure équivalente n'est mentionnée par la source."
+     ],
+     "verdict": "Utile pour alerter, mais seul un micrologiciel sain règle vraiment le problème."
+    }
+   ],
+   "readingMinutes": 4
+  },
+  {
+   "id": "gemini-live-duplex-1-google-voix",
+   "category": "ia",
+   "title": "Gemini Live Duplex 1 : Google présente un modèle vocal qui écoute, voit et parle en même temps",
+   "summary": "Google annonce deux modèles de conversation en temps réel, Gemini Live 1 pour les agents vocaux et Gemini Live Duplex 1, son premier modèle « full-duplex » capable d'interjections pendant que l'utilisateur parle.",
+   "tags": [
+    "Google",
+    "Gemini",
+    "voix",
+    "temps réel",
+    "full-duplex"
+   ],
+   "importance": 4,
+   "icon": "🎙️",
+   "sourceDate": "2026-12-16",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"80\" cy=\"312\" r=\"110\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"74\" cy=\"221\" r=\"52\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"477\" cy=\"356\" r=\"89\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"178\" cy=\"63\" r=\"106\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"526\" cy=\"211\" r=\"37\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"331\" cy=\"226\" r=\"91\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"632\" cy=\"156\" r=\"99\" fill=\"#fff\" opacity=\"0.05\"/><rect x=\"37\" y=\"60\" width=\"139\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"64\" y=\"115\" width=\"291\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"73\" y=\"170\" width=\"132\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"50\" y=\"225\" width=\"278\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"37\" y=\"280\" width=\"282\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">🎙️</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Gemini Live 1 and Gemini Live Duplex 1 (Google)",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+     "publisher": "Google"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 16 décembre 2026, Google a présenté deux modèles de conversation audio et vidéo en temps réel : **Gemini Live 1** et **Gemini Live Duplex 1**. Tous deux dérivent du modèle Gemini 4 Live et visent des échanges plus naturels, avec des voix plus expressives et une compréhension de la vidéo et de l'écran en direct. Ils adoptent la nomenclature introduite avec Gemini Transcribe 1."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Deux modèles, deux usages"
+    },
+    {
+     "type": "paragraph",
+     "text": "**Gemini Live Duplex 1** est décrit comme le premier modèle full-duplex de Google, c'est-à-dire capable de voir, d'écouter et de parler simultanément. Il traite en un seul flux continu l'audio entrant, la vidéo en direct et sa propre voix. Il peut donc émettre de brefs signaux d'écoute pendant que l'utilisateur parle, intervenir quand il a quelque chose à ajouter et continuer à regarder la caméra ou l'écran pendant qu'il répond. Il est surtout optimisé pour l'anglais et propose plus de 2 000 voix."
+    },
+    {
+     "type": "paragraph",
+     "text": "**Gemini Live 1** est un modèle de dialogue de niveau production pour des agents vocaux déployés à grande échelle. Il gère plus de 70 langues et plus de 2 000 voix, et Google lui attribue une meilleure complétion de tâches en plusieurs langues, ainsi qu'une narration plus fluide pendant qu'il raisonne et enchaîne des appels d'outils."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Critère",
+      "Gemini Live 1",
+      "Gemini Live Duplex 1"
+     ],
+     "rows": [
+      [
+       "Usage visé",
+       "Agents vocaux à grande échelle",
+       "Collaborateur en temps réel, écoute active"
+      ],
+      [
+       "Langues",
+       "Plus de 70",
+       "Surtout l'anglais"
+      ],
+      [
+       "Voix",
+       "Plus de 2 000",
+       "Plus de 2 000"
+      ],
+      [
+       "Particularité",
+       "Tâches en plusieurs étapes avec outils",
+       "Full-duplex, appels d'outils asynchrones, ancrage dans la recherche Google"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Chiffres annoncés par Google"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Sur Tau-Bench 3.0 Voice de Sierra, le taux de réussite des tâches de Gemini Live 1 passe de 79,2 % à 88,0 % par rapport au modèle précédent.",
+      "Duplex 1 se classe premier de l'indice Speech-to-Speech d'Artificial Analysis, Live 1 troisième.",
+      "Duplex 1 obtient 88,4 % de moyenne sur Full-Duplex-Bench v1.5 (interruptions, signaux d'écoute, voix de fond, conversations parallèles).",
+      "Google introduit un banc d'essai, LiveAV-Bench, et publie un article de recherche décrivant sa méthode."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces résultats proviennent de l'éditeur et de classements tiers : ils n'ont pas été reproduits de manière indépendante dans les sources consultées."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Un échange en full-duplex</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(320,60%,88%)\" stroke=\"hsl(320,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(320,60%,30%)\">1</text><text x=\"103.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Micro, caméra ou</text><text x=\"103.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">écran</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(320,60%,88%)\" stroke=\"hsl(320,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(320,60%,30%)\">2</text><text x=\"243.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Flux continu</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">unique</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(320,60%,88%)\" stroke=\"hsl(320,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(320,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Réponse vocale et</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">appels d&#x27;outils</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(320,60%,88%)\" stroke=\"hsl(320,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(320,60%,30%)\">4</text><text x=\"523.0\" y=\"94\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Interruption</text><text x=\"523.0\" y=\"112\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">possible à tout</text><text x=\"523.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">instant</text></svg>",
+     "alt": "Quatre étapes d'un échange full-duplex : entrées en flux continu, traitement unique, réponse et outils, interruptions possibles.",
+     "caption": "Dans un échange full-duplex, l'écoute et la parole se chevauchent au lieu de s'alterner."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Disponibilité et sécurité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les deux modèles sont accessibles dans Google AI Studio et via l'API Live Interactions, compatible WebRTC et WebSocket. Gemini Live 1 alimente la nouvelle version de Gemini Live sur mobile, en cours de déploiement, qui gère des tâches asynchrones, par exemple agir sur ce que l'utilisateur montre ou terminer un travail après la fin de l'appel. Agora, Fishjam, LiveKit, Pipecat, Stream Agents et Vercel intègrent l'API. La mise en cache implicite du contexte offre 95 % de réduction sur les jetons d'entrée en cache."
+    },
+    {
+     "type": "paragraph",
+     "text": "Google dit avoir adapté ses évaluations de sécurité aux interactions continues, notamment pour que les signaux d'écoute ne valident pas par inadvertance un propos dangereux. Chaque flux audio porte un filigrane SynthID imperceptible. L'usage est réservé aux personnes de 18 ans et plus, avec une recommandation de surveillance étroite de l'assistant."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📞",
+       "title": "Service client",
+       "text": "Un agent vocal multilingue peut gérer un appel, interroger un système de commande et reformuler sans longs silences."
+      },
+      {
+       "icon": "🛠️",
+       "title": "Dépannage guidé",
+       "text": "Un utilisateur montre à la caméra un appareil en panne et l'assistant commente ce qu'il voit pendant qu'il manipule."
+      },
+      {
+       "icon": "🌍",
+       "title": "Apprentissage des langues",
+       "text": "Un tuteur vocal intervient pendant que l'élève parle pour corriger une prononciation, comme le ferait un interlocuteur humain."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Introduction de la nomenclature « 1 » avec Gemini Transcribe 1."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Annonce de Gemini Live 1 et de Live Duplex 1."
+      },
+      {
+       "label": "Prochains mois",
+       "text": "Déploiement progressif dans l'application Gemini ; calendrier détaillé non précisé par Google."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le full-duplex répond à un défaut majeur des assistants vocaux : le tour de parole rigide, qui rend les échanges artificiels. Si la qualité annoncée se confirme, la conversation devient plus fluide et plus utile pour guider une action en direct.",
+      "Cette fluidité a un coût : un assistant qui interrompt, voit l'écran et agit pendant l'appel multiplie les questions de confidentialité, de consentement des tiers présents dans l'image et de responsabilité en cas d'erreur. À un horizon d'un à trois ans, la voix pourrait devenir l'interface par défaut de nombreux services, à condition que les garde-fous suivent. C'est une analyse, pas une certitude."
+     ],
+     "verdict": "Un progrès réel pour la voix, à juger sur des usages indépendants plutôt que sur des classements."
+    }
+   ],
+   "readingMinutes": 4
+  },
+  {
+   "id": "pgbouncer-1-26-2-dix-cve",
+   "category": "devops",
+   "title": "PgBouncer 1.26.2 : une version corrige dix failles, dont une connexion possible avec le mot de passe « md5 »",
+   "summary": "Publiée le 15 décembre, la version 1.26.2 du répartiteur de connexions PostgreSQL corrige dix CVE touchant l'authentification, la gestion mémoire et l'isolation entre clients.",
+   "tags": [
+    "PgBouncer",
+    "PostgreSQL",
+    "CVE",
+    "authentification",
+    "base de données"
+   ],
+   "importance": 3,
+   "icon": "🐘",
+   "sourceDate": "2026-12-15",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"341\" cy=\"223\" r=\"92\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"614\" cy=\"38\" r=\"89\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"364\" cy=\"317\" r=\"70\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"552\" cy=\"14\" r=\"77\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"613\" cy=\"40\" r=\"65\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"181\" cy=\"31\" r=\"110\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"82\" cy=\"69\" r=\"99\" fill=\"#fff\" opacity=\"0.05\"/><rect x=\"75\" y=\"60\" width=\"161\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"90\" y=\"115\" width=\"290\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"30\" y=\"170\" width=\"273\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"43\" y=\"225\" width=\"138\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"36\" y=\"280\" width=\"155\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">🐘</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Changelog PgBouncer 1.26.2",
+     "url": "https://www.pgbouncer.org/changelog.html",
+     "publisher": "PgBouncer"
+    },
+    {
+     "title": "Discussion Hacker News",
+     "url": "https://news.ycombinator.com/item?id=50928992",
+     "publisher": "Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "PgBouncer, le répartiteur de connexions très répandu devant les bases PostgreSQL, a publié le 15 décembre 2026 la version **1.26.2**, surnommée « Ten for the price of one ». Il s'agit d'une version de sécurité qui corrige dix vulnérabilités, de CVE-2026-145678 à CVE-2026-145687, ainsi que deux défauts non liés à la sécurité. Les équipes qui exploitent des bases en production devraient examiner rapidement si leur configuration est concernée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Authentification : les défauts les plus sensibles"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**CVE-2026-145678** : lorsque `auth_query` renvoyait un mot de passe nul, PgBouncer (de 1.6.0 à 1.26.1) enregistrait la chaîne `md5` comme mot de passe. Un attaquant non authentifié connaissant le nom du rôle pouvait s'y connecter avec `md5`.",
+      "**CVE-2026-145679** : avec `auth_type = hba` et des règles `ldap`, les versions 1.25.0 à 1.26.1 contrôlaient la mauvaise règle pour les connexions de réplication, ce qui pouvait laisser entrer des clients sous des noms absents d'`auth_file`.",
+      "**CVE-2026-145680** : l'authentification SCRAM acceptait un mot de passe vide pour les utilisateurs dont le mot de passe stocké était vide. Ces connexions échouent désormais.",
+      "**CVE-2026-145682** : avec `auth_query`, un client pouvait finir de se connecter en conservant la connexion de l'utilisateur d'authentification et exécuter ses requêtes avec les droits de celui-ci, pour les modes `plain`, `trust`, `cert` et `peer`."
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Mémoire et isolation entre clients"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**CVE-2026-145681** : une erreur de mémoire insuffisante lors d'un message `Parse` pouvait libérer deux fois les données d'une requête préparée (versions 1.21.0 à 1.26.1).",
+      "**CVE-2026-145683** : en mode transaction ou instruction, une connexion serveur pouvait être libérée au milieu d'un paquet, par exemple lors d'un gros message `CopyData`, et la suite atteindre la connexion d'un autre utilisateur ou d'une autre base.",
+      "**CVE-2026-145684** : l'arrêt ou le retrait d'une base suivi d'un rechargement pouvait laisser un client en attente pointer vers un pool libéré.",
+      "**CVE-2026-145685** : la correction de CVE-2026-6665 était incomplète ; un serveur malveillant pouvait déborder la pile de 45 octets avec un nonce SCRAM trop long. Ces nonces sont désormais refusés.",
+      "**CVE-2026-145686** : un client non authentifié pouvait bloquer ou faire planter PgBouncer avec un mot de passe en clair trop long, y compris via LDAP et PAM, qui tronquaient auparavant la valeur.",
+      "**CVE-2026-145687** : avec `log_connections` activé, ce qui est le cas par défaut, un message de démarrage volumineux avec un nom d'utilisateur trop long pouvait provoquer une lecture de mémoire libérée, donc un plantage possible (versions 1.23.0 à 1.26.1)."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Plan d&#x27;action pour un administrateur</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(160,60%,88%)\" stroke=\"hsl(160,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(160,60%,30%)\">1</text><text x=\"103.0\" y=\"94\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Lister les</text><text x=\"103.0\" y=\"112\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">instances</text><text x=\"103.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">PgBouncer</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(160,60%,88%)\" stroke=\"hsl(160,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(160,60%,30%)\">2</text><text x=\"243.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Comparer aux</text><text x=\"243.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">plages de versions</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(160,60%,88%)\" stroke=\"hsl(160,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(160,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Mettre à jour vers</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">1.26.2</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(160,60%,88%)\" stroke=\"hsl(160,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(160,60%,30%)\">4</text><text x=\"523.0\" y=\"94\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Contrôler</text><text x=\"523.0\" y=\"112\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">auth_query et</text><text x=\"523.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">journaux</text></svg>",
+     "alt": "Quatre étapes : inventaire, comparaison des versions, mise à jour, contrôle des paramètres d'authentification.",
+     "caption": "Démarche de traitement des instances PgBouncer."
+    },
+    {
+     "type": "paragraph",
+     "text": "La version corrige aussi un plantage lorsqu'une base est arrêtée ou retirée pendant la connexion d'un client, ainsi qu'un échec de compilation avec OpenSSL 4.0. Le journal des modifications ne détaille pas de procédure de mise à jour : chaque équipe doit comparer ses versions aux plages indiquées. Les déploiements en 1.26.1 ou antérieure sont les plus directement concernés, surtout ceux qui utilisent `auth_query`, `auth_type = hba` ou `max_prepared_statements`."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛒",
+       "title": "Site marchand",
+       "text": "Un PgBouncer placé devant la base des commandes doit être mis à jour avant tout, car une faille d'authentification expose directement des données clients."
+      },
+      {
+       "icon": "☁️",
+       "title": "Plateforme managée",
+       "text": "Un fournisseur de bases managées doit vérifier que sa couche de pooling est corrigée et informer ses clients du calendrier."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe plateforme",
+       "text": "Tester la mise à jour dans un environnement de préproduction avec les paramètres d'authentification réels avant le déploiement général."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "1.6.0",
+       "text": "Version à partir de laquelle la faille du mot de passe « md5 » existe."
+      },
+      {
+       "label": "1.21.0 à 1.25.0",
+       "text": "Introduction progressive de défauts de mémoire et de règles HBA."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Publication de PgBouncer 1.26.2."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Dix CVE dans une même version, dont plusieurs touchent l'authentification, rappellent qu'un composant d'infrastructure discret peut concentrer des risques importants : il se trouve à la frontière entre les applications et la base. Le fait qu'une chaîne « md5 » soit devenue un mot de passe valable montre l'importance des cas limites dans les chaînes d'authentification.",
+      "La multiplication récente de failles découvertes avec l'aide d'outils d'analyse automatisée laisse penser, sans que les sources l'établissent pour ce cas, que les composants de base vont subir des cycles de correction plus fréquents. Les équipes gagneraient à automatiser le suivi des versions de ces briques. Cette lecture est une opinion."
+     ],
+     "verdict": "À corriger sans attendre pour toute instance accessible depuis un réseau non maîtrisé."
+    }
+   ],
+   "readingMinutes": 4
+  },
+  {
+   "id": "sdr32-recepteur-sdr-risc-v",
+   "category": "electronique",
+   "title": "SDR32 : un récepteur radio logiciel libre à base de RISC-V veut dépasser les limites du RTL-SDR",
+   "summary": "Un projet personnel propose un récepteur SDR couvrant en théorie de 1 MHz à 4 GHz avec un convertisseur 10 bits et une liaison USB 2.0 haut débit. La carte v0.2 fonctionne, avec des limites mesurées.",
+   "tags": [
+    "SDR",
+    "RISC-V",
+    "radio",
+    "RTL-SDR",
+    "matériel libre"
+   ],
+   "importance": 3,
+   "icon": "📡",
+   "sourceDate": "2026-12-16",
+   "publishedAt": "2026-12-17T04:06:20+01:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(70,70%,50%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"530\" cy=\"211\" r=\"89\" fill=\"#fff\" opacity=\"0.05\"/><circle cx=\"19\" cy=\"255\" r=\"107\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"189\" cy=\"150\" r=\"69\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"474\" cy=\"57\" r=\"47\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"380\" cy=\"324\" r=\"32\" fill=\"#fff\" opacity=\"0.08\"/><circle cx=\"571\" cy=\"215\" r=\"32\" fill=\"#fff\" opacity=\"0.12\"/><circle cx=\"429\" cy=\"174\" r=\"78\" fill=\"#fff\" opacity=\"0.12\"/><rect x=\"46\" y=\"60\" width=\"237\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"42\" y=\"115\" width=\"263\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"44\" y=\"170\" width=\"201\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"103\" y=\"225\" width=\"202\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><rect x=\"61\" y=\"280\" width=\"134\" height=\"8\" rx=\"4\" fill=\"#fff\" opacity=\"0.25\"/><circle cx=\"470\" cy=\"180\" r=\"105\" fill=\"#fff\" opacity=\"0.18\"/><circle cx=\"470\" cy=\"180\" r=\"78\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" opacity=\"0.8\"/><text x=\"470\" y=\"215\" font-size=\"96\" text-anchor=\"middle\">📡</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "SDR32 – A Modern RTL-SDR Alternative (Hackaday.io)",
+     "url": "https://hackaday.io/project/207324-sdr32-a-modern-rtl-sdr-alternative",
+     "publisher": "Hackaday.io"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les récepteurs radio logiciels bon marché de type RTL-SDR ont ouvert l'écoute du spectre radio à des millions d'amateurs. **SDR32**, un projet publié sur Hackaday.io par un développeur seul, veut en proposer un successeur plus moderne, bâti autour d'un microcontrôleur RISC-V de WCH. Le projet se présente comme un récepteur SDR à bas coût et en est à sa deuxième version de carte, déjà assemblée et testée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les limites du RTL-SDR visées"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur cible trois restrictions des clés RTL-SDR : un convertisseur analogique-numérique de seulement 8 bits, un plafond de fréquence d'environ 1,7 GHz qui exclut la bande ISM de 2,4 GHz, et une bande passante limitée à 2,8 MHz. SDR32 vise un convertisseur 10 bits, une couverture annoncée de 1 MHz à 4 GHz et jusqu'à 20 MHz de bande passante."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Caractéristique",
+      "RTL-SDR (selon l'auteur)",
+      "SDR32 (annoncé)"
+     ],
+     "rows": [
+      [
+       "Convertisseur",
+       "8 bits",
+       "10 bits, AD9201 à deux voies"
+      ],
+      [
+       "Fréquence maximale",
+       "Environ 1,7 GHz",
+       "4 GHz annoncés, 4 500 MHz mesurés en v0.2"
+      ],
+      [
+       "Bande passante",
+       "2,8 MHz",
+       "Jusqu'à 20 MHz en mode tampon"
+      ],
+      [
+       "Liaison",
+       "USB",
+       "USB 2.0 haut débit, 480 Mb/s"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Architecture matérielle"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Microcontrôleur",
+       "value": "WCH CH32V467 (RISC-V) avec 8 Mo de PSRAM interne ; la v0.2 utilise le CH32V407, compatible broche à broche, faute de stock"
+      },
+      {
+       "label": "Convertisseur",
+       "value": "AD9201 10 bits, 20 Msps nominal ; 25 Msps donne les meilleurs résultats mais constitue un surcadencement"
+      },
+      {
+       "label": "Flux en temps réel",
+       "value": "Jusqu'à 16 MHz en 8 bits ou 10 MHz en 10 bits"
+      },
+      {
+       "label": "Horloge",
+       "value": "Oscillateur compensé en température ±0,5 ppm et générateur Si5351"
+      },
+      {
+       "label": "Prix et licence",
+       "value": "Non précisés dans la page du projet"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les données du convertisseur arrivent au microcontrôleur par son port parallèle DVP, puis partent en USB. La page décrit le réglage par un tuner de télévision satellite avec un second mélangeur, alors que le rapport de test évoque un tuner de télévision, un oscillateur local ADF4360 et un mélangeur externe : la description matérielle n'est donc pas totalement cohérente entre les deux documents."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Résultats des essais de la carte v0.2"
+    },
+    {
+     "type": "list",
+     "items": [
+      "La première version a été abandonnée après un changement de microcontrôleur, à cause de problèmes d'énumération USB et d'une erreur de brochage.",
+      "La v0.2 reçoit des signaux de test d'un TinySA Ultra ; des écrêtages du convertisseur et un problème de mode commun conduisent à prévoir un couplage alternatif dans la prochaine révision.",
+      "À 25 Msps, 31 points de fréquence sur 38 sont détectés ; 26 sur 38 à 20 Msps ; 27 sur 38 à 10 Msps. Les échecs incluent 2 800 MHz et 4 800 à 5 000 MHz.",
+      "La réjection d'image dépasse 15 dB sur les 18 points mesurés à 25 Msps.",
+      "Aucune mesure calibrée de sensibilité ni de facteur de bruit n'est fournie."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2433\">Chaîne de réception de SDR32</text><rect x=\"40\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(30,60%,88%)\" stroke=\"hsl(30,60%,35%)\" stroke-width=\"2\"/><text x=\"103.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(30,60%,30%)\">1</text><text x=\"103.0\" y=\"100\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Antenne</text><path d=\"M168 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"180\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(30,60%,88%)\" stroke=\"hsl(30,60%,35%)\" stroke-width=\"2\"/><text x=\"243.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(30,60%,30%)\">2</text><text x=\"243.0\" y=\"100\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Tuner et mélangeur</text><path d=\"M308 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(30,60%,88%)\" stroke=\"hsl(30,60%,35%)\" stroke-width=\"2\"/><text x=\"383.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(30,60%,30%)\">3</text><text x=\"383.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Convertisseur</text><text x=\"383.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">AD9201</text><path d=\"M448 115 h10\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"460\" y=\"70\" width=\"126\" height=\"90\" rx=\"10\" fill=\"hsl(30,60%,88%)\" stroke=\"hsl(30,60%,35%)\" stroke-width=\"2\"/><text x=\"523.0\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(30,60%,30%)\">4</text><text x=\"523.0\" y=\"97\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">Microcontrôleur</text><text x=\"523.0\" y=\"115\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#1b2433\">RISC-V puis USB</text></svg>",
+     "alt": "Quatre blocs : antenne, tuner et mélangeur, convertisseur analogique-numérique, microcontrôleur RISC-V et liaison USB.",
+     "caption": "Chaîne de réception simplifiée, d'après la description du projet."
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté logiciel, l'auteur prévoit Synapse, une interface graphique et un outil en ligne de commande pour Windows écrits en C++ avec Dear ImGui, censés fonctionner avec SDR++, GQRX et SDR#."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📻",
+       "title": "Radioamateur",
+       "text": "Explorer la bande de 2,4 GHz, inaccessible aux clés RTL-SDR classiques, pour étudier des liaisons Wi-Fi ou Bluetooth de son propre matériel."
+      },
+      {
+       "icon": "🎓",
+       "title": "Enseignement",
+       "text": "Utiliser une carte ouverte pour montrer la chaîne complète d'un récepteur : mélange, échantillonnage, transfert USB."
+      },
+      {
+       "icon": "🔧",
+       "title": "Atelier de bricolage",
+       "text": "Servir de base pour expérimenter avec d'autres convertisseurs ou des filtres sur mesure."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 2010",
+       "text": "Les clés RTL-SDR démocratisent la radio logicielle à bas prix."
+      },
+      {
+       "label": "v0.1",
+       "text": "Première carte, abandonnée après un changement de microcontrôleur."
+      },
+      {
+       "label": "v0.2",
+       "text": "Carte fonctionnelle, avec des limites mesurées ; la prochaine révision doit corriger le couplage."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "SDR32 est un projet prometteur mais encore expérimental : un développeur unique, des composants en rupture de stock, des mesures de sensibilité absentes et une documentation qui se contredit sur le tuner. Sa valeur est d'abord pédagogique et d'exploration.",
+      "Le projet montre l'intérêt des microcontrôleurs RISC-V peu coûteux pour des instruments auparavant réservés à des composants plus onéreux. À un horizon d'un à trois ans, on peut espérer des cartes ouvertes plus abordables, sans certitude : tout dépendra de la licence, du prix final et de l'approvisionnement, qui restent à préciser. C'est une opinion."
+     ],
+     "verdict": "Une piste intéressante à suivre, pas encore un remplaçant du RTL-SDR."
+    }
+   ],
+   "readingMinutes": 4
+  }
+ ]
+}
