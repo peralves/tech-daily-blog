@@ -1,0 +1,508 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-17",
+ "generatedAt": "2026-12-17T10:04:52+01:00",
+ "title": "Tech : trois failles critiques exploitées, FortiWeb, Barracuda et Drupal",
+ "summary": "Trois produits très répandus, un pare-feu applicatif, une passerelle de messagerie et un gestionnaire de contenu, font l'objet d'attaques actives. Dans deux cas sur trois, le correctif ne suffit pas à lui seul.",
+ "highlights": [
+  "FortiWeb : des comptes administrateurs créés par les attaquants survivent à la mise à jour",
+  "Barracuda ESG : injection de commandes et journaux effacés",
+  "Drupal : le module JSON:API peut exposer des données restreintes"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "fortiweb-contournement-authentification-portes-derobees-persistantes",
+   "category": "cybersecurite",
+   "icon": "🛡️",
+   "importance": 5,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-17T10:04:52+01:00",
+   "sourceDate": "2026-12-17",
+   "title": "FortiWeb : une faille de score 9,8 exploitée pour créer des comptes administrateurs qui survivent au correctif",
+   "summary": "Une faille de traversée de chemin dans l'interface d'administration de FortiWeb permet de contourner l'authentification. Les comptes créés par les attaquants restent en place après la mise à jour : appliquer le correctif ne suffit pas.",
+   "tags": [
+    "FortiWeb",
+    "Fortinet",
+    "CISA KEV",
+    "pare-feu applicatif",
+    "porte dérobée"
+   ],
+   "sources": [
+    {
+     "title": "Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les pare-feu applicatifs web sont censés protéger les applications d'une organisation. Lorsqu'ils sont eux-mêmes compromis, l'attaquant se trouve précisément à l'endroit où transitent les sessions, les configurations et parfois les secrets des applications protégées. C'est le scénario décrit le 17 décembre 2026 autour de **CVE-2026-142383**, une faille critique (score CVSS de 9,8) de FortiWeb, le pare-feu applicatif de Fortinet, déjà exploitée activement."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "paragraph",
+     "text": "Il s'agit d'une traversée de chemin dans le composant d'interface graphique de FortiWeb. Un attaquant distant et non authentifié peut contourner l'authentification et envoyer des requêtes comme s'il était administrateur. Les versions concernées et les versions corrigées sont les suivantes."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Branche",
+      "Versions touchées",
+      "Version corrigée"
+     ],
+     "rows": [
+      [
+       "8.0",
+       "8.0.2 à 8.0.5",
+       "8.0.6 ou supérieure"
+      ],
+      [
+       "7.6",
+       "7.6.5 à 7.6.9",
+       "7.6.10 ou supérieure"
+      ],
+      [
+       "7.4",
+       "7.4.10 à 7.4.13",
+       "7.4.14 ou supérieure"
+      ],
+      [
+       "7.2",
+       "7.2.12",
+       "7.2.13 ou supérieure"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les premières exploitations ont été détectées le 15 décembre 2026 par les pots de miel de la société Lava Security. Les attaquants utilisent la faille pour créer des comptes administrateurs de secours. Parmi les noms observés figurent `test_admin`, `wafadmin`, `sys_admin` et plusieurs identifiants aléatoires commençant par `atlas_poc_`."
+    },
+    {
+     "type": "heading",
+     "text": "Un correctif qui ne nettoie rien"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le point le plus préoccupant est la persistance. Selon la source, la mise à jour **ne supprime pas** les comptes déjà créés. Une organisation qui applique le correctif sans vérifier la liste de ses administrateurs peut donc rester accessible à l'intrus, avec des identifiants légitimes aux yeux de l'équipement."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les chercheurs décrivent une intrusion rapide. Un jour après la création d'un compte, un intrus s'y est connecté depuis une adresse distincte. En environ deux heures et demie, il a exporté la configuration, téléchargé une sauvegarde complète, modifié la configuration du pare-feu, puis ciblé un serveur d'application situé derrière celui-ci. Plus de 120 tentatives de mots de passe ont visé la console d'administration de ce serveur."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"16\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Chaîne d&#x27;attaque observée</text><rect x=\"40\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"98.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"98.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Contournement</text><text x=\"98.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">d&#x27;authentification</text><path d=\"M158 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"238.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"238.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Création d&#x27;un</text><text x=\"238.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">compte admin</text><path d=\"M298 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"378.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"378.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Vol de</text><text x=\"378.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">la configuration</text><path d=\"M438 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"518.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"518.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Rebond vers</text><text x=\"518.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">l&#x27;application</text></svg>",
+     "alt": "Quatre étapes : contournement de l'authentification, création d'un compte administrateur, vol de la configuration, rebond vers un serveur interne.",
+     "caption": "Les quatre étapes de l'intrusion décrite par Lava Security."
+    },
+    {
+     "type": "heading",
+     "text": "Calendrier et obligations"
+    },
+    {
+     "type": "list",
+     "items": [
+      "15 décembre 2026 : premières exploitations détectées.",
+      "17 décembre 2026 : publication de l'alerte et ajout au catalogue des vulnérabilités exploitées (KEV) de la CISA américaine.",
+      "19 décembre 2026 : date limite imposée aux agences civiles fédérales américaines pour appliquer le correctif."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Cette échéance américaine ne s'impose pas aux entreprises françaises, mais elle donne une indication de l'urgence retenue par les autorités. En France, l'ANSSI et le CERT-FR publient en général leurs propres bulletins sur ce type de produit."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "PME hébergeant son site e-commerce",
+       "text": "Le prestataire d'infogérance doit confirmer la version de FortiWeb, appliquer le correctif puis lister les comptes administrateurs pour supprimer tout compte inconnu."
+      },
+      {
+       "icon": "🏥",
+       "title": "Établissement de santé",
+       "text": "L'équipe sécurité vérifie que l'interface d'administration n'est pas exposée sur Internet et fait tourner les mots de passe stockés dans la configuration exportée."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de réponse à incident",
+       "text": "Elle recherche les noms de comptes cités, examine les journaux de connexion depuis le 15 décembre et conserve une copie de l'équipement avant remise en état."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "15 décembre 2026",
+       "text": "Premières exploitations observées sur des pots de miel."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Connexion d'un intrus avec un compte créé, puis vol de configuration."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Alerte publique et inscription au catalogue KEV."
+      },
+      {
+       "label": "19 décembre 2026",
+       "text": "Échéance du correctif pour les agences américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le fait saillant n'est pas le score de la faille, mais la persistance : un correctif de sécurité est trop souvent vécu comme la fin de l'incident. Ici, il n'en est que la première étape, et l'audit des comptes doit suivre immédiatement. Les équipements de sécurité en bordure de réseau restent des cibles privilégiées, parce qu'ils sont exposés et rarement supervisés comme des serveurs ordinaires.",
+      "À un horizon d'un à trois ans, on peut raisonnablement attendre des éditeurs qu'ils fournissent des outils de vérification d'intégrité après correctif, et des clients qu'ils exigent la fin de l'exposition des interfaces d'administration. Cette projection relève de l'analyse, non d'un fait établi."
+     ],
+     "verdict": "Corriger ne suffit pas : après une faille exploitée, il faut aussi chercher ce que l'attaquant a laissé derrière lui."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettez à jour vers la version corrigée de votre branche, retirez l'interface d'administration d'Internet, auditez tous les comptes administrateurs et renouvelez les secrets en cas d'indice de compromission."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi3fOj-YnV9sy8CJ8T8i8MyN-KRti0-PFMUxq2s9QA3_VKmsRHOabRgrn2ikkOE63E_5zSH-yBLukKVMbZDZ3khgjSbVBLBjZ12G1bSUGZ9wk_q0de6I_Z3NluLpiCZ7V_cozchu14TQ6gtfJSgrEnAGg08m4FHskAVihbVsLWMWzSO8I8-nkjwGt23wGu-/s1700-nu-rw-lo-l85-e365/fortinet.jpg",
+    "alt": "Illustration de l'article sur la faille FortiWeb",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"480\" cy=\"110\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"130\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"170\" y=\"110\" width=\"300\" height=\"150\" rx=\"22\" fill=\"#fff\" opacity=\".18\"/><rect x=\"200\" y=\"140\" width=\"120\" height=\"14\" rx=\"7\" fill=\"#fff\"/><rect x=\"200\" y=\"170\" width=\"220\" height=\"10\" rx=\"5\" fill=\"#fff\" opacity=\".8\"/><rect x=\"200\" y=\"196\" width=\"180\" height=\"10\" rx=\"5\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"430\" cy=\"150\" r=\"14\" fill=\"#fff\"/><text x=\"320\" y=\"330\" text-anchor=\"middle\" font-size=\"44\" font-family=\"system-ui\">🛡️</text></svg>"
+   }
+  },
+  {
+   "id": "barracuda-esg-injection-commandes-cve-2026-151754",
+   "category": "cybersecurite",
+   "icon": "📧",
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-17T10:04:52+01:00",
+   "sourceDate": "2026-12-17",
+   "title": "Barracuda : une injection de commandes exploitée sur les passerelles Email Security Gateway, journaux effacés par les attaquants",
+   "summary": "Mandiant a signalé une faille de score 9,2 dans les journaux de messagerie des appliances Barracuda ESG. Un correctif existe, mais il ne supprime pas les fichiers malveillants déjà installés.",
+   "tags": [
+    "Barracuda",
+    "ESG",
+    "Mandiant",
+    "injection de commandes",
+    "messagerie"
+   ],
+   "sources": [
+    {
+     "title": "Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une passerelle de sécurité de messagerie voit passer tous les courriels d'une organisation. Quand elle est compromise, l'attaquant dispose d'un poste d'observation idéal. Barracuda a publié un correctif pour une faille référencée **CVE-2026-151754**, déjà exploitée sur un nombre limité d'appliances Email Security Gateway (ESG)."
+    },
+    {
+     "type": "heading",
+     "text": "Fonctionnement de la faille"
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille, notée 9,2 selon l'échelle CVSS 4.0 par Mandiant, société de Google qui l'a signalée, est une injection de commandes. Le composant qui traite les journaux de messagerie de l'appliance ne vérifie pas l'identité de la personne qui lui envoie des données. Un attaquant distant, capable d'atteindre l'interface web, insère un texte spécialement construit dans le journal. Lorsque l'appliance traite cette ligne, elle exécute les commandes qu'elle contient."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces commandes s'exécutent avec les droits du service web, mais Mandiant indique qu'elles peuvent permettre de devenir administrateur système (« root »). Les activités observées après l'intrusion comprennent l'obtention de ces droits, l'installation de fichiers malveillants persistants et la suppression d'entrées de journaux, ce qui complique la détection."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Référence",
+       "value": "CVE-2026-151754"
+      },
+      {
+       "label": "Score",
+       "value": "9,2 (CVSS 4.0)"
+      },
+      {
+       "label": "Produit",
+       "value": "Barracuda Email Security Gateway, micrologiciel antérieur à 9.4.0.033"
+      },
+      {
+       "label": "Correctif",
+       "value": "BNSF-40690 pour les branches 9.2, 9.3 et 9.4"
+      },
+      {
+       "label": "Branches 9.1 et antérieures",
+       "value": "Aucun correctif : passage au micrologiciel 9.4.0.033"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce qu'il faut vérifier"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Contrôler la présence du correctif BNSF-40690 : la seule version du micrologiciel ne suffit pas à conclure.",
+      "Les appliances dont la mise à jour automatique est activée ont reçu le correctif ; les autres doivent l'appliquer manuellement.",
+      "Après correction, rechercher des fichiers inattendus, des tâches planifiées inconnues et des trous dans les journaux.",
+      "Si le correctif doit attendre, restreindre l'accès à l'interface web aux réseaux de confiance."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le passage à la branche 9.4 modifie le traitement du courrier : les bases bayésiennes des versions précédentes doivent être réentraînées, et les messages signés en `rsa-sha1` échouent à la vérification DKIM. Ces effets de bord doivent être anticipés par les équipes de messagerie."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"16\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Parcours d&#x27;une injection dans le journal</text><rect x=\"40\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"98.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"98.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Requête non</text><text x=\"98.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">authentifiée</text><path d=\"M158 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"238.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"238.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Texte piégé dans</text><text x=\"238.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">le journal</text><path d=\"M298 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"378.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"378.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Traitement par</text><text x=\"378.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">l&#x27;appliance</text><path d=\"M438 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"518.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"518.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Commandes</text><text x=\"518.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">exécutées</text></svg>",
+     "alt": "Quatre étapes : requête, texte piégé dans le journal, traitement, exécution des commandes.",
+     "caption": "Schéma simplifié du mécanisme décrit par Mandiant."
+    },
+    {
+     "type": "paragraph",
+     "text": "Barracuda n'a pas précisé quand les attaques ont commencé, combien d'appliances ou d'organisations sont touchées, ni si des courriels ou des identifiants ont été consultés. À la date de la source, la faille ne figurait pas encore au catalogue KEV de la CISA, ce qui ne prouve pas l'absence d'attaques. Elle est distincte des deux failles ESG publiées le 2 novembre : ces correctifs ne la traitent pas."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "PME industrielle avec une appliance sur site",
+       "text": "L'administrateur vérifie le correctif BNSF-40690, puis examine les journaux à la recherche d'interruptions suspectes."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Collectivité territoriale",
+       "text": "Le service informatique coupe l'accès à l'interface web depuis Internet et ne l'autorise que depuis le réseau d'administration."
+      },
+      {
+       "icon": "🔍",
+       "title": "Prestataire d'infogérance",
+       "text": "Il compare l'inventaire des appliances de ses clients aux branches 9.1 et antérieures, qui ne recevront aucun correctif, et planifie leur remplacement."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2 novembre 2026",
+       "text": "Barracuda publie deux autres failles ESG, sans lien avec celle-ci."
+      },
+      {
+       "label": "Fin de la semaine précédente",
+       "text": "Barracuda confirme la faille signalée par Mandiant."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Publication du correctif."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Information publique sur l'exploitation."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Les passerelles de messagerie sont des équipements fermés : peu d'organisations savent inspecter leur système de fichiers. Le risque tient donc moins à la faille elle-même qu'à l'impossibilité de vérifier qu'une appliance est saine après coup. La suppression des journaux par les attaquants aggrave cette opacité.",
+      "À un horizon d'un à trois ans, la tendance sera sans doute à la superviser à distance et à la remplacer plus souvent par des services hébergés. Il s'agit d'une analyse, non d'un fait établi."
+     ],
+     "verdict": "Un correctif sur une appliance de messagerie ne dit rien de ce qui s'y trouvait déjà : la vérification reste à faire."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Installez BNSF-40690, ou passez en 9.4.0.033 pour les branches anciennes, limitez l'accès à l'interface web et contrôlez les fichiers et journaux. Contactez le support de Barracuda en cas de doute."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEje9dG3vBGZAxqVueqx_a6oZ76LViPwb8Qg7CsqpG8TGLTKqAXSeaV3AV9FOPnkFErBW_bnZhyqidHQfrxl11XaWCmBO1a_f1B0CyQ0CVi_tcOvkKMvN-J4Hvh5TuBYl2G28jJ_2ud4LDWuhYFMwcTEchWah0tID9kPrLNVAuWEBvBI5RgNDQutrqtfq4E/s1700-nu-rw-lo-l85-e365/Barracuda.jpg",
+    "alt": "Illustration de l'article sur la faille Barracuda",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><path d=\"M0 300 Q160 220 320 280 T640 240 V360 H0Z\" fill=\"#fff\" opacity=\".15\"/><circle cx=\"320\" cy=\"150\" r=\"80\" fill=\"#fff\" opacity=\".2\"/><circle cx=\"320\" cy=\"150\" r=\"50\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><path d=\"M290 150 l22 22 l40 -44\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\"/><text x=\"320\" y=\"330\" text-anchor=\"middle\" font-size=\"44\" font-family=\"system-ui\">📧</text></svg>"
+   }
+  },
+  {
+   "id": "drupal-jsonapi-faille-exploitee-cve-2026-154269",
+   "category": "web",
+   "icon": "🧩",
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-17T10:04:52+01:00",
+   "sourceDate": "2026-12-17",
+   "title": "Drupal : une faille critique du module JSON:API est déjà exploitée et peut exposer des données restreintes",
+   "summary": "L'équipe de sécurité de Drupal annonce une exploitation active d'un défaut de contrôle d'accès. Les sites doivent passer aux versions corrigées ou désinstaller le module JSON:API.",
+   "tags": [
+    "Drupal",
+    "JSON:API",
+    "CMS",
+    "divulgation d'informations"
+   ],
+   "sources": [
+    {
+     "title": "Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data",
+     "url": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le gestionnaire de contenu Drupal est très répandu dans les administrations, les médias et les universités. Son équipe de sécurité a publié un avis concernant **CVE-2026-154269**, une faille du module JSON:API du cœur du système, avec une mention rare : le défaut « est exploité dans la nature »."
+    },
+    {
+     "type": "heading",
+     "text": "Une divulgation d'informations sans authentification"
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille provient d'un contrôle d'accès insuffisant. Un visiteur non connecté peut obtenir des données qui devraient rester restreintes. L'avis ne signale ni modification de données, ni exécution de code, ni prise de contrôle du site. L'équipe la juge critique, à 17 sur 25 sur l'échelle de gravité propre à Drupal, et ne donne pas de score CVSS."
+    },
+    {
+     "type": "paragraph",
+     "text": "Seuls les sites sur lesquels le module JSON:API est installé sont concernés. Drupal n'a pas précisé le nombre de sites attaqués, la date de début des attaques ni la nature des données consultées. La découverte est créditée à l'outil OSS Scanner d'Anthropic, avec huit chercheurs cités. C'est la quatrième faille du cœur de Drupal signalée comme exploitée cette année."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Branche",
+      "Mise à jour"
+     ],
+     "rows": [
+      [
+       "Drupal 12.0",
+       "12.0.1"
+      ],
+      [
+       "Drupal 11.5",
+       "11.5.1"
+      ],
+      [
+       "Drupal 11.4",
+       "11.4.15"
+      ],
+      [
+       "Drupal 10",
+       "10.6.24, à titre exceptionnel, puis passage à 11.4 ou supérieur"
+      ],
+      [
+       "Drupal 11.3 et antérieures, 8 et 9",
+       "Fin de vie, aucun correctif"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Mesures possibles"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Appliquer la version corrigée de sa branche.",
+      "À défaut, désinstaller le module JSON:API, après avoir vérifié les dépendances : un front-end découplé qui lit les contenus par ce module cesserait de fonctionner.",
+      "Ne pas compter sur Drupal Steward seul : il ne couvre que certains vecteurs d'attaque.",
+      "Éviter d'activer `jsonapi.debug: true` en production, car les versions corrigées n'affichent `meta.omitted` qu'avec ce paramètre."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Deux failles connexes sont corrigées en parallèle : CVE-2026-154272, dans le module contribué JSON:API Resources (version 1.10.0 requise, exploitation jugée théorique), et CVE-2026-154271, un contournement d'accès de moindre gravité dans le module GraphQL. Après la mise à jour, des sites Drupal 10 peuvent connaître des erreurs HTTP 500 ou des lenteurs sur des requêtes JSON:API très imbriquées."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"200\" rx=\"16\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Décision pour un site Drupal</text><rect x=\"40\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"98.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"98.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">JSON:API installé</text><text x=\"98.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">?</text><path d=\"M158 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"238.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"238.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Version corrigée</text><text x=\"238.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">disponible</text><path d=\"M298 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"378.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"378.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Mise à</text><text x=\"378.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">jour</text><path d=\"M438 110 l16 0\" stroke=\"#0f172a\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"116\" height=\"100\" rx=\"12\" fill=\"#0f766e\"/><text x=\"518.0\" y=\"95\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"518.0\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">Sinon désinstaller</text><text x=\"518.0\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">le module</text></svg>",
+     "alt": "Arbre de décision simplifié : vérifier la présence du module, mettre à jour, sinon désinstaller.",
+     "caption": "Marche à suivre résumée pour un administrateur de site."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎓",
+       "title": "Université",
+       "text": "Le site public expose des fiches de formation par JSON:API : l'équipe web met à jour, puis vérifie qu'aucun contenu non publié n'était accessible."
+      },
+      {
+       "icon": "📰",
+       "title": "Média en ligne",
+       "text": "Le front-end découplé consomme l'API : mieux vaut planifier la mise à jour que désinstaller le module."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Mairie",
+       "text": "Le prestataire audite les journaux d'accès aux routes `/jsonapi/` depuis le 16 décembre."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Semaine du 6 décembre 2026",
+       "text": "Plus de 128 000 sites déclarent la branche 10.6, d'après les statistiques de Drupal."
+      },
+      {
+       "label": "Semaine précédente",
+       "text": "Fin de vie de Drupal 10."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Vraisemblable date de l'avis de sécurité."
+      },
+      {
+       "label": "Décembre 2028 et 2030",
+       "text": "Fin du support de sécurité de Drupal 11 puis de Drupal 12."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le cas illustre l'ambivalence des API automatiques : elles rendent un site programmable, mais multiplient les endroits où un contrôle d'accès peut manquer. Le fait que la faille ait été trouvée par un outil d'analyse automatisée est un fait de la source ; son interprétation est plus nuancée, car l'outil sert aussi aux attaquants.",
+      "Dans un à trois ans, la fin de vie des anciennes branches pèsera : un site resté en Drupal 10 ou antérieur ne recevra plus de correctifs. Cette projection est une opinion argumentée."
+     ],
+     "verdict": "Un module utile devient un risque quand personne ne sait qu'il est activé."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Vérifiez si JSON:API est actif sur vos sites Drupal, appliquez la version corrigée ou désinstallez le module en attendant, et planifiez la sortie des branches en fin de vie."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEge8to8zXeGoKdfrHHLWIioSRuXyY6DkgnFIzzZlXZatnsVqFecN9arXeTn03AWFEhn9dHY60Y9P8z96q4stK5Ceb7meWwf68-44mRbXoQPkwRoRx0ezCSSjDO0STiaIJ66OW-h3EuxxddEs2_Oydm9PBzIrR2LIlcFm9l57fghKLU9oYlyXSholVnxwr8/s1700-nu-rw-lo-l85-e365/drupal-api.jpg",
+    "alt": "Illustration de l'article sur la faille Drupal",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,70%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"480\" cy=\"110\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"130\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"170\" y=\"110\" width=\"300\" height=\"150\" rx=\"22\" fill=\"#fff\" opacity=\".18\"/><rect x=\"200\" y=\"140\" width=\"120\" height=\"14\" rx=\"7\" fill=\"#fff\"/><rect x=\"200\" y=\"170\" width=\"220\" height=\"10\" rx=\"5\" fill=\"#fff\" opacity=\".8\"/><rect x=\"200\" y=\"196\" width=\"180\" height=\"10\" rx=\"5\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"430\" cy=\"150\" r=\"14\" fill=\"#fff\"/><text x=\"320\" y=\"330\" text-anchor=\"middle\" font-size=\"44\" font-family=\"system-ui\">🧩</text></svg>"
+   }
+  }
+ ]
+}
