@@ -1,0 +1,750 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-18",
+ "generatedAt": "2026-12-18T18:05:39+01:00",
+ "title": "Édition tech : une faille Vite visant les agents de code, HashiCorp sous pression et des nouveautés du web",
+ "summary": "Une faille exploitée dans Vite cible les identifiants des assistants de code, HashiCorp suspend HCP Terraform après le détournement de comptes de robots, tandis que Cloudflare, Chrome 154 et Quarkus 4.0 font évoluer le web et Java.",
+ "highlights": [
+  "Vite : la faille CVE-2026-140097 est exploitée pour voler les accès des agents de code",
+  "HashiCorp : comptes de robots détournés, HCP Terraform suspendu",
+  "Cloudflare propose un point d'accès de recherche pour agents d'IA",
+  "Chrome 154 et sa propriété frame-sizing, Quarkus 4.0 avec Java 21"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "vite-faille-serveur-dev-identifiants-agents-ia",
+   "category": "cybersecurite",
+   "icon": "🕷️",
+   "title": "Vite : une faille exploitée sur les serveurs de développement vise les identifiants des agents de code",
+   "summary": "La faille CVE-2026-140097, notée 9,1, permet de lire des fichiers et d'exécuter du code sur un serveur Vite exposé au réseau. Une porte dérobée en profite pour voler les accès à Claude Code, Codex ou Gemini CLI.",
+   "tags": [
+    "Vite",
+    "CVE-2026-140097",
+    "chaîne d'approvisionnement",
+    "agents de code",
+    "CISA KEV"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-18T18:05:39+01:00",
+   "sourceDate": "2026-12-14",
+   "sources": [
+    {
+     "title": "Weekly Recap : Microsoft IIS 0-day, iPhone",
+     "url": "https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html",
+     "publisher": "The Hacker News"
+    },
+    {
+     "title": "Vite CVE-2026-140097 : inventaire et remédiation",
+     "url": "https://computingforgeeks.com/vite-cve-2026-140097/",
+     "publisher": "Computing for Geeks"
+    },
+    {
+     "title": "Hackers exploit Vite flaw to steal Claude Code, Codex and Antigravity credentials",
+     "url": "https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html",
+     "publisher": "CSO Online"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"80\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"100\" fill=\"#fff\" opacity=\".06\"/><rect x=\"170\" y=\"110\" width=\"300\" height=\"140\" rx=\"16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><circle cx=\"320\" cy=\"180\" r=\"34\" fill=\"#fff\"/><path d=\"M200 150h60M380 210h60\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un outil de développement que l'on croyait inoffensif devient une porte d'entrée. Selon The Hacker News, qui s'appuie sur des relevés de la société Lupovis, des attaquants exploitent la faille **CVE-2026-140097** du serveur de développement de Vite, l'outil de compilation JavaScript très répandu. Leur objectif : installer une porte dérobée qui récupère les identifiants des assistants de programmation fondés sur l'IA, ainsi que les clés d'accès aux services d'infrastructure."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "paragraph",
+     "text": "La vulnérabilité est un défaut d'encodage de sortie (CWE-116), noté 9,1 sur 10. Elle permet à une personne non authentifiée qui atteint le port du serveur de lire des fichiers locaux et d'exécuter du code sur la machine. Elle n'est exploitable que si trois conditions sont réunies : une version vulnérable figure dans le fichier de verrouillage du projet, le serveur de développement écoute sur une adresse autre que la boucle locale (option `--host`, paramètre `server.host` ou port de conteneur publié), et un tiers peut joindre cette adresse. Par défaut, Vite écoute uniquement sur `localhost`, et la commande `vite build`, qui produit le site final, n'est pas concernée."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Branches corrigées",
+       "value": "6.4.6, 7.3.8, 8.1.7, 8.2.5 (installable en 8.2.6) et 8.3.7"
+      },
+      {
+       "label": "Versions 4.x et 5.x",
+       "value": "aucun correctif propre : migration vers 6.4.6 ou plus récent"
+      },
+      {
+       "label": "Score de gravité",
+       "value": "9,1 sur 10 (CVSS)"
+      },
+      {
+       "label": "CISA",
+       "value": "ajoutée au catalogue des failles exploitées, échéance du 14 décembre 2026 pour les agences fédérales américaines"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une porte dérobée qui cible les outils d'IA"
+    },
+    {
+     "type": "paragraph",
+     "text": "Une charge malveillante est apparue le 12 décembre 2026, en trois versions en sept heures. Elle s'exécute en mémoire, dissimule un point d'entrée nommé `/_sw_rpc` et fouille la machine à la recherche des fichiers d'accès de Claude Code, de Codex, de Gemini CLI et de l'éditeur Antigravity de Google, mais aussi des clés AWS et GCP, des jetons Kubernetes et des jetons de gestion de code source. Elle installe aussi des clés SSH pour rester présente après le correctif. D'après Lupovis, 48 adresses réparties dans 39 réseaux et 20 pays ont été observées en train de scanner ou d'attaquer."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#eef2f7\"/><rect x=\"40\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"103.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Serveur Vite</text><text x=\"103.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">exposé avec --host</text><path d=\"M167 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"243.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Faille</text><text x=\"243.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">CVE-2026-140097</text><path d=\"M307 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"383.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Porte dérobée</text><text x=\"383.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">/_sw_rpc, en mémoire</text><path d=\"M447 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"523.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Vol d'accès</text><text x=\"523.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">IA, cloud, SSH</text></svg>",
+     "alt": "Chaîne d'attaque : serveur exposé, faille, porte dérobée, vol d'identifiants",
+     "caption": "Le chemin d'une attaque contre un serveur de développement Vite exposé au réseau."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Poste de développeur",
+       "text": "Un développeur lance `vite --host` pour tester sur son téléphone, sur un Wi-Fi partagé : son poste, et les jetons de ses assistants de code, deviennent atteignables."
+      },
+      {
+       "icon": "🐳",
+       "title": "Conteneur de développement",
+       "text": "Un port 5173 publié par Docker contourne le pare-feu local ; le serveur de développement se retrouve sur Internet sans que personne ne l'ait voulu."
+      },
+      {
+       "icon": "🏢",
+       "title": "Équipe plateforme",
+       "text": "Une équipe vérifie ses dépôts, constate que les audits `npm audit` ne signalent rien, et doit donc inventorier les versions elle-même."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Septembre 2026",
+       "text": "The Hacker News signale déjà une campagne de balayage massif visant Vite."
+      },
+      {
+       "label": "11 décembre 2026",
+       "text": "La CISA ajoute la faille à son catalogue des vulnérabilités exploitées."
+      },
+      {
+       "label": "12 décembre 2026",
+       "text": "Apparition de la porte dérobée qui vise les identifiants d'agents de code."
+      },
+      {
+       "label": "Prochaines semaines",
+       "text": "Mise à jour attendue des bases d'avis, certains audits n'ayant pas encore l'alerte."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire concrètement"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Recenser les versions de Vite avec `npm ls vite --all`, `pnpm why vite` ou `yarn why vite`, projet par projet, sans se fier aux seuls audits automatiques, qui ont rapporté zéro vulnérabilité faute d'avis dans la base.",
+      "Mettre à jour vers la première version corrigée de chaque branche, puis redémarrer tous les serveurs de développement.",
+      "Limiter l'écoute à `127.0.0.1` et publier les ports de conteneur uniquement sur la boucle locale ; passer par un tunnel SSH pour les accès distants.",
+      "En cas d'exposition, révoquer et remplacer les clés d'IA, d'infrastructure, les jetons Kubernetes, les secrets des fichiers `.env` et les paires de clés SSH, puis inspecter `authorized_keys` et `/etc/sudoers.d/`."
+     ]
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Appliquer le correctif ne supprime pas une porte dérobée déjà installée. Une machine qui a été exposée doit être traitée comme compromise."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire illustre un déplacement des cibles : les postes de développement concentrent désormais des jetons d'agents d'IA qui ouvrent l'accès au code, au cloud et aux outils de l'entreprise. Un serveur de test exposé par commodité suffit à les exposer. Le fait que les audits automatiques n'aient pas détecté la faille, parce que Vite est une dépendance de développement, rappelle aussi les limites des analyses qui ignorent cette catégorie.",
+      "À un horizon d'un à trois ans, on peut s'attendre à voir les éditeurs d'agents de code isoler davantage leurs identifiants (coffres, jetons à courte durée de vie, liaison à la machine) et les équipes de sécurité traiter les postes de développement comme des serveurs de production. C'est une analyse, pas un fait établi."
+     ],
+     "verdict": "Un correctif ne suffit pas : l'inventaire, le cloisonnement et la rotation des secrets sont la vraie parade."
+    }
+   ]
+  },
+  {
+   "id": "hashicorp-bots-detournes-hcp-terraform-suspendu",
+   "category": "devops",
+   "icon": "🏗️",
+   "title": "HashiCorp : des comptes de robots détournés et HCP Terraform suspendu après un accès non autorisé",
+   "summary": "Le 5 décembre 2026, deux comptes de robots GitHub de HashiCorp ont poussé du code voleur de secrets dans douze dépôts. HCP Terraform a ensuite été suspendu après un accès non autorisé distinct.",
+   "tags": [
+    "HashiCorp",
+    "Terraform",
+    "GitHub Actions",
+    "chaîne d'approvisionnement",
+    "CI/CD"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-18T18:05:39+01:00",
+   "sourceDate": "2026-12-12",
+   "sources": [
+    {
+     "title": "HashiCorp confirms Terraform cloud breach, suspends services",
+     "url": "https://bleepingcomputer.com/news/security/hashicorp-confirms-terraform-cloud-breach-suspends-services",
+     "publisher": "BleepingComputer"
+    },
+    {
+     "title": "Why the HashiCorp breach is more dangerous than a source code compromise",
+     "url": "https://www.csoonline.com/article/4257890/why-the-hashicorp-breach-is-more-dangerous-than-a-source-code-compromise.html",
+     "publisher": "CSO Online"
+    },
+    {
+     "title": "HCP Terraform unauthorized access",
+     "url": "https://aikido.dev/blog/hcp-terraform-unauthorized-access",
+     "publisher": "Aikido Security"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"80\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"100\" fill=\"#fff\" opacity=\".06\"/><circle cx=\"320\" cy=\"180\" r=\"90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><circle cx=\"320\" cy=\"180\" r=\"50\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\"/><circle cx=\"320\" cy=\"180\" r=\"14\" fill=\"#fff\"/><path d=\"M320 60v30M320 270v30M200 180h30M410 180h30\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Quand un fournisseur d'outils d'infrastructure est attaqué, ce sont des milliers d'équipes qui s'interrogent sur leurs propres déploiements. C'est le cas depuis le 5 décembre 2026 : deux comptes de robots GitHub de HashiCorp ont été détournés pour pousser des branches malveillantes dans douze dépôts, et le service HCP Terraform (anciennement Terraform Cloud) a ensuite été suspendu après la découverte d'un accès non autorisé séparé. Les informations ci-dessous proviennent de la presse spécialisée et de rapports de sociétés de sécurité, la source primaire étant le bulletin de sécurité HCSEC-2026-64 de HashiCorp."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui s'est passé"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après la société Aikido Security, les attaquants ont utilisé deux comptes de robots, `hc-github-team-secure-vault-core` et `hashibot-web`, pour créer des branches contenant des workflows GitHub Actions et des tests Go conçus pour dérober les secrets de l'intégration continue et des jetons d'identité cloud. Les dépôts touchés comprendraient Vault, Packer, le portail développeur et les fournisseurs Terraform pour AWS, Google, Azure et HCP Terraform. Selon les sources, des identifiants auraient été extraits d'au moins six dépôts. Le 8 décembre, une mise à jour de HashiCorp indiquait n'avoir trouvé aucune preuve que la clé de signature ait été exfiltrée ni que des versions publiées aient été compromises ; certaines sociétés de sécurité avancent au contraire un risque pour les clés de publication, ce qui reste à confirmer."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Date de l'attaque sur les robots",
+       "value": "5 décembre 2026"
+      },
+      {
+       "label": "Dépôts visés",
+       "value": "douze, dont Vault, Packer et plusieurs fournisseurs Terraform"
+      },
+      {
+       "label": "Mise à jour du bulletin",
+       "value": "9 décembre 2026 : accès non autorisé dans HCP Terraform"
+      },
+      {
+       "label": "Produits non concernés par cet accès",
+       "value": "Vault, Terraform, Packer, Boundary, Consul et Nomad auto-hébergés"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#eef2f7\"/><rect x=\"40\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"103.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Compte robot</text><text x=\"103.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">détourné</text><path d=\"M167 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"243.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Branche piégée</text><text x=\"243.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">workflow + tests Go</text><path d=\"M307 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"383.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">CI/CD</text><text x=\"383.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">secrets collectés</text><path d=\"M447 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"523.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Suites</text><text x=\"523.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">HCP Terraform suspendu</text></svg>",
+     "alt": "Schéma de l'incident HashiCorp",
+     "caption": "Du détournement des comptes de robots à la suspension du service."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi c'est plus grave qu'un simple vol de code"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les commentateurs d'InfoWorld et de CSO Online soulignent qu'une telle intrusion est plus dangereuse que la copie d'un code source : les secrets de la chaîne de publication permettent, en théorie, de signer des versions piégées que les utilisateurs installeraient en toute confiance. C'est pourquoi des chercheurs recommandent de suspendre les mises à jour automatiques d'outils HashiCorp le temps que l'éditeur confirme l'intégrité de ses livrables."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "⏸️",
+       "title": "Équipe plateforme",
+       "text": "Elle gèle les mises à jour automatiques des fournisseurs Terraform et vérifie les empreintes des binaires déjà installés avant de reprendre les déploiements."
+      },
+      {
+       "icon": "🔑",
+       "title": "Responsable sécurité",
+       "text": "Il fait tourner les jetons HCP Terraform et les variables sensibles de ses espaces de travail, et contrôle les journaux d'audit des derniers jours."
+      },
+      {
+       "icon": "📦",
+       "title": "Éditeur logiciel",
+       "text": "Il épingle ses dépendances sur des versions et des sommes de contrôle connues, au lieu d'accepter la dernière version publiée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "5 décembre 2026",
+       "text": "Les deux comptes de robots poussent des branches voleuses de secrets."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Première mise à jour de HashiCorp : pas de preuve de compromission des clés de signature."
+      },
+      {
+       "label": "9 décembre 2026",
+       "text": "Le bulletin signale un accès non autorisé dans HCP Terraform ; les services sont suspendus."
+      },
+      {
+       "label": "À venir",
+       "text": "Rapport d'incident complet et reprise des services, dates non annoncées."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Gestes de prudence"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Faire tourner les jetons et secrets HCP Terraform, même sans signe d'abus.",
+      "Épingler les versions et vérifier les signatures avant toute mise à niveau de Terraform, Vault ou Packer.",
+      "Limiter les droits des comptes de robots (jetons à portée minimale, protection des branches, revue obligatoire des workflows).",
+      "Suivre le bulletin HCSEC-2026-64 pour les informations officielles."
+     ]
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les comptes automatiques sont des comptes privilégiés : ils doivent être protégés comme tels."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cet incident montre que les comptes de robots, souvent dotés de droits larges et rarement surveillés, sont devenus une cible de choix. Un workflow GitHub Actions modifié suffit à exfiltrer tout ce que la machine d'intégration sait. Les éditeurs ont de bonnes raisons de généraliser les jetons éphémères, de signer avec des identités sans clé durable et de séparer strictement publication et développement.",
+      "D'ici un à trois ans, on peut raisonnablement attendre que les équipes demandent des preuves de provenance vérifiables des outils d'infrastructure qu'elles installent, plutôt qu'une confiance fondée sur la réputation. Il s'agit d'une analyse, non d'un fait établi."
+     ],
+     "verdict": "Le maillon le plus fragile d'une chaîne d'outils est souvent le compte automatique que personne ne regarde."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-search-for-agents-endpoint-recherche",
+   "category": "web",
+   "icon": "🔎",
+   "title": "Cloudflare : un point d'accès de recherche pour les agents d'IA, directement sur le site",
+   "summary": "Search for Agents indexe un site et sert un point d'accès `/.well-known/search`, pour que les agents interrogent le contenu sans parcourir les pages. En bêta, facturé selon l'usage.",
+   "tags": [
+    "Cloudflare",
+    "agents IA",
+    "recherche",
+    "Markdown",
+    "HTTP QUERY"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-18T18:05:39+01:00",
+   "sourceDate": "2026-12-10",
+   "sources": [
+    {
+     "title": "Cloudflare Lets Websites Expose a Search Endpoint for AI Agents",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-search-for-agents/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"80\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"100\" fill=\"#fff\" opacity=\".06\"/><path d=\"M150 260l110-90 80 50 150-120\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"150\" cy=\"260\" r=\"12\" fill=\"#fff\"/><circle cx=\"260\" cy=\"170\" r=\"12\" fill=\"#fff\"/><circle cx=\"340\" cy=\"220\" r=\"12\" fill=\"#fff\"/><circle cx=\"490\" cy=\"100\" r=\"12\" fill=\"#fff\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les robots d'exploration d'IA parcourent les sites page après page, au prix d'un trafic coûteux pour les éditeurs et de réponses approximatives pour les agents. Cloudflare propose une autre voie : **Search for Agents**, annoncé en décembre 2026 et présenté par InfoQ le 10 décembre. Le service indexe un site avec son produit AI Search et publie, sur le domaine même du site, un point d'accès de recherche à l'adresse `/.well-known/search`."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Comment cela fonctionne"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'éditeur active l'option par une simple bascule dans les actions rapides de la zone, ou par l'API. Cloudflare crée alors une instance AI Search, explore et indexe le site, puis répond aux requêtes. La réponse n'est pas un texte généré : elle contient des passages de contenu en Markdown assortis de scores de pertinence, l'agent appelant fournissant son propre modèle et son propre contexte. La recherche combine mots-clés et vecteurs, fusionnés par rang réciproque. Chaque requête renvoie jusqu'à dix extraits dépassant un seuil de correspondance de 0,4."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Découpage du contenu",
+       "value": "blocs de 1 024 jetons, avec 10 % de recouvrement"
+      },
+      {
+       "label": "Synchronisation de l'index",
+       "value": "toutes les 24 heures"
+      },
+      {
+       "label": "Sous-domaines",
+       "value": "exclus, sauf option « inclure les sous-domaines »"
+      },
+      {
+       "label": "Disponibilité",
+       "value": "bêta, sur tous les plans, y compris gratuit (limites plus basses)"
+      },
+      {
+       "label": "Quota inclus (par mois)",
+       "value": "5 millions de jetons d'ingestion et 1 000 requêtes sémantiques ou hybrides"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour que les agents trouvent le service, Cloudflare ajoute dans l'en-tête HTML de chaque page des balises `agent:` décrivant le point d'accès, la méthode et un lien vers la documentation. Les clients peuvent poser leur question par une requête GET avec le paramètre `q`, ou par la méthode HTTP QUERY, que l'article rattache à la RFC 10008 publiée en juin 2026 : elle transmet la recherche dans le corps de la requête tout en restant sûre et idempotente. À noter : le chemin `search` n'est pas inscrit au registre IANA des URI bien connus, c'est une convention de Cloudflare et non une norme enregistrée."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#eef2f7\"/><rect x=\"40\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"103.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Agent d'IA</text><text x=\"103.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">pose une question</text><path d=\"M167 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"180\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"243.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">/.well-known/search</text><text x=\"243.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">sur le domaine du site</text><path d=\"M307 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"320\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"383.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Index</text><text x=\"383.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">mots-clés + vecteurs</text><path d=\"M447 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"460\" y=\"60\" width=\"126\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"523.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Extraits</text><text x=\"523.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">Markdown + scores</text></svg>",
+     "alt": "Fonctionnement de Search for Agents",
+     "caption": "L'agent interroge le point d'accès du site et reçoit des extraits classés, sans explorer les pages."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Limites relevées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Le domaine racine doit passer par Cloudflare, ce qui exclut les sites hébergés ailleurs pour la fonction intégrée.",
+      "Un utilisateur rapporte que l'exploration supprime les paramètres d'adresse : les sites qui en dépendent renvoient des erreurs 404.",
+      "Sur le blog de Cloudflare, des doublons traduits ont encombré les résultats, ce qui oblige à filtrer les chemins.",
+      "L'accès reste soumis aux règles de gestion des robots, de contrôle d'exploration IA et de pare-feu applicatif de la zone."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📚",
+       "title": "Éditeur de documentation technique",
+       "text": "Un agent d'assistance interroge directement la documentation du site et cite les passages exacts, sans exploration complète."
+      },
+      {
+       "icon": "🛒",
+       "title": "Petite boutique en ligne",
+       "text": "Elle propose à des assistants d'achat un moyen fiable de consulter ses fiches produit, sans subir un trafic d'exploration massif."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Collectivité",
+       "text": "Elle expose ses pages de démarches à des assistants citoyens, tout en gardant la main sur ce qui est accessible via ses règles de pare-feu."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mars 2026",
+       "text": "Cloudflare lance Markdown for Agents."
+      },
+      {
+       "label": "Juin 2026",
+       "text": "Publication de la RFC 10008 sur la méthode HTTP QUERY."
+      },
+      {
+       "label": "1er décembre 2026",
+       "text": "Début de la facturation selon l'usage, d'après un témoignage."
+      },
+      {
+       "label": "10 décembre 2026",
+       "text": "Présentation de Search for Agents par InfoQ."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée est séduisante : mieux vaut laisser l'éditeur décider ce qu'il expose et comment, plutôt que subir un balayage aveugle. Mais le dispositif lie fortement le site à l'infrastructure de Cloudflare, et la facturation à l'usage peut surprendre les petits éditeurs. L'article recommande d'ailleurs le service surtout aux sites de taille modeste.",
+      "Dans un à trois ans, la question sera moins technique que commerciale : qui paie l'indexation, et à quelles conditions les agents y accèdent-ils ? Un point d'accès standardisé ferait gagner du temps à tous, à condition que la convention soit adoptée hors de Cloudflare. C'est une opinion argumentée, pas un fait."
+     ],
+     "verdict": "Une bonne idée d'interface, dont l'avenir dépendra de son ouverture à d'autres fournisseurs."
+    }
+   ]
+  },
+  {
+   "id": "chrome-154-frame-sizing-iframes-responsifs",
+   "category": "web",
+   "icon": "🖼️",
+   "title": "Chrome 154 : la propriété CSS frame-sizing pour des iframes qui s'adaptent à leur contenu",
+   "summary": "Chrome et Edge 154 proposent un redimensionnement natif des iframes, sans les scripts postMessage. Firefox et Safari ne l'ont pas encore adopté, et des réserves de sécurité subsistent.",
+   "tags": [
+    "CSS",
+    "iframe",
+    "Chrome 154",
+    "frame-sizing",
+    "sécurité web"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-18T18:05:39+01:00",
+   "sourceDate": "2026-12-07",
+   "sources": [
+    {
+     "title": "Chrome 154 Introduces Frame-Sizing CSS Property",
+     "url": "https://www.infoq.com/news/2026/12/chrome-154-iframe/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"80\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"100\" fill=\"#fff\" opacity=\".06\"/><path d=\"M320 70l100 40v70c0 60-45 95-100 115-55-20-100-55-100-115v-70z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linejoin=\"round\"/><path d=\"M280 180l30 30 55-60\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Depuis plus de dix ans, adapter la hauteur d'une iframe à son contenu oblige les développeurs à écrire des scripts : la page intégrée mesure sa taille, l'envoie par `postMessage`, et la page parente ajuste le cadre. Chrome 154, sorti en version stable le 22 septembre 2026 et livré le même jour dans Edge 154 selon InfoQ, propose une alternative déclarative : la propriété CSS **`frame-sizing`**."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le principe"
+    },
+    {
+     "type": "paragraph",
+     "text": "La page qui intègre le cadre déclare, côté CSS, que celui-ci doit se calibrer sur son contenu. Les valeurs acceptées sont `auto`, `content-width`, `content-height`, `content-inline-size` et `content-block-size`. En contrepartie, la page intégrée doit accepter explicitement ce comportement avec une balise `<meta name=\"responsive-embedded-sizing\" content=\"allow-origins=*\">` dans son en-tête. L'attribut `allow-origins` peut aussi lister des origines précises plutôt qu'un joker. Après le chargement, la page intégrée signale sa taille ; pour les changements ultérieurs de mise en page, elle appelle la nouvelle méthode `window.requestResize()`."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Exemple côté parent : `.embed { width: 100%; frame-sizing: content-height; }`.",
+      "Cas visés : widgets de commentaires, intégrations de réseaux sociaux de hauteur variable, formulaires en plusieurs étapes.",
+      "Spécification en cours de rédaction dans CSS Box Sizing Module Level 4."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#eef2f7\"/><rect x=\"40\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"126.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Page parente</text><text x=\"126.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">frame-sizing: content-height</text><path d=\"M213 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"226\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"312.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Meta + requestResize</text><text x=\"312.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">accord de la page intégrée</text><path d=\"M399 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"412\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"498.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">iframe</text><text x=\"498.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">taille = contenu</text></svg>",
+     "alt": "Double accord entre page parente et page intégrée",
+     "caption": "Le redimensionnement exige un accord des deux côtés, ce qui préserve la frontière de sécurité de l'iframe."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les réserves de sécurité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le double consentement est censé préserver l'isolation des iframes, mais des critiques existent. Lors d'une revue du groupe d'architecture technique du W3C en juillet 2026, un ingénieur de Microsoft a soutenu que l'acceptation côté page intégrée n'est pas limitée à une origine, ce qui pourrait révéler des informations à un intégrateur malveillant. Un éditeur de la spécification WHATWG a de son côté averti que l'approche par balise meta est exposée aux failles XSS. La fonction complète la directive CSP `frame-ancestors` sans la remplacer."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Adoption et compatibilité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Seuls Chrome et Edge l'ont livrée ; Mozilla et WebKit n'ont pas pris position. Un ticket de WordPress sur l'intégration oEmbed montre un piège : si l'hôte active `frame-sizing` mais que la page intégrée oublie la balise meta, l'iframe retombe silencieusement à 150 pixels de hauteur et coupe le contenu. L'équipe Chrome recommande donc une amélioration progressive avec des requêtes de fonctionnalité, tandis que des bibliothèques comme iframe-resizer restent utiles pendant la transition. Metabase a déjà fusionné une prise en charge optionnelle pour ses tableaux de bord intégrés."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "💬",
+       "title": "Site de presse",
+       "text": "Le module de commentaires tiers s'étend naturellement à la hauteur du fil, sans script de mesure à maintenir."
+      },
+      {
+       "icon": "📝",
+       "title": "Prestataire de formulaires",
+       "text": "Un formulaire en plusieurs étapes change de hauteur à chaque écran ; `requestResize()` évite l'ascenseur interne."
+      },
+      {
+       "icon": "📊",
+       "title": "Éditeur de tableaux de bord",
+       "text": "Il propose l'option native aux navigateurs compatibles et garde sa bibliothèque pour les autres."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "Revue de conception au W3C, avec des objections de sécurité."
+      },
+      {
+       "label": "22 septembre 2026",
+       "text": "Chrome 154 et Edge 154 livrent la fonction en version stable."
+      },
+      {
+       "label": "7 décembre 2026",
+       "text": "InfoQ fait le point sur l'adoption et les réserves."
+      },
+      {
+       "label": "À venir",
+       "text": "Position de Firefox et de Safari, encore non annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La fonction résout une vraie gêne quotidienne et supprime du code fragile. Mais elle ne vaudra vraiment que si elle devient interopérable : tant que Firefox et Safari restent muets, les équipes devront maintenir deux chemins, ce qui annule une partie du gain.",
+      "À un à trois ans, la réussite dépendra de la façon dont les réserves de sécurité seront levées, notamment la limitation par origine. Si c'est le cas, `frame-sizing` rejoindra les acquis du web ; sinon, elle restera un confort propre à Chrome. Cette projection est une opinion."
+     ],
+     "verdict": "Un progrès réel pour les intégrations, à adopter en amélioration progressive tant que l'interopérabilité n'est pas acquise."
+    }
+   ]
+  },
+  {
+   "id": "quarkus-4-0-java-21-vertx-5-jackson-3",
+   "category": "dev",
+   "icon": "☕",
+   "title": "Quarkus 4.0 : Java 21 minimum, Vert.x 5, Jackson 3 et des changements à anticiper",
+   "summary": "Première version majeure depuis 2023, Quarkus 4.0 relève le socle à Java 21, adopte Vert.x 5 et Jackson 3 et introduit Quarkus Data et HTTP/3 en expérimental.",
+   "tags": [
+    "Quarkus",
+    "Java",
+    "Jackson 3",
+    "Vert.x 5",
+    "virtual threads"
+   ],
+   "importance": 3,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-18T18:05:39+01:00",
+   "sourceDate": "2026-12-11",
+   "sources": [
+    {
+     "title": "Quarkus Releases Version 4.0",
+     "url": "https://www.infoq.com/news/2026/12/quarkus-4-0/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"80\" fill=\"#fff\" opacity=\".07\"/><circle cx=\"70\" cy=\"320\" r=\"100\" fill=\"#fff\" opacity=\".06\"/><rect x=\"150\" y=\"90\" width=\"110\" height=\"80\" rx=\"10\" fill=\"#fff\" opacity=\".9\"/><rect x=\"380\" y=\"90\" width=\"110\" height=\"80\" rx=\"10\" fill=\"#fff\" opacity=\".9\"/><rect x=\"265\" y=\"210\" width=\"110\" height=\"80\" rx=\"10\" fill=\"#fff\" opacity=\".9\"/><path d=\"M260 130h120M205 170l115 40M435 170l-115 40\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Quarkus, le framework Java conçu pour le cloud, a publié sa version 4.0, la première version majeure depuis la 3.0 d'avril 2023, selon InfoQ le 11 décembre 2026. Cette mise à niveau apporte un nouveau socle technique, quelques nouveautés expérimentales et plusieurs ruptures de compatibilité qui méritent d'être préparées."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un nouveau socle"
+    },
+    {
+     "type": "paragraph",
+     "text": "Java 21 devient le minimum requis, Java 25 étant recommandé. L'équipe justifie ce choix par Jakarta EE 12, dont la plateforme fixe Java 21 comme base, afin d'éviter de relever la barre en cours de cycle. Côté réseau, Quarkus passe à Eclipse Vert.x 5 et Netty 4.2 : la plupart des changements restent invisibles pour les applications, mais le code qui appelle directement les API Vert.x peut casser, car les rappels ont été remplacés par des `Future`. L'extension gRPC s'appuie désormais sur la pile gRPC de Vert.x. Le framework livre aussi CDI 5.0 et Hibernate ORM 8, ce dernier en version candidate (8.0.0.CR2) dans l'attente des spécifications finales Jakarta Persistence 4.0 et Jakarta Data 1.1."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Java minimum",
+       "value": "21 (25 recommandé)"
+      },
+      {
+       "label": "Version LTS pour rester en 3.x",
+       "value": "Quarkus 3.40, corrigée jusqu'à fin septembre 2027"
+      },
+      {
+       "label": "Commande de migration",
+       "value": "`quarkus update --stream=4.0`"
+      },
+      {
+       "label": "Hibernate ORM",
+       "value": "8.0.0.CR2, candidate"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les nouveautés"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Quarkus Data** (expérimental) : mêle la simplicité de Panache aux dépôts Jakarta Data et à des requêtes validées à la compilation ; incompatible avec les extensions Panache classiques.",
+      "**HTTP/3** (`quarkus-http3`, expérimental) : servi sur le même port que HTTPS, annoncé par l'en-tête `Alt-Svc` ; le client REST l'active avec `quarkus.rest-client.http3=true` ; TLS obligatoire.",
+      "**Threads virtuels** : une propriété de compilation, `quarkus.rest.blocking.signatures.execution.mode=virtual-thread`, les applique aux points d'accès bloquants sans annotation individuelle.",
+      "**Observabilité** : l'extension `quarkus-observation` s'appuie sur l'API Micrometer Observation, de sorte qu'une seule instrumentation produise traces et métriques ; l'annotation `@Observed` crée une trace et un chronomètre par appel."
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les ruptures à surveiller"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le changement le plus susceptible de toucher les applications est Jackson 3 : les paquets `core` et `databind` passent de `com.fasterxml.jackson` à `tools.jackson`, alors que les annotations gardent leur paquet d'origine. L'API de personnalisation change aussi, `ObjectMapperCustomizer` devenant `JsonMapperBuilderCustomizer`. Les valeurs par défaut d'OpenTelemetry évoluent : métriques et journaux sont activés, le protocole par défaut est `http/protobuf` et, hors mode développement, 10 % des traces sont échantillonnées au lieu de 100 %. On retrouve l'ancien comportement avec les paramètres `quarkus.otel.*`."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#eef2f7\"/><rect x=\"40\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"126.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Quarkus 3.x</text><text x=\"126.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">Java 17+</text><path d=\"M213 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"226\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"312.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">quarkus update</text><text x=\"312.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">recettes OpenRewrite</text><path d=\"M399 110h12\" stroke=\"#34506e\" stroke-width=\"3\"/><rect x=\"412\" y=\"60\" width=\"172\" height=\"100\" rx=\"12\" fill=\"#fff\" stroke=\"#34506e\" stroke-width=\"2\"/><text x=\"498.0\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#14263a\">Quarkus 4.0</text><text x=\"498.0\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4b5c\">Java 21+, Jackson 3</text></svg>",
+     "alt": "Parcours de migration",
+     "caption": "La commande de mise à jour applique des recettes automatiques ; la LTS 3.40 permet d'attendre."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏦",
+       "title": "Équipe back-end d'une banque",
+       "text": "Elle reste sur la LTS 3.40 le temps de migrer ses personnalisations Jackson."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe produit",
+       "text": "Elle teste les threads virtuels sur un service très bloquant en activant la seule propriété de compilation."
+      },
+      {
+       "icon": "📡",
+       "title": "Équipe d'exploitation",
+       "text": "Elle vérifie le nouvel échantillonnage des traces à 10 % pour ne pas perdre de visibilité sur les incidents rares."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril 2023",
+       "text": "Sortie de Quarkus 3.0."
+      },
+      {
+       "label": "11 décembre 2026",
+       "text": "Annonce de Quarkus 4.0 par InfoQ."
+      },
+      {
+       "label": "Fin septembre 2027",
+       "text": "Fin des corrections de la LTS 3.40."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La version 4.0 est surtout un passage de relais : elle aligne Quarkus sur l'écosystème Jakarta et sur Java 21, au prix d'une migration qui touchera surtout le code JSON. Les fonctions les plus séduisantes, Quarkus Data et HTTP/3, restent expérimentales, et Hibernate ORM 8 n'est pas final : mieux vaut les tester sans les mettre en production tout de suite.",
+      "Dans les prochains mois, on peut s'attendre à ce que la 4.x stabilise ces briques et devienne le choix par défaut des nouveaux projets Java cloud ; c'est une projection personnelle, sans engagement des mainteneurs."
+     ],
+     "verdict": "Une migration à planifier, pas à subir : la LTS 3.40 laisse le temps de bien faire."
+    }
+   ]
+  }
+ ]
+}
