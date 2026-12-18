@@ -1,0 +1,1466 @@
+{
+ "title": "Édition tech : faille JSON.parse dans Node.js 26, Kubernetes 1.38 et deux modèles d'IA ouverts ou temps réel",
+ "summary": "Une faille critique dans Node.js 26, un exploit WeChat attribué à Candiru, des skimmers bancaires en WebRTC, la sortie de Kubernetes 1.38 et de systemd 263, ainsi que de nouveaux modèles d'IA et cartes électroniques.",
+ "highlights": [
+  "Node.js 26 : une faille de JSON.parse notée 9,8 impose de passer à la version 26.15.1",
+  "Kubernetes 1.38 stabilise les ressources au niveau du pod, les appareils partitionnables DRA et WebSocket dans kubectl",
+  "Des skimmers bancaires utilisent WebRTC via jsDelivr, le CDN de Lowe's et un widget d'accessibilité",
+  "Mistral publie Nano et Flash 5, tandis que Thinking Machines ouvre un aperçu de son modèle temps réel"
+ ],
+ "generatedAt": "2026-12-18T04:09:51+01:00",
+ "date": "2026-12-18",
+ "schemaVersion": "1.0",
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "nodejs-26-json-parse-faille-v8-26-15-1",
+   "category": "cybersecurite",
+   "icon": "🟢",
+   "importance": 5,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-17",
+   "title": "Node.js 26 : une faille de JSON.parse, notée 9,8, peut faire planter un serveur et parfois exécuter du code",
+   "summary": "Tous les Node.js 26 antérieurs à la version 26.15.1 contiennent un défaut mémoire dans V8, déclenché par un JSON malformé et très imbriqué. Aucune attaque n'est signalée, mais la mise à jour s'impose.",
+   "tags": [
+    "Node.js",
+    "V8",
+    "JSON.parse",
+    "CVE",
+    "use-after-free",
+    "correctif"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi25QxuaHQLVzWkPDwq2QjzHclp3M81zXrTNo72C3OTjoXe5CcTK9O5T8SboVKnrdkhLfhO-lIKaHAi-NIwAR0BmfEHP73ABs5n9HD94_3IkTrZav5N_4n1qdX22k43Ayr6oEbQ-27Dg5N7ldAfP_m9SFYEgIeO1f9quceom3QKwd_7V68MkW_IlMtyM-s/s1600/nodejs-rce.jpg",
+    "alt": "Illustration d'un article sur une faille critique de JSON.parse dans Node.js 26",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution",
+     "url": "https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(215,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"200\" y=\"85\" width=\"240\" height=\"150\" rx=\"18\" fill=\"#fff\" opacity=\".2\"/><path d=\"M262 120c-18 0-18 14-18 30s-10 22-20 22c10 0 20 6 20 22s0 30 18 30M378 120c18 0 18 14 18 30s10 22 20 22c-10 0-20 6-20 22s0 30-18 30\" stroke=\"#fff\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"320\" cy=\"170\" r=\"10\" fill=\"#fff\"/><circle cx=\"296\" cy=\"170\" r=\"6\" fill=\"#fff\"/><circle cx=\"344\" cy=\"170\" r=\"6\" fill=\"#fff\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🟢</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, le site The Hacker News a détaillé une vulnérabilité critique dans Node.js 26, la branche à support long du moteur d'exécution JavaScript côté serveur. Le défaut se situe dans `JSON.parse()`, une fonction que presque toutes les applications web appellent des milliers de fois par jour pour lire le corps d'une requête. Il est référencé CVE-2026-143945 par la fondation OpenJS et porte un score CVSS de 9,8. Il ne s'agit ni d'un paquet npm compromis ni d'une erreur dans le code d'une application : le problème vient du moteur V8 lui-même, embarqué dans Node.js."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mécanisme est subtil. Face à certains documents JSON mal formés et profondément imbriqués, `JSON.parse()` rejette bien l'entrée en levant une exception `SyntaxError`, comme le prévoit la norme. Mais le chemin d'erreur ne nettoie pas correctement l'état interne du moteur : une zone mémoire encore utilisée est libérée, puis réutilisée. Il s'agit d'un défaut de type « utilisation après libération » (*use-after-free*). Le processus continue de fonctionner avec une mémoire corrompue, et le fait d'intercepter l'exception dans le code de l'application n'y change rien. Un analyseur de corps de requête standard, tel que celui fourni par les frameworks courants, ne bloque pas le déclencheur."
+    },
+    {
+     "type": "heading",
+     "text": "Versions concernées et correctif"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Node.js 26 (LTS)",
+       "value": "Toutes les versions antérieures à 26.15.1, y compris 26.15.0. Corrigé dans 26.15.1"
+      },
+      {
+       "label": "Node.js 27 (alpha)",
+       "value": "Jusqu'à 27.0.0-alpha.0.3.0 incluse. Corrigé dans 27.0.0-alpha.0.4.0"
+      },
+      {
+       "label": "Node.js 22 et 24 (LTS)",
+       "value": "Non concernés"
+      },
+      {
+       "label": "Gravité",
+       "value": "CVSS 9,8 (critique), selon la fiche de la fondation OpenJS"
+      },
+      {
+       "label": "Exploitation",
+       "value": "Aucune attaque publiquement signalée ; faille absente du catalogue KEV de la CISA au moment de la rédaction de la source"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le correctif amont de V8 a été validé le 1er octobre, puis reporté dans la version 26.15.1. La source relève une incohérence : l'avis de sécurité évoque une livraison le 12 décembre, alors que les notes de version, l'index de téléchargement et la publication GitHub datent 26.15.1 du jour de la divulgation. La version 26.15.0 était arrivée la semaine précédente avec des correctifs pour dix-sept autres failles."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2a41\">Du JSON piégé au plantage, et parfois à l'exécution de code</text><rect x=\"20\" y=\"60\" width=\"120\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"80\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">JSON très</text><text x=\"80\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">imbriqué</text><text x=\"80\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(≈ 10 000 niveaux)</text><rect x=\"175\" y=\"60\" width=\"120\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"235\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">JSON.parse()</text><text x=\"235\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">rejette l'entrée</text><text x=\"235\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(SyntaxError)</text><rect x=\"330\" y=\"60\" width=\"135\" height=\"70\" rx=\"10\" fill=\"#ffe3c2\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"397\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Nettoyage absent :</text><text x=\"397\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">mémoire libérée</text><text x=\"397\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">puis réutilisée</text><rect x=\"500\" y=\"60\" width=\"120\" height=\"70\" rx=\"10\" fill=\"#ffd1d1\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"560\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Mémoire</text><text x=\"560\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">corrompue</text><text x=\"560\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(V8)</text><path d=\"M140 95h35M295 95h35M465 95h35\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0l8 4-8 4z\" fill=\"#33415c\"/></marker></defs><path d=\"M560 130v35\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><path d=\"M560 130 L560 150 L330 150 L330 165\" stroke=\"#33415c\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#a)\"/><rect x=\"200\" y=\"170\" width=\"260\" height=\"50\" rx=\"10\" fill=\"#ffd1d1\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"330\" y=\"200\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Cas général : plantage du processus (déni de service)</text><rect x=\"60\" y=\"235\" width=\"540\" height=\"50\" rx=\"10\" fill=\"#ffe9e9\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"330\" y=\"257\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1b2a41\">Cas démontré en laboratoire : exécution de code, mais seulement avec le binaire 26.15.0, un point d'écho</text><text x=\"330\" y=\"273\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1b2a41\">de données et aucun proxy inverse devant l'application</text><path d=\"M560 130V235\" stroke=\"#33415c\" stroke-width=\"0\"/></svg>",
+     "alt": "Schéma montrant comment un JSON très imbriqué provoque une corruption de mémoire dans JSON.parse, puis un plantage ou, dans des conditions strictes, une exécution de code.",
+     "caption": "Le chemin d'erreur de JSON.parse laisse la mémoire dans un état incohérent. Schéma simplifié, d'après la description de la source."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui est démontré, et ce qui ne l'est pas"
+    },
+    {
+     "type": "paragraph",
+     "text": "Tout expéditeur distant capable de soumettre du JSON à une application peut la faire planter, sans authentification : c'est le risque minimal, celui d'un déni de service. L'exécution de code est un cas plus restreint. Un exploit signalé de manière privée a fonctionné contre le binaire officiel 26.15.0, servant une application HTTP minimale, à trois conditions : un point d'accès qui renvoie les données reçues, ce binaire précis, et un accès direct à l'application sans proxy inverse. Lors d'un essai de l'équipe de sécurité, la présence d'nginx devant l'application a suffi à faire échouer l'exploit. Ce résultat ne doit pas rassurer outre mesure : un attaquant peut encore faire tomber le processus, et d'autres configurations pourraient s'avérer exploitables."
+    },
+    {
+     "type": "paragraph",
+     "text": "La découverte est créditée à Tyler Nighswander, qui a travaillé avec Claude et Anthropic Research ; l'avis ne précise pas la part de chacun. La source rappelle que les correctifs de novembre comprenaient déjà cinq trouvailles assistées par IA, signalées par Chris Rohlf avec les mêmes collaborateurs. Un ticket public (n° 67287 du dépôt nodejs/node, ouvert le 6 novembre) décrivait les symptômes sans en mesurer la portée : après l'échec d'un `JSON.parse()` sur une chaîne imbriquée sur environ 10 000 niveaux, les opérations suivantes sur la même chaîne se comportaient de façon anormale avant un plantage."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "API publique sur Node.js 26",
+       "text": "Une équipe qui expose une API JSON directement derrière un répartiteur de charge doit mettre à jour vers 26.15.1 sans attendre, car la simple réception d'un document piégé peut interrompre le service."
+      },
+      {
+       "icon": "🐳",
+       "title": "Images de conteneurs anciennes",
+       "text": "Un parc de conteneurs construits sur une image de base figée à 26.15.0 doit être reconstruit, puis redéployé : mettre à jour la machine hôte ne suffit pas, le moteur étant embarqué dans l'image."
+      },
+      {
+       "icon": "🔍",
+       "title": "Inventaire des versions",
+       "text": "Une équipe d'exploitation peut lancer `node --version` sur chaque service, y compris les outils internes et les tâches planifiées, pour repérer les 26.x antérieurs à 26.15.1 et planifier un redémarrage."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Octobre 2026",
+       "text": "Le correctif de V8 est validé en amont (1er octobre) ; une faille du décodeur Brotli, également embarqué, est corrigée le même mois sur toutes les lignes prises en charge."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Un ticket public décrit les symptômes (6 novembre) ; des correctifs de sécurité de Node.js incluent cinq failles découvertes avec l'aide d'une IA."
+      },
+      {
+       "label": "Début décembre 2026",
+       "text": "La version 26.15.0 corrige dix-sept autres failles."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Divulgation de la CVE-2026-143945 et publication du correctif 26.15.1 selon les notes de version."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Aucun contournement officiel n'existe : la source indique que seule la mise à jour règle le problème."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire illustre une réalité inconfortable : les dépendances les plus dangereuses ne sont pas toujours celles que l'on audite. Une fonction aussi banale que `JSON.parse()` est appelée sur des données non fiables dans la quasi-totalité des services, et un défaut mémoire dans le moteur contourne toutes les validations écrites par les développeurs. Le fait qu'un proxy inverse ait stoppé l'exploit montre toutefois l'intérêt d'une défense en profondeur, sans la rendre suffisante.",
+      "À un horizon de un à trois ans, on peut s'attendre à voir davantage de failles de ce type trouvées avec l'aide de modèles d'IA, ce qui raccourcira l'écart entre découverte et exploitation. Cette lecture est une opinion : elle suppose que les mainteneurs sauront absorber le flux de signalements. Pour les équipes, la conséquence pratique est de rendre les mises à jour du moteur aussi routinières que celles des bibliothèques applicatives."
+     ],
+     "verdict": "Mettre à jour vers Node.js 26.15.1, redémarrer les processus et reconstruire les images : la protection ne passe pas par le code applicatif."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Node.js 26 est concerné jusqu'à 26.15.0 ; les branches 22 et 24 ne le sont pas. Après la mise à jour, redémarrez tous les processus et reconstruisez les conteneurs. Aucune exploitation active n'est signalée à ce jour."
+    }
+   ]
+  },
+  {
+   "id": "wechat-candiru-exploit-demande-d-ami-android",
+   "category": "cybersecurite",
+   "icon": "📱",
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-17",
+   "title": "WeChat : le Citizen Lab relie à Candiru un exploit Android déclenché par une simple demande d'ami",
+   "summary": "Une chaîne de six failles dans WeChat permettait d'exécuter du code sur un téléphone Android sans aucune action de la victime. Tencent a corrigé le problème en octobre ; l'ampleur réelle des attaques reste inconnue.",
+   "tags": [
+    "WeChat",
+    "Candiru",
+    "Citizen Lab",
+    "spyware",
+    "Android",
+    "SQLCipher"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNMW-beVII0kTPHxj2akIKs61ym1efpm7LdG3nnn-2EXtRdM76IAvuwpzR0LQQU1k4dsPzLdZJ_nv4Vu-I6VeEbBibl5ZjFYzdzjYLY90Y8BryPPZJP3erA5NMLKR04VC4ePcPBfFqMtuPno5sY5ld4kh8GRzKFhvgeszob-odDUTf7AMx58xbXjluTVU/s1600/wechat-exploit.png",
+    "alt": "Illustration d'un article sur un exploit WeChat attribué à l'éditeur de logiciels espions Candiru",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Candiru-Linked WeChat Exploit Enabled Zero-Click Code Execution on Android via Friend Requests",
+     "url": "https://thehackernews.com/2026/12/candiru-linked-wechat-exploit-enabled.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(215,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"255\" y=\"62\" width=\"130\" height=\"200\" rx=\"22\" fill=\"#fff\" opacity=\".22\"/><rect x=\"270\" y=\"86\" width=\"100\" height=\"140\" rx=\"8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/><circle cx=\"320\" cy=\"246\" r=\"7\" fill=\"#fff\"/><path d=\"M400 100l50-30M410 150h60M400 200l50 30\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\".8\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">📱</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le Citizen Lab, laboratoire de l'université de Toronto spécialisé dans la surveillance numérique, a reconstitué une attaque « zéro clic » visant l'application de messagerie WeChat sur Android. D'après la synthèse publiée le 17 décembre 2026 par The Hacker News, il suffisait d'envoyer une demande d'ami piégée : la cible n'avait ni à l'accepter ni à y répondre. Les chercheurs relient l'outil à Candiru, un éditeur israélien de logiciels espions inscrit sur une liste de restrictions commerciales américaine depuis 2021, avec un niveau de confiance qu'ils qualifient d'élevé."
+    },
+    {
+     "type": "paragraph",
+     "text": "Tout est parti d'une découverte fortuite : à la fin de septembre, en cartographiant l'infrastructure de Candiru pour une enquête antérieure sur des logiciels espions diffusés par des publicités ciblées, l'équipe a trouvé une console d'exploitation accessible depuis internet. Bill Marczak, qui a dirigé les travaux, a indiqué au magazine Wired que le laboratoire était sûr du lien avec Candiru."
+    },
+    {
+     "type": "heading",
+     "text": "Une chaîne de six failles"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'attaque combine des erreurs côté serveur et côté téléphone. Du côté des serveurs, l'attaquant définit comme avatar de son compte une adresse web fabriquée, puis envoie une demande d'ami. Les serveurs de WeChat recopient cette adresse, guillemets compris, dans les données de la demande, ce qui permet d'y glisser un champ supplémentaire. Sur le téléphone, deux injections SQL transforment ces données en entrées contrôlées par l'attaquant dans la base locale de l'application. L'une d'elles se situe dans SQLCipher, une bibliothèque de chiffrement embarquée, et porte l'identifiant CVE-2026-51936."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces entrées placent des téléchargements en file d'attente. Un défaut de traversée de chemin et une vérification d'intégrité défaillante permettent alors d'installer une version malveillante de XWeb, le composant web intégré à WeChat. Le déclenchement survient à l'ouverture de l'application ou au retour au premier plan. Sur un compte tout neuf, le composant piégé ne se chargeait pas automatiquement ; le chargement était le plus fiable après l'ouverture d'un mini-programme. Le code s'exécutait avec les droits de WeChat, et non avec un contrôle complet du téléphone."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2a41\">La chaîne d'attaque décrite par Citizen Lab</text><rect x=\"15\" y=\"55\" width=\"140\" height=\"80\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"85\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">1. Demande d'ami</text><text x=\"85\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">avec avatar piégé</text><text x=\"85\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(sans réponse requise)</text><rect x=\"180\" y=\"55\" width=\"140\" height=\"80\" rx=\"10\" fill=\"#ffe3c2\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"250\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">2. Les serveurs</text><text x=\"250\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">recopient l'adresse :</text><text x=\"250\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">champ injecté</text><rect x=\"345\" y=\"55\" width=\"140\" height=\"80\" rx=\"10\" fill=\"#ffe3c2\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"415\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">3. Deux injections SQL</text><text x=\"415\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">dont SQLCipher</text><text x=\"415\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(CVE-2026-51936)</text><rect x=\"510\" y=\"55\" width=\"120\" height=\"80\" rx=\"10\" fill=\"#ffd1d1\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"570\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">4. Téléchargement</text><text x=\"570\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">via traversée de</text><text x=\"570\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">chemin</text><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0l8 4-8 4z\" fill=\"#33415c\"/></marker></defs><path d=\"M155 95h25M320 95h25M485 95h25\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"100\" y=\"170\" width=\"440\" height=\"50\" rx=\"10\" fill=\"#ffd1d1\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"320\" y=\"200\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">5. Composant XWeb remplacé : code exécuté avec les droits de WeChat</text><path d=\"M570 135V150H320V170\" stroke=\"#33415c\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#a)\"/><text x=\"320\" y=\"250\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Corrigé côté serveur le 8 octobre ; côté client à partir de WeChat 8.0.80 (28 octobre)</text><text x=\"320\" y=\"272\" text-anchor=\"middle\" font-size=\"12\" fill=\"#52606d\">Charges utiles ultérieures non récupérées : l'effet final reste inconnu</text></svg>",
+     "alt": "Schéma en cinq étapes de la chaîne d'attaque contre WeChat, de la demande d'ami piégée au remplacement du composant XWeb.",
+     "caption": "Chaîne d'attaque telle que décrite par le Citizen Lab. La suite de l'attaque n'a pas pu être observée."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions testées",
+       "value": "WeChat 8.0.79 (site officiel) et 8.0.77 (Google Play), avec un paquet construit par les chercheurs"
+      },
+      {
+       "label": "Failles signalées",
+       "value": "Six, divulguées à Tencent le 1er octobre"
+      },
+      {
+       "label": "Correctif serveur",
+       "value": "Annoncé en ligne le 8 octobre, vérifié efficace le 10 octobre"
+      },
+      {
+       "label": "Premier correctif client",
+       "value": "Version régénérée 8.0.79 (build n° 8301) le 8 octobre"
+      },
+      {
+       "label": "Première version publique corrigée",
+       "value": "8.0.80, le 28 octobre"
+      },
+      {
+       "label": "Numéros visés dans les journaux",
+       "value": "Israël, Finlande, Chine et Yémen"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on ignore"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les journaux du serveur montrent que l'exploit a été envoyé à des numéros de téléphone dans quatre pays. Ils n'établissent pas qu'un appareil ait été infecté, ni qui contrôlait ces numéros, ni si des données ont été dérobées. Les chercheurs n'ont pas récupéré les charges utiles de seconde étape, de sorte que l'effet d'une attaque menée jusqu'au bout reste inconnu. Ils estiment que le serveur n'était probablement pas entre les mains d'un client et qu'il « a pu servir au développement, aux essais ou à des démonstrations ». Tencent, de son côté, affirme que l'impact était limité, qu'un correctif complet est en place et que les utilisateurs n'ont rien à faire ; aucun chiffre n'a été publié par l'une ou l'autre partie."
+    },
+    {
+     "type": "paragraph",
+     "text": "Un détail pratique mérite attention : le numéro de version 8.0.79 ne suffit pas à savoir si un téléphone est protégé, puisque deux versions différentes portent ce numéro. La vérification fiable consiste à disposer de la version 8.0.80 ou d'une version ultérieure. La source ne dit pas non plus jusqu'où remontent les versions vulnérables."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📲",
+       "title": "Particulier utilisateur de WeChat",
+       "text": "Il ouvre le Play Store ou l'application elle-même, vérifie qu'il dispose de la version 8.0.80 ou supérieure, puis redémarre l'application. Aucune autre action n'est nécessaire selon l'éditeur."
+      },
+      {
+       "icon": "🧑‍💼",
+       "title": "Responsable de flotte mobile",
+       "text": "Une entreprise qui autorise WeChat sur des téléphones professionnels peut s'appuyer sur sa gestion de flotte pour détecter les installations antérieures à 8.0.80 et exiger la mise à jour."
+      },
+      {
+       "icon": "📰",
+       "title": "Journaliste ou militant exposé",
+       "text": "Une personne susceptible d'être surveillée peut limiter la surface d'attaque en désinstallant les applications inutiles, en gardant le système à jour et en se renseignant auprès d'organisations spécialisées dans la protection des sources."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2021",
+       "text": "Candiru est placé sur la liste de restrictions commerciales des États-Unis."
+      },
+      {
+       "label": "2025",
+       "text": "Les actifs de Candiru sont rachetés par Integrity Partners, qui n'a pas répondu à Wired."
+      },
+      {
+       "label": "Fin septembre 2026",
+       "text": "Le Citizen Lab découvre la console d'exploitation."
+      },
+      {
+       "label": "1er – 10 octobre 2026",
+       "text": "Divulgation à Tencent, correctifs serveur puis vérification."
+      },
+      {
+       "label": "28 octobre 2026",
+       "text": "WeChat 8.0.80 apporte les premières corrections côté client dans une version régulière."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire rappelle que le « zéro clic » ne suppose pas toujours une faille du système d'exploitation : les applications de messagerie, qui traitent par nature des données venues d'inconnus, offrent une surface considérable. L'erreur initiale, côté serveur, est presque banale (une adresse recopiée sans contrôle), et c'est l'accumulation de maillons faibles dans l'application qui rend la chaîne dangereuse. L'épisode de la bibliothèque SQLCipher, corrigée en avril mais toujours livrée dans une ancienne copie, souligne le coût des dépendances embarquées jamais mises à jour.",
+      "À un horizon de un à trois ans, on peut raisonnablement s'attendre à ce que les messageries élargies, notamment celles qui intègrent des mini-programmes, deviennent des cibles privilégiées, faute de bac à sable aussi strict que celui d'un navigateur. Il s'agit d'une analyse, non d'un fait établi. La transparence de Tencent, qui ne publie ni chiffres ni détails, restera un point de friction avec la communauté de la sécurité."
+     ],
+     "verdict": "Un correctif rapide et efficace, mais une opacité qui empêche d'évaluer qui a réellement été visé."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Installez WeChat 8.0.80 ou une version plus récente. Le lien avec Candiru est assuré avec un haut niveau de confiance par le Citizen Lab, mais l'usage contre de vraies personnes n'est pas démontré."
+    }
+   ]
+  },
+  {
+   "id": "skimmers-webrtc-jsdelivr-lowes-userway",
+   "category": "web",
+   "icon": "💳",
+   "importance": 4,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-17",
+   "title": "Skimmers bancaires : des pirates exploitent jsDelivr, le CDN de Lowe's et un widget d'accessibilité avec WebRTC",
+   "summary": "Plusieurs campagnes de vol de cartes bancaires récupèrent leur code via un canal WebRTC, ce qui échappe aux contrôles habituels. Les scripts tiers des pages de paiement sont au cœur du problème.",
+   "tags": [
+    "Magecart",
+    "WebRTC",
+    "skimmer",
+    "jsDelivr",
+    "CSP",
+    "scripts tiers"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBx2riH7NtiWVyKpZ6lKD-szk9ArDQyTRrCSPzJP2CpwGj0XXrjDioUzXrLiQr2cY4jLuZ7R8ZREAIn3HMg1BWz9ggCLvGoZO6I5qecA8hSkUTDQ1ldYTM82ZKhXgWFymF21AWRfYA4gzxY1Lqg8N0r5Hi1jxXDqbZOMYXRqBhgVKjUDPtR73j5Z5P7J0W/s1600/payment.jpg",
+    "alt": "Illustration d'un article sur des skimmers bancaires injectés dans des pages de paiement",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers",
+     "url": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(250,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><path d=\"M200 100h50l30 100h140l30-80H262\" stroke=\"#fff\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"300\" cy=\"238\" r=\"14\" fill=\"#fff\"/><circle cx=\"410\" cy=\"238\" r=\"14\" fill=\"#fff\"/><rect x=\"330\" y=\"132\" width=\"70\" height=\"44\" rx=\"8\" fill=\"#fff\" opacity=\".35\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">💳</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, The Hacker News a fait le point sur trois campagnes de vol de données de cartes bancaires et sur une compromission de chaîne d'approvisionnement, toutes visant la page de paiement de sites marchands. Leur point commun technique : plusieurs d'entre elles utilisent un canal de données WebRTC, une technologie conçue pour la visioconférence, afin de recevoir et d'exécuter du code, au lieu d'une requête HTTP ordinaire. Un contrôle qui ne surveille que le trafic web classique peut alors passer à côté."
+    },
+    {
+     "type": "heading",
+     "text": "La campagne « PaperCut » et les images piégées"
+    },
+    {
+     "type": "paragraph",
+     "text": "La société Guardio avait décrit fin novembre « PaperCut » : environ quatre-vingts sites de journaux américains, dont le Boston Herald, le Denver Post et le New York Daily News, avaient été touchés par un formulaire de paiement partagé du prestataire Payway. Les attaquants y avaient ajouté une seule balise `<script>` pointant vers un fichier de 12 Ko nommé « jQuery.1.3.1.js », hébergé sur GitHub et servi par le réseau de diffusion jsDelivr. Déguisé en « kit de discussion », le chargeur ouvre un canal WebRTC sur le port UDP 40000 et exécute le code reçu avec `eval`. La charge utile collecte numéros de carte, dates d'expiration, cryptogrammes et coordonnées."
+    },
+    {
+     "type": "paragraph",
+     "text": "La société Reflectiz (Or Sahar) a ensuite relevé la même méthode sur huit sites, dont six régionaux fonctionnant sur une même plateforme. Dans la dernière variante, le code malveillant est injecté dans le HTML même des plateformes et se déclenche au chargement d'une image de pied de page : le visiteur n'a rien à faire. Les six sites utilisent six images différentes, mais toutes mènent au même fichier de 12 099 octets, `vue.global.prod.js`, déguisé en bibliothèque Vue sur `cdn.jsdelivr.net`. Selon les statistiques de jsDelivr, neuf fichiers ont reçu 240 383 requêtes en trente jours. Guardio confirme que le même opérateur est à l'origine des deux séries, active depuis au moins le 10 novembre ; deux comptes GitHub restent en ligne et trois fichiers de chargement sont toujours servis."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2a41\">Quatre points d'entrée, un même objectif : la page de paiement</text><rect x=\"20\" y=\"55\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"90\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Script ajouté</text><text x=\"90\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">au formulaire de</text><text x=\"90\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">paiement (PaperCut)</text><rect x=\"180\" y=\"55\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"250\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Fichier hébergé</text><text x=\"250\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">par le site</text><text x=\"250\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(react@18.3.1.js, Lowe's)</text><rect x=\"340\" y=\"55\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"410\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Widget tiers</text><text x=\"410\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(UserWay,</text><text x=\"410\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">widget.js)</text><rect x=\"500\" y=\"55\" width=\"125\" height=\"70\" rx=\"10\" fill=\"#dbe7f7\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"562\" y=\"79\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Kit Magecart</text><text x=\"562\" y=\"95\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">(60+ boutiques</text><text x=\"562\" y=\"111\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Magento)</text><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0l8 4-8 4z\" fill=\"#33415c\"/></marker></defs><path d=\"M90 125V160M250 125V160M410 125V160M562 125V160\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"40\" y=\"165\" width=\"560\" height=\"45\" rx=\"10\" fill=\"#ffe3c2\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"320\" y=\"192\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Chargeur discret : canal de données WebRTC (UDP) → code reçu puis exécuté (eval)</text><path d=\"M320 210V230\" stroke=\"#33415c\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"140\" y=\"232\" width=\"360\" height=\"48\" rx=\"10\" fill=\"#ffd1d1\" stroke=\"#33415c\" stroke-width=\"1.5\"/><text x=\"320\" y=\"261\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Vol du numéro de carte, de la date, du CVV et des coordonnées</text></svg>",
+     "alt": "Schéma des quatre points d'entrée des skimmers vers un chargeur WebRTC puis le vol de données de carte.",
+     "caption": "Les quatre vecteurs décrits par la source, avec leur mécanisme commun. Schéma simplifié."
+    },
+    {
+     "type": "heading",
+     "text": "Lowe's, UserWay et le kit Magento"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Lowe's** : d'après Report URI (Scott Helme), le fichier `react@18.3.1.js`, hébergé sur le CDN du distributeur, a été modifié le 15 décembre 2026. Il chargeait un script depuis `topadi[.]com`, lequel récupérait le skimmer par un canal WebRTC chiffré et ne le servait qu'aux requêtes venant d'une page Lowe's. Le fichier est resté piégé environ neuf heures et demie, certains serveurs périphériques continuant de diffuser la version compromise plusieurs heures de plus. Le nombre de clients touchés et la méthode de modification sont inconnus.",
+      "**UserWay** : selon Reflectiz, du code a été ajouté à `cdn.userway.org/widget.js`, un widget d'accessibilité que BuiltWith estime présent sur environ 300 000 sites. Le code injecté ne s'active que si le domaine figure dans une liste de neuf domaines (huit américains, un israélien), puis attend l'apparition d'un élément de paiement avant de se connecter à un serveur par WebRTC. Un contrôle de la page d'accueil peut donc sembler sain alors que le paiement est infecté.",
+      "**Kit Magecart pour Magento** : Report URI a décrit, plus tôt en décembre, un kit visant plus de soixante boutiques. Il modifie la politique de sécurité du contenu (CSP) du site pour que le skimmer s'exécute sans produire de rapports de violation, ne s'exécute que sur les pages de paiement, remplace le formulaire par un faux et limite chaque acheteur à un ciblage par mois grâce à un témoin. Le serveur ne renvoie la charge qu'une fois par adresse IP."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La source ne détaille pas de mesures de défense. On peut néanmoins en déduire une conséquence : les tests de sécurité doivent atteindre l'étape de paiement, et pas seulement la page d'accueil. Des pratiques courantes, comme l'intégrité des sous-ressources (SRI), l'inventaire des scripts tiers et la surveillance des changements de CSP, relèvent de l'analyse et non de recommandations tirées de l'article."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛍️",
+       "title": "Responsable e-commerce",
+       "text": "Il demande à l'équipe technique la liste de tous les scripts chargés sur la page de paiement, y compris ceux hébergés par des prestataires, et vérifie qui peut les modifier."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe de sécurité applicative",
+       "text": "Elle ajoute à ses tests automatisés un parcours complet jusqu'au paiement, avec détection des nouvelles connexions WebRTC et des changements d'en-têtes CSP."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Délégué à la protection des données",
+       "text": "Il considère qu'un vol de données de carte est une violation de données à documenter, et prépare une éventuelle notification à la CNIL dans les 72 heures si un risque pour les personnes est établi."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 novembre 2026",
+       "text": "Début d'activité connue de l'opérateur de PaperCut, selon Guardio."
+      },
+      {
+       "label": "Fin novembre 2026",
+       "text": "Guardio décrit PaperCut sur environ quatre-vingts sites de presse américains."
+      },
+      {
+       "label": "Début décembre 2026",
+       "text": "Report URI décrit un kit Magecart visant plus de soixante boutiques Magento."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Le fichier `react@18.3.1.js` de Lowe's est modifié pendant environ neuf heures et demie."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Reflectiz signale la compromission du widget UserWay ; The Hacker News publie la synthèse."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ces campagnes montrent que la sécurité d'un site marchand dépend de celle de tout ce qu'il charge. Un widget d'accessibilité, un CDN public ou une bibliothèque de façade deviennent autant de portes d'entrée, et la page d'accueil, souvent la seule analysée, n'est pas celle qui compte. Le recours à WebRTC déplace en outre le canal de livraison hors du champ des outils centrés sur HTTP.",
+      "Dans un à trois ans, l'on peut s'attendre à ce que les attaquants généralisent des canaux de ce genre et que les défenseurs adoptent davantage la surveillance du comportement dans le navigateur. Cette évolution est une hypothèse. En France, le standard PCI DSS 4.0 impose déjà un contrôle des scripts de paiement, mais la source ne l'évoque pas : c'est un rappel de contexte, à vérifier auprès des acquéreurs bancaires."
+     ],
+     "verdict": "Le maillon faible est rarement le site lui-même : c'est la chaîne de scripts tiers qu'il charge sans la surveiller."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les skimmers ciblent la page de paiement, parfois via des canaux WebRTC et des politiques CSP modifiées. Auditez les scripts tiers jusqu'à l'étape de paiement, pas seulement la page d'accueil."
+    }
+   ]
+  },
+  {
+   "id": "web-dev-novembre-2026-chrome-158-firefox-161",
+   "category": "web",
+   "icon": "🎨",
+   "importance": 3,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-14",
+   "title": "Nouveautés web de novembre 2026 : pseudo-classes média, random() en CSS et API Typed OM dans Firefox",
+   "summary": "Le bilan mensuel de web.dev recense Chrome 157 et 158 et Firefox 160 et 161. Plusieurs fonctions CSS atteignent désormais le statut « Baseline Newly available ».",
+   "tags": [
+    "CSS",
+    "Chrome 158",
+    "Firefox 161",
+    "Baseline",
+    "web.dev",
+    "Interop 2026"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://web.dev/static/blog/web-platform-11-2026/image/cover.png",
+    "alt": "Image de couverture du bilan des nouveautés de la plateforme web de novembre 2026",
+    "credit": "web.dev"
+   },
+   "sources": [
+    {
+     "title": "New to the web platform in November",
+     "url": "https://web.dev/blog/web-platform-11-2026",
+     "publisher": "web.dev"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(250,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"190\" y=\"80\" width=\"260\" height=\"170\" rx=\"16\" fill=\"#fff\" opacity=\".2\"/><rect x=\"190\" y=\"80\" width=\"260\" height=\"30\" rx=\"16\" fill=\"#fff\" opacity=\".3\"/><circle cx=\"212\" cy=\"95\" r=\"5\" fill=\"#fff\"/><circle cx=\"230\" cy=\"95\" r=\"5\" fill=\"#fff\"/><path d=\"M225 150l-30 30 30 30M415 150l30 30-30 30M345 140l-40 80\" stroke=\"#fff\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(0,0)\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🎨</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Chaque mois, l'équipe de web.dev publie un bilan des fonctions apparues dans les navigateurs. Celui de novembre 2026, mis en ligne le 14 décembre, couvre quatre versions stables : Chrome 157 et 158, Firefox 160 et 161. Safari n'a pas publié de version stable ce mois-là. Le rythme est désormais plus soutenu : depuis septembre, Chrome et Firefox sortent des versions toutes les deux semaines environ. Pour les développeurs front-end, c'est l'occasion de repérer ce qui peut être utilisé sans prudence excessive."
+    },
+    {
+     "type": "heading",
+     "text": "Les nouveautés les plus marquantes"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Pseudo-classes d'éléments média (Chrome 158)** : `:playing`, `:paused`, `:seeking`, `:buffering`, `:stalled`, `:muted` et `:volume-locked` permettent de styliser un lecteur audio ou vidéo en CSS pur, sans écouteurs d'événements JavaScript. Chrome rejoignant Firefox et Safari, ces sélecteurs passent au statut « Baseline Newly available ».",
+      "**API CSS Typed Object Model (Firefox 161)** : les valeurs CSS deviennent des objets typés plutôt que des chaînes, avec des fabriques comme `CSS.px()` et `CSS.em()`, ainsi que `Element.computedStyleMap()` et `HTMLElement.attributeStyleMap`. Les interfaces de couleur telles que `CSSColorValue` ne sont encore prises en charge par aucun navigateur.",
+      "**Fonction `random()` (Firefox 161)** : elle produit une valeur aléatoire dans un intervalle, avec un pas optionnel et une clé `<random-key>` permettant de partager une même base entre propriétés ou éléments. Les trois grands moteurs la prennent désormais en charge.",
+      "**`text-decoration-inset` (Chrome 157)** : cette propriété règle de combien les soulignements, surlignements et barrés sont rentrés ou prolongés par rapport aux bords du texte (valeurs `auto`, longueur ou pourcentage).",
+      "**`position-visibility` (Chrome 157)** : les mots-clés `anchor-valid` et `anchor-visible` remplacent leurs formes plurielles, conservées comme alias obsolètes. Le premier masque un élément dont l'ancre par défaut n'est pas résolue, le second le masque quand l'ancre est défilée hors de la vue ou rognée."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Chrome 158 ajoute aussi le sélecteur universel `::highlight(*)`, qui s'applique à tous les surlignages personnalisés. Sa spécificité nulle en fait un style de base que les règles nommées peuvent surcharger. Les mots-clés `flow-start` et `flow-end`, alias de `flex-start` et `flex-end`, facilitent l'alignement logique dans des mises en page telles que les futures grilles à voies (*CSS Grid Lanes*). Un point reste à vérifier : le bilan indique que Chrome 157 accepte une chaîne de caractères dans `text-overflow`, par exemple un marqueur « plus », mais les données de compatibilité de la même page donnent Chrome comme non pris en charge. Mieux vaut tester avant de s'y fier. La source a par ailleurs été lue de façon partielle : les fonctions de Firefox 160 et la fin du bilan ne sont pas couvertes ici."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions stables en novembre 2026",
+       "value": "Chrome 157, Chrome 158, Firefox 160, Firefox 161"
+      },
+      {
+       "label": "Safari",
+       "value": "Aucune version stable en novembre"
+      },
+      {
+       "label": "Statut Baseline",
+       "value": "Pseudo-classes média et API Typed OM : « Baseline Newly available »"
+      },
+      {
+       "label": "Date de publication du bilan",
+       "value": "14 décembre 2026"
+      }
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎬",
+       "title": "Lecteur vidéo sur mesure",
+       "text": "Une équipe qui conçoit un lecteur peut afficher un indicateur de chargement avec `:buffering` et un voyant de coupure du son avec `:muted`, sans écrire de gestionnaires d'événements."
+      },
+      {
+       "icon": "🎲",
+       "title": "Interface ludique ou éditoriale",
+       "text": "Un site de presse peut décaler légèrement des vignettes avec `random()` pour obtenir un effet « collage », tout en gardant une base commune grâce à la clé de partage."
+      },
+      {
+       "icon": "📐",
+       "title": "Animations pilotées par les styles",
+       "text": "Un développeur qui lit des tailles calculées avec `computedStyleMap()` obtient des nombres et des unités séparés, ce qui évite de découper des chaînes pour effectuer des calculs."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Septembre 2026",
+       "text": "Premier mois de versions bimensuelles pour Chrome et Firefox ; Safari 27 passe en version stable."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Chrome 157 et 158, Firefox 160 et 161 arrivent en version stable."
+      },
+      {
+       "label": "14 décembre 2026",
+       "text": "web.dev publie le bilan de novembre."
+      },
+      {
+       "label": "2026",
+       "text": "L'initiative Interop 2026 continue de pousser à l'alignement des moteurs sur un ensemble de fonctions communes, dont les pseudo-classes média."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce bilan illustre une bonne nouvelle discrète : l'écart entre les moteurs se réduit sur des fonctions utiles au quotidien. Les pseudo-classes média retirent du JavaScript, donc des bogues et du poids ; l'API Typed OM rend enfin la manipulation des styles plus fiable. Le revers de la cadence de deux semaines est la charge de veille pour les équipes, qui doivent suivre davantage de versions pour savoir ce qui est réellement sûr à employer.",
+      "À un horizon de un à trois ans, on peut s'attendre à ce que des fonctions comme `random()` ou les ancres de positionnement remplacent de petites bibliothèques JavaScript. C'est une projection, qui dépend de l'adoption par Safari, dont la version stable de novembre manquait. Le statut Baseline reste le meilleur repère pour décider quand adopter."
+     ],
+     "verdict": "Plus de CSS natif et moins de JavaScript : une évolution saine, à condition de vérifier le support avant d'adopter."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les pseudo-classes média (Chrome 158) et l'API Typed OM (Firefox 161) sont désormais « Baseline Newly available ». Vérifiez le support de `text-overflow` avec chaîne de caractères avant de l'utiliser."
+    }
+   ]
+  },
+  {
+   "id": "systemd-263-courtier-pty-fanotify-changements",
+   "category": "dev",
+   "icon": "🐧",
+   "importance": 4,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-17",
+   "title": "systemd v263 : courtier de pseudo-terminaux, fanotify obligatoire pour udev et une longue liste de changements incompatibles",
+   "summary": "La version 263 de systemd annonce la fin de la surveillance des périphériques par inotify, ajoute un courtier de TTY expérimental et resserre plusieurs sandboxes. Les administrateurs ont de quoi vérifier avant de mettre à jour.",
+   "tags": [
+    "systemd",
+    "Linux",
+    "udev",
+    "fanotify",
+    "Varlink",
+    "Rust"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "sources": [
+    {
+     "title": "systemd v263 : notes de version",
+     "url": "https://github.com/systemd/systemd/releases/tag/v263",
+     "publisher": "GitHub (systemd)"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(305,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><circle cx=\"320\" cy=\"170\" r=\"80\" fill=\"#fff\" opacity=\".2\"/><path d=\"M260 150h120M260 180h120M260 210h70\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M280 120l-30 30 30 30\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🐧</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, le projet systemd a publié la version 263, dont la publication est relayée le jour même par LWN.net. Comme souvent avec ce composant central des distributions Linux, la liste des nouveautés est longue ; celle des changements incompatibles l'est tout autant. Parmi les ajouts, on relève un courtier de pseudo-terminaux, un filtrage des opérations io_uring et de nombreuses améliorations pour les images système signées. Parmi les retraits annoncés, la surveillance des périphériques par inotify, appelée à disparaître au profit de fanotify."
+    },
+    {
+     "type": "heading",
+     "text": "Les annonces à surveiller en priorité"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Fin annoncée d'inotify pour les périphériques** : fanotify deviendra obligatoire, ce qui exige un noyau 5.13 ou plus récent avec `CONFIG_FANOTIFY`, `CONFIG_TMPFS` et `CONFIG_SHMEM`. Dans cette version, udev utilise déjà fanotify pour ses surveillances, avec un repli sur inotify.",
+      "**API D-Bus expérimentale de sysupdate** : sa suppression, prévue pour la 263, est repoussée. Elle peut néanmoins disparaître dans une version future sans autre avertissement.",
+      "**Options Meson de chemins** (`-Dagetty-path=`, `-Dkexec-path=`, `-Dkmod-path=` et quatre autres) : obsolètes et ignorées, les binaires étant désormais trouvés à l'exécution grâce au chemin de recherche.",
+      "**Dépôt systemd-stable** : archivé, les branches stables rejoignent le dépôt principal.",
+      "**Rust** : devient un composant de compilation facultatif (`-Drust=`, avec rustc 1.85 ou plus). Le premier composant, `systemd-keyring-setup`, est expérimental ; il inscrit des certificats dans les trousseaux du noyau très tôt au démarrage."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Les changements incompatibles les plus concrets"
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur les noyaux 7.0 et suivants, `net.vsock.child_ns_mode=local` devient la valeur par défaut : AF_VSOCK est isolé par espace de noms réseau, ce qui casse l'accès de l'hôte vers l'invité pour les services en `PrivateNetwork=yes` et les conteneurs. Ce paramètre ne s'écrit qu'une fois ; les images de démarrage initial (initrd) peuvent donc devoir être reconstruites. Sous `ProtectSystem=strict`, le répertoire `/run/` devient réellement en lecture seule : un service qui y écrit doit déclarer `ReadWritePaths=` ou `RuntimeDirectory=`. `RestrictNamespaces=` sans `mnt` bloque aussi `fsmount()`, et `RestrictRealtime=yes` interdit désormais `sched_setattr()`, y compris pour des changements non temps réel."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Réseau (networkd)",
+       "value": "Envoi des mises à jour de nom d'hôte en DHCPv4/DHCPv6 par défaut (désactivable avec `SendHostnameUpdates=no`) ; adresse IPv6 locale au lien ajoutée aux interfaces WireGuard (`LinkLocalAddressing=no` pour l'éviter)"
+      },
+      {
+       "label": "Activation d'unités",
+       "value": "Les liens fournis par le fabricant sous `/usr/` comptent comme « activés » ; `systemctl disable` crée un lien vers `/dev/null` dans `/etc/` pour les masquer"
+      },
+      {
+       "label": "Images et extensions",
+       "value": "`IMAGE_ID=` et `IMAGE_VERSION=` des extensions sont comparés à l'os-release de l'hôte ; les contraintes `user.validatefs.*` sont appliquées au montage"
+      },
+      {
+       "label": "Démarrage et TPM",
+       "value": "Les arbres de périphériques (DeviceTree) référencés par les entrées BLS sont mesurés dans le PCR 12 : les politiques correspondantes sont à mettre à jour"
+      },
+      {
+       "label": "udev",
+       "value": "Règles `SYMLINK`, `TAG` et `TAGS` plus strictes ; lancer `udevadm verify` ; la propriété `ID_SMARTCARD_READER` passe dans hwdb, dont l'initrd a besoin"
+      },
+      {
+       "label": "Bibliothèque JSON",
+       "value": "`sd-json` rejette les objets à clés dupliquées, conformément à la RFC 7493"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui s'ajoute"
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté nouveautés, `Tags=` permet d'étiqueter des unités et d'utiliser ces étiquettes dans des règles polkit, `IOUringFilter=` restreint les opérations io_uring (avec `systemd-analyze io-uring-filter` pour les lister), et `systemctl wait` attend une unité sans la démarrer ni l'arrêter. Le courtier de pseudo-terminaux `systemd-ptybrokerd`, expérimental, maintient des TTY ouverts indépendamment de leurs clients ; l'outil `ptyctl` le pilote et `run0` l'utilise pour les interpréteurs interactifs quand il est disponible. Du côté de la sécurité, systemd-resolved vérifie les signatures DNSSEC ML-DSA-44 (cryptographie post-quantique), `systemd-cryptenroll` peut combiner FIDO2 et TPM2 dans un même emplacement, et `systemd-boot` applique des capsules fwupd sans l'outil séparé. Enfin, udev autorise automatiquement les périphériques Thunderbolt et USB4 lorsqu'une protection DMA par IOMMU est présente."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖥️",
+       "title": "Administrateur de parc Linux",
+       "text": "Avant de déployer la 263, il lance `udevadm verify` sur ses règles personnalisées et vérifie que ses noyaux disposent bien de fanotify pour ne pas être surpris par la suite."
+      },
+      {
+       "icon": "📦",
+       "title": "Mainteneur d'images immuables",
+       "text": "Il met à jour la construction de ses extensions système : les champs `IMAGE_ID=` et `IMAGE_VERSION=` sont désormais contrôlés, et les champs descriptifs passent par les préfixes `SYSEXT_` ou `CONFEXT_`."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Spécialiste du durcissement",
+       "text": "Il teste `IOUringFilter=` sur ses services exposés afin de réduire la surface d'attaque d'io_uring, et corrige les services qui écrivaient dans `/run/` sous `ProtectSystem=strict`."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant la 263",
+       "text": "inotify sert à surveiller les périphériques ; le dépôt systemd-stable existe encore séparément."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Publication de la version 263, avec Rust facultatif et un courtier de TTY expérimental."
+      },
+      {
+       "label": "Prochaines versions",
+       "text": "Suppression annoncée de la surveillance par inotify ; l'API D-Bus de sysupdate peut disparaître sans nouvel avertissement."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette version confirme la tendance de systemd à resserrer ses valeurs par défaut : sandboxes plus étanches, validations plus strictes, formats mieux vérifiés. C'est bon pour la sécurité, mais chaque durcissement est un risque de régression pour des services qui reposaient sur un comportement implicite. La liste des incompatibilités, longue et précise, montre que le projet assume ce compromis plutôt que de le masquer.",
+      "À un horizon de un à trois ans, on peut s'attendre à ce que fanotify s'impose pour la détection des périphériques et que Rust gagne du terrain dans les composants les plus sensibles. Il s'agit d'une analyse de tendance, non d'une annonce du projet. Le coût du changement sera supporté par les distributions et les administrateurs de systèmes embarqués aux noyaux anciens."
+     ],
+     "verdict": "Une version riche, à lire en entier avant de mettre à jour une flotte de machines."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Vérifiez vos noyaux (fanotify), vos règles udev (`udevadm verify`) et les écritures dans `/run/` sous `ProtectSystem=strict` avant de passer à systemd 263. Les notes détaillées sont sur la page de la version."
+    }
+   ]
+  },
+  {
+   "id": "kubernetes-1-38-ressources-pod-dra-websocket",
+   "category": "devops",
+   "icon": "☸️",
+   "importance": 5,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-16",
+   "title": "Kubernetes 1.38 : ressources au niveau du pod, appareils partitionnables et WebSocket dans kubectl passent en version stable",
+   "summary": "La version 1.38, publiée le 16 décembre 2026, compte 69 améliorations dont douze deviennent stables. L'ordonnancement conscient des charges de travail passe en bêta, et de nouvelles règles de validation d'adresses IP demandent un contrôle avant mise à niveau.",
+   "tags": [
+    "Kubernetes",
+    "DRA",
+    "kubectl",
+    "ordonnancement",
+    "in-place resize",
+    "CNCF"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "sources": [
+    {
+     "title": "Kubernetes v1.38: The Lotus of the Heart",
+     "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+     "publisher": "Kubernetes"
+    },
+    {
+     "title": "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta",
+     "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/",
+     "publisher": "Kubernetes"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(200,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><g stroke=\"#fff\" stroke-width=\"6\" opacity=\".8\"><path d=\"M320 100L220 200M320 100L420 200M220 200H420M320 100V240M220 200L320 240M420 200L320 240\"/></g><g fill=\"#fff\"><circle cx=\"320\" cy=\"100\" r=\"22\"/><circle cx=\"220\" cy=\"200\" r=\"22\"/><circle cx=\"420\" cy=\"200\" r=\"22\"/><circle cx=\"320\" cy=\"240\" r=\"22\"/></g><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">☸️</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le projet Kubernetes a publié le 16 décembre 2026 la version 1.38, intitulée « The Lotus of the Heart » (« Hridaya Kamalam »), avec un logo inspiré des kolams, ces dessins indiens tracés au sol. La livraison compte 69 améliorations : douze passent en version stable, vingt-huit en bêta et vingt-neuf font leur entrée en alpha. Le lendemain, l'équipe a consacré un article à l'ordonnancement conscient des charges de travail, dont le cœur passe en bêta. Pour les équipes qui exploitent des clusters, cette version est surtout intéressante par la stabilisation de plusieurs fonctions attendues depuis des années."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f6fb\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2a41\">Kubernetes 1.38 : 69 améliorations par niveau de maturité</text><rect x=\"40\" y=\"60\" width=\"168\" height=\"38\" rx=\"8\" fill=\"#2f9e6b\"/><text x=\"52\" y=\"84\" font-size=\"14\" fill=\"#fff\" font-weight=\"700\">Stable : 12</text><rect x=\"40\" y=\"115\" width=\"392\" height=\"38\" rx=\"8\" fill=\"#e2a31b\"/><text x=\"52\" y=\"139\" font-size=\"14\" fill=\"#1b2a41\" font-weight=\"700\">Bêta : 28</text><rect x=\"40\" y=\"170\" width=\"406\" height=\"38\" rx=\"8\" fill=\"#6b7fd7\"/><text x=\"52\" y=\"194\" font-size=\"14\" fill=\"#fff\" font-weight=\"700\">Alpha : 29</text><text x=\"320\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">Mise en avant : ressources au niveau du pod, partitionnement des appareils (DRA),</text><text x=\"320\" y=\"265\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2a41\">WebSocket dans kubectl (stables) et ordonnancement par charge de travail (bêta)</text></svg>",
+     "alt": "Diagramme à barres : 12 améliorations stables, 28 en bêta et 29 en alpha dans Kubernetes 1.38.",
+     "caption": "Répartition des 69 améliorations de Kubernetes 1.38 selon leur niveau de maturité, d'après l'annonce officielle."
+    },
+    {
+     "type": "heading",
+     "text": "Les fonctions mises en avant"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Ressources au niveau du pod et redimensionnement sur place (stable)** : les conteneurs d'un pod peuvent partager un budget de processeur, de mémoire et de pages mémoire énormes (*hugepages*) via `spec.resources`, et ce budget peut être ajusté sans recréer le pod. La fonction est activée par défaut sous Linux.",
+      "**Appareils partitionnables avec l'allocation dynamique de ressources, DRA (stable)** : des appareils comme les GPU peuvent annoncer des partitions, et l'ordonnanceur évite les allocations conflictuelles.",
+      "**Flux WebSocket dans kubectl (stable)** : `exec`, `attach`, `cp` et `port-forward` passent par WebSocket, avec repli sur SPDY.",
+      "**Ordonnancement conscient des charges de travail (bêta)** : ordonnancement de groupe (*gang scheduling*), ordonnancement tenant compte de la topologie et intégration aux Jobs via `spec.scheduling`. La fonction reste à activer explicitement.",
+      "**Pods dynamiques (alpha)** : le sous-ressource `pods/dynamic` permet d'ajouter ou de retirer des conteneurs dans un pod en cours d'exécution."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Autres graduations et nouveautés"
+    },
+    {
+     "type": "paragraph",
+     "text": "Parmi les fonctions stables figurent aussi la liste en flux pour les informateurs (WatchList), `kuberc` (les préférences utilisateur de kubectl), la validation améliorée des adresses IP et des CIDR, ainsi que la capacité consommable et les conditions de liaison des appareils en DRA. En bêta, on trouve la prise en charge de TLS pour les sondes gRPC, un flux pour l'appel `List` de l'interface d'exécution des conteneurs (CRI), des signaux d'arrêt de conteneur, l'affinité de processeur et de mémoire sous Windows (active par défaut) et des gains de débit d'écriture de l'API (`ConsistentGetFromCache`, actif par défaut). En alpha, citons des limites de ressources `ulimits` par conteneur, l'authentification de l'API vers les webhooks d'admission par jetons de compte de service à courte durée de vie, une API `EvictionRequest`, la récupération de l'élection de leader des gestionnaires de contrôleurs et le choix de l'algorithme de clé des certificats du kubelet (ECDSA, RSA ou ML-DSA)."
+    },
+    {
+     "type": "heading",
+     "text": "Retraits, dépréciations et précautions"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Les variables `KUBECTL_REMOTE_COMMAND_WEBSOCKETS` et `KUBECTL_PORT_FORWARD_WEBSOCKETS` n'ont plus d'effet : le retour au mode précédent n'est plus possible.",
+      "L'alias `name` des plug-ins d'identifiants de `kuberc` est supprimé au profit de `command`. kubectl cesse d'utiliser `/openapi/v2` pour `/openapi/v3`.",
+      "Les API `metrics.k8s.io/v1alpha1` et `apidiscovery.k8s.io/v2beta1` sont retirées, tout comme des portes de fonctionnalité verrouillées, par exemple `DynamicResourceAllocation`, `NodeSwap` et `PodSchedulingReadiness` : les fonctions restent, seuls les interrupteurs disparaissent.",
+      "La validation des adresses IP devient plus stricte : les adresses IPv4 avec zéros en tête, les adresses `::ffff:` mappées et les CIDR ambigus sont rejetés. Il faut donc contrôler manifestes, charts Helm et contrôleurs avant la mise à niveau.",
+      "Sur les nœuds en `LimitedSwap`, un pod dont la requête mémoire au niveau du pod égale la limite ne reçoit pas de swap."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧠",
+       "title": "Plateforme d'apprentissage automatique",
+       "text": "Une équipe qui partage des GPU entre plusieurs tâches peut tirer parti du partitionnement DRA et du Job à ordonnancement de groupe, afin qu'un entraînement distribué ne démarre que lorsque tous ses pods ont une place."
+      },
+      {
+       "icon": "📉",
+       "title": "Optimisation des coûts",
+       "text": "Un service dont les conteneurs ont des pics décalés peut déclarer un budget partagé au niveau du pod et le redimensionner à chaud, sans redémarrage ni interruption."
+      },
+      {
+       "icon": "🧰",
+       "title": "Équipe d'exploitation",
+       "text": "Avant de migrer, elle passe ses manifestes au crible pour repérer les adresses IPv4 avec zéros en tête, qui seront désormais refusées, et vérifie ses scripts kubectl qui désactivaient WebSocket."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Octobre 2026",
+       "text": "Création du groupe de travail sur la conformité des charges de travail ; le travail sur la conformité IA passe à SIG Architecture."
+      },
+      {
+       "label": "16 novembre 2026",
+       "text": "Annonce du calendrier de retrait du backend IPVS de kube-proxy."
+      },
+      {
+       "label": "23 novembre 2026",
+       "text": "Article de présentation anticipée de la 1.38."
+      },
+      {
+       "label": "16 – 17 décembre 2026",
+       "text": "Publication de la 1.38, puis de l'article sur l'ordonnancement conscient des charges de travail, passé en bêta."
+      },
+      {
+       "label": "Après 1.38",
+       "text": "L'alpha « Deployments » de l'ordonnancement par charge de travail, la fonction des pods dynamiques et l'API d'éviction sont à surveiller."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette version a un parfum de maturité : des fonctions longtemps expérimentales (ressources au niveau du pod, DRA, WebSocket) entrent dans le socle stable, tandis que des interrupteurs historiques sont supprimés. Pour les charges d'IA, le couple DRA et ordonnancement de groupe répond à un besoin concret, celui de ne pas gaspiller des GPU coûteux. La validation plus stricte des adresses IP est utile pour la sécurité, mais risque de surprendre des manifestes anciens.",
+      "À un horizon de un à trois ans, l'ordonnancement par charge de travail devrait devenir la voie normale pour les entraînements distribués, et le redimensionnement sur place réduire les redémarrages inutiles. C'est une projection, non une promesse du projet. Les fournisseurs gérés mettront probablement quelques mois à proposer la 1.38, ce qui laisse le temps de tester."
+     ],
+     "verdict": "Une version utile surtout pour les charges d'IA et de calcul ; à tester sur un cluster de préproduction avant tout passage en production."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Kubernetes 1.38 stabilise douze fonctions, dont les ressources au niveau du pod, les appareils partitionnables DRA et WebSocket dans kubectl. Vérifiez vos adresses IP et vos scripts avant la mise à niveau."
+    }
+   ]
+  },
+  {
+   "id": "mistral-nano-flash-5-modeles-ouverts",
+   "category": "ia",
+   "icon": "🇫🇷",
+   "importance": 5,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-17",
+   "title": "Mistral Nano et Flash 5 : deux modèles à poids ouverts pour concurrencer les modèles chinois",
+   "summary": "La société française publie deux modèles entraînés avec Nvidia, l'un très compact, l'autre de 422 milliards de paramètres. Ses performances annoncées sont proches de Claude Haiku 5.5 et de DeepSeek, selon l'entreprise.",
+   "tags": [
+    "Mistral",
+    "modèles ouverts",
+    "Nvidia",
+    "Flash 5",
+    "souveraineté"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "sources": [
+    {
+     "title": "Mistral takes aim at China's open AI dominance with two new models",
+     "url": "https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/",
+     "publisher": "TechCrunch"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(0,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"190\" y=\"80\" width=\"260\" height=\"130\" rx=\"26\" fill=\"#fff\" opacity=\".24\"/><path d=\"M240 210l-20 44 60-34z\" fill=\"#fff\" opacity=\".24\"/><path d=\"M236 125h168M236 152h120M236 179h150\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🇫🇷</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, la société française Mistral a publié deux modèles à poids ouverts, Mistral Nano et Mistral Flash 5, selon TechCrunch. L'entreprise les présente comme une réponse aux modèles ouverts chinois, DeepSeek en tête, et affirme que les entreprises européennes n'ont plus besoin d'y recourir. L'annonce intervient quatre mois après le modèle phare Flash 4 et quelques jours après l'annonce d'un financement par dette de 229 millions d'euros (environ 250 millions de dollars) destiné à étendre ses centres de données en France."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait des deux modèles"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Mistral Nano",
+       "value": "Modèle compact, environ dix fois plus petit que les modèles de pointe standards (nombre exact de paramètres non communiqué) ; fonctionne sur un seul GPU Nvidia H100"
+      },
+      {
+       "label": "Mistral Flash 5",
+       "value": "422 milliards de paramètres, environ sept fois moins que Kimi K3.1 de Moonshot ; nécessite huit H100, quatre H200 ou deux B200 ou B300"
+      },
+      {
+       "label": "Positionnement annoncé",
+       "value": "Nano : analyse de documents et tâches à gros volume de jetons ; Flash 5 : finance, ingénierie par agents et cyberdéfense"
+      },
+      {
+       "label": "Licence",
+       "value": "Poids ouverts ; la licence précise n'est pas indiquée dans l'article"
+      },
+      {
+       "label": "Tarifs et accès",
+       "value": "Non précisés par la source"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les deux modèles ont été préentraînés à partir de zéro avec Nvidia, ce qu'explique Mistral par la nécessité d'une architecture nouvelle. L'entreprise dit avoir porté une attention particulière au mécanisme d'attention, afin de mieux gérer les séquences longues et les usages d'agents. Le post-entraînement a eu lieu sur sa propre infrastructure, en Europe. Quant aux performances, Mistral affirme que Nano égale Claude Haiku 5.5 et qu'il surpasse Inkling 2 Small de Thinking Machines avec six fois moins de paramètres. Flash 5 serait au niveau du dernier modèle de DeepSeek (V4.1 Flash selon l'article), sans atteindre Kimi K3.1. Selon l'indice d'Artificial Analysis, Flash 5 devancerait Ergo d'Amazon. Aucun score chiffré n'est fourni : ce sont des affirmations de l'éditeur, à confirmer par des évaluations indépendantes."
+    },
+    {
+     "type": "heading",
+     "text": "L'argument de la souveraineté et de la sûreté"
+    },
+    {
+     "type": "paragraph",
+     "text": "Mistral insiste sur le déploiement sur site, car ses clients veulent conserver leurs données et leur propriété intellectuelle dans leurs propres systèmes. Elle soutient aussi que ses modèles refusent plus souvent les demandes malveillantes que leurs concurrents ouverts, tout en rappelant que « ouvert » ne signifie pas « sûr automatiquement » : elle met en avant la traçabilité des données d'entraînement et l'origine des modèles. L'ambition affichée est de fixer le rythme de la frontière technologique à sa manière d'ici 2027."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏦",
+       "title": "Banque ou assurance européenne",
+       "text": "Une institution soumise à des règles strictes de localisation des données peut héberger Flash 5 sur ses propres serveurs et l'utiliser pour analyser des contrats sans envoyer de documents à un fournisseur extérieur."
+      },
+      {
+       "icon": "📄",
+       "title": "Cabinet traitant des milliers de documents",
+       "text": "Un service juridique ou comptable peut confier à Nano le tri et l'extraction d'informations sur de gros volumes, avec un coût de calcul d'un seul GPU."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Équipe de cyberdéfense",
+       "text": "Un centre opérationnel de sécurité peut tester Flash 5 pour résumer des alertes et proposer des pistes d'investigation, en gardant les journaux dans son périmètre."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Environ quatre mois plus tôt",
+       "text": "Mistral publie Flash 4, son modèle phare."
+      },
+      {
+       "label": "Mi-décembre 2026",
+       "text": "Annonce d'un financement par dette de 229 millions d'euros pour des centres de données en France."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Publication de Mistral Nano et de Mistral Flash 5."
+      },
+      {
+       "label": "2027",
+       "text": "Objectif affiché : fixer le rythme de la frontière technologique à sa manière."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt de l'annonce tient moins aux scores, invérifiables pour l'instant, qu'à la combinaison de poids ouverts, de déploiement sur site et d'entraînement en Europe. Pour des entreprises soucieuses de leur dépendance à des fournisseurs américains ou chinois, c'est une option crédible. Le tableau reste incomplet : la licence, les prix et les évaluations indépendantes manquent, et les comparaisons sont choisies par l'éditeur.",
+      "À un horizon de un à trois ans, la compétition entre modèles ouverts devrait tirer les coûts d'inférence vers le bas et rendre la souveraineté des données un critère d'achat courant. Cette lecture est une opinion. Elle suppose que Mistral tienne son rythme de publication malgré un besoin de calcul qui explique les emprunts récents."
+     ],
+     "verdict": "Une offre ouverte et européenne à suivre, dont il faudra confirmer les performances par des essais indépendants."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Nano tourne sur un GPU H100 ; Flash 5 demande huit H100 ou l'équivalent. Les performances sont annoncées par Mistral, sans score chiffré ; la licence n'est pas précisée dans la source."
+    }
+   ]
+  },
+  {
+   "id": "thinking-machines-inkling-interaction-apercu",
+   "category": "ia",
+   "icon": "🎙️",
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-17",
+   "title": "Inkling Interaction : le modèle temps réel de Thinking Machines arrive en aperçu limité",
+   "summary": "Le laboratoire de Mira Murati ouvre un aperçu de son modèle qui écoute et parle simultanément, avec voix, vidéo et partage d'écran. Les performances annoncées sont à peine supérieures à celles de Gemini 4 Live, avec un délai de réaction plus long.",
+   "tags": [
+    "Thinking Machines",
+    "temps réel",
+    "voix",
+    "agents",
+    "Inkling"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "sources": [
+    {
+     "title": "Thinking Machines launches its real-time AI model in limited preview, about seven months after first showing it",
+     "url": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/",
+     "publisher": "TechCrunch"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(0,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><g stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"><path d=\"M200 170v0M240 140v60M280 110v120M320 80v180M360 120v100M400 145v50M440 170v0\"/></g><circle cx=\"320\" cy=\"170\" r=\"110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".4\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🎙️</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Thinking Machines Lab, la société dirigée par Mira Murati, a ouvert le 17 décembre 2026 un aperçu public limité de son modèle en temps réel, Inkling Interaction, environ sept mois après l'avoir montré pour la première fois, rapporte TechCrunch. Il s'agit d'un modèle qui traite la voix, la vidéo et le partage d'écran, avec une particularité : il écoute et parle en même temps, au lieu de fonctionner par tours de parole. Il reste actif en continu et, selon le contexte, décide de prendre la parole ou de se taire."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que fait le modèle"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Il peut interrompre l'utilisateur à bon escient. Dans une démonstration, un tuteur conçu par la plateforme d'apprentissage Brilliant interrompt un « élève » (un employé de Brilliant) qui résout une équation, pour le rediriger afin qu'il trouve la réponse lui-même.",
+      "Il peut confier des tâches plus lourdes à des agents travaillant en arrière-plan pendant que la conversation continue.",
+      "Dans un autre exemple, une idée énoncée à voix haute est transformée simultanément en graphique, en modèle 3D et en page web."
+     ]
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Éditeur",
+       "value": "Thinking Machines Lab (Mira Murati)"
+      },
+      {
+       "label": "Taille",
+       "value": "Environ 410 milliards de paramètres, contre 276 milliards lors de la première présentation en mai"
+      },
+      {
+       "label": "Accès grand public",
+       "value": "Démonstration web gratuite, aux États-Unis ; sessions de six minutes, quinze sessions par jour et par personne"
+      },
+      {
+       "label": "Accès développeurs",
+       "value": "Liste d'attente ; ouverture à tous « dans les prochains mois »"
+      },
+      {
+       "label": "Tarifs",
+       "value": "Non communiqués par la source"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur un indice de parole à parole, l'entreprise indique un score de 86,9, contre 86,6 pour Gemini 4 Live de Google : un avantage très mince. En revanche, le modèle met plus de temps à commencer à parler, environ 0,55 seconde contre 0,41 seconde pour son concurrent. Ces chiffres sont publiés par la société. La source note aussi plusieurs limites : le modèle attend souvent que l'utilisateur ait fini de parler avant de lancer une tâche telle qu'une recherche, et, dans la démonstration web, il n'examine la vidéo qu'une fois par seconde, ce qui peut lui faire manquer un mouvement rapide."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le calendrier correspond à ce que la société avait promis : en mai, elle annonçait un aperçu limité dans les mois suivants et de plus grands modèles d'ici la fin de l'année. Le contexte reste mouvementé : selon Wired, citée par TechCrunch, la société lèverait des fonds sur une valorisation d'environ 40 milliards de dollars, en deçà des 50 milliards visés auparavant, et plusieurs cofondateurs sont partis cette année."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧮",
+       "title": "Soutien scolaire",
+       "text": "Un élève qui peine sur un exercice reçoit une relance au bon moment, plutôt qu'une réponse complète : le modèle observe l'écran et intervient quand l'élève bloque."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Atelier de conception",
+       "text": "Pendant une séance de travail, un responsable produit décrit à voix haute un tableau de bord et obtient en parallèle un graphique, une maquette 3D et une page de démonstration."
+      },
+      {
+       "icon": "🎧",
+       "title": "Assistance en direct",
+       "text": "Un support technique peut tester un agent vocal qui laisse le client terminer sa phrase tout en préparant une recherche, à condition d'accepter le délai de réaction mesuré."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mai 2026",
+       "text": "Première présentation du modèle, à 276 milliards de paramètres, avec promesse d'un aperçu limité."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Ouverture de l'aperçu limité, modèle porté à environ 410 milliards de paramètres."
+      },
+      {
+       "label": "Prochains mois",
+       "text": "Ouverture annoncée à tous et accès élargi pour les développeurs."
+      },
+      {
+       "label": "2027",
+       "text": "Pas de date fournie par la source pour une offre commerciale."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée d'un modèle qui parle et écoute simultanément est séduisante, car elle se rapproche d'une conversation naturelle et ouvre la voie à des tuteurs ou assistants moins mécaniques. Mais les chiffres annoncés montrent un avantage minime sur la concurrence et une réactivité plus lente, ce qui limite l'effet de nouveauté. Les limites relevées, comme la vidéo vue une fois par seconde, rappellent que le temps réel reste un compromis.",
+      "À un horizon de un à trois ans, on peut s'attendre à ce que cette interaction continue devienne une fonction courante des assistants vocaux, au prix de questions nouvelles sur la vie privée d'un micro et d'une caméra toujours actifs. Il s'agit d'une analyse, pas d'une annonce de la société. Les préoccupations de protection des données devront être traitées, notamment en France, où le RGPD s'applique."
+     ],
+     "verdict": "Une avancée d'interaction plus qu'une rupture de performance, dont l'avenir dépendra de l'ouverture réelle aux développeurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Inkling Interaction est en aperçu limité aux États-Unis, avec des sessions de six minutes. Les scores publiés viennent de l'éditeur ; le délai de réaction est plus long que celui de Gemini 4 Live."
+    }
+   ]
+  },
+  {
+   "id": "odroid-r1-realtek-rtd1501-cortex-a78",
+   "category": "electronique",
+   "icon": "🧩",
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-17",
+   "title": "ODROID-R1 : Hardkernel mise sur la puce Realtek RTD1501, quatre cœurs Cortex-A78 et réseau 2,5 GbE",
+   "summary": "Le nouvel ordinateur monocarte de Hardkernel est proposé à 92 dollars en version 2 Go et 125 dollars en 4 Go, avec décodage vidéo 4K et emplacement NVMe, mais sans Wi-Fi ni lecteur microSD.",
+   "tags": [
+    "Hardkernel",
+    "ODROID-R1",
+    "Realtek",
+    "Cortex-A78",
+    "carte monocarte"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/ODROID-R1.jpg",
+    "alt": "Photographie de l'ordinateur monocarte ODROID-R1 de Hardkernel",
+    "credit": "cnx-software.com"
+   },
+   "sources": [
+    {
+     "title": "ODROID-R1 SBC features Realtek RTD1501 quad-core Cortex-A78 4K multimedia SoC, up to 4GB LPDDR5",
+     "url": "https://www.cnx-software.com/2026/12/17/odroid-r1-sbc-features-realtek-rtd1501-quad-core-cortex-a78-4k-multimedia-soc-up-to-4gb-lpddr5/",
+     "publisher": "CNX Software"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(70,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><rect x=\"190\" y=\"95\" width=\"260\" height=\"150\" rx=\"14\" fill=\"#fff\" opacity=\".22\"/><rect x=\"290\" y=\"140\" width=\"60\" height=\"60\" rx=\"8\" fill=\"#fff\"/><g stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M215 125h30M215 150h30M215 175h30M215 200h30M395 125h30M395 150h30M395 175h30M395 200h30\"/></g><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">🧩</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Hardkernel, le fabricant sud-coréen des cartes ODROID, a présenté l'ODROID-R1, un ordinateur monocarte articulé autour de la puce Realtek RTD1501. D'après CNX Software, qui en parle le 17 décembre 2026, l'entreprise estime qu'il devrait surpasser le Raspberry Pi 5 et les cartes à base de Rockchip RK3588 dans la plupart des charges. Il s'agit d'une affirmation du constructeur : les comparaisons chiffrées fournies portent surtout sur d'autres cartes de la marque, l'ODROID-N2+ et l'ODROID-C5, et laissent de côté les concurrents à base de Cortex-A76."
+    },
+    {
+     "type": "heading",
+     "text": "Fiche technique"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Processeur",
+       "value": "Quatre cœurs Arm Cortex-A78 (ARMv8.2-A), jusqu'à 2,0 GHz, ou 2,3 GHz avec le réglage de surcadençage"
+      },
+      {
+       "label": "Graphique",
+       "value": "Arm Mali-G310 V5 : OpenGL ES 3.2, Vulkan 1.1, OpenCL 2.0"
+      },
+      {
+       "label": "Vidéo",
+       "value": "Décodage 4K en AV1, H.264, H.265 et VP9 ; encodage 4K en H.265 et H.264, décodage et encodage possibles en même temps"
+      },
+      {
+       "label": "Mémoire",
+       "value": "2 Go ou 4 Go de LPDDR5 sur 32 bits"
+      },
+      {
+       "label": "Stockage",
+       "value": "Support pour module eMMC 5.1 (16 à 256 Go), emplacement M.2 M-key PCIe 3.0 x1 pour SSD NVMe 2280, 8 Mo de flash SPI ; pas de lecteur microSD"
+      },
+      {
+       "label": "Réseau",
+       "value": "Ethernet 2,5 GbE (Realtek RTL8125D) ; pas de Wi-Fi ni de Bluetooth intégrés (adaptateur USB nécessaire)"
+      },
+      {
+       "label": "Connectique",
+       "value": "HDMI 2.0 jusqu'à 4K à 60 Hz, avec CEC ; deux ports USB 3.0 et deux ports USB 2.0 ; GPIO 40 et 14 broches (I2C, SPI, I2S, UART, PWM, deux entrées analogiques)"
+      },
+      {
+       "label": "Alimentation",
+       "value": "7,5 à 15,5 V par prise jack ; un adaptateur 12 V / 2 A est recommandé"
+      },
+      {
+       "label": "Prix",
+       "value": "92 dollars (2 Go) et 125 dollars (4 Go) dans la boutique de Hardkernel"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le refroidissement est intégré : un dissipateur muni d'un ventilateur à modulation de largeur d'impulsion, avec lequel Hardkernel affirme que le processeur ne bride pas sous charge soutenue. La carte mesure 90 × 71 × 26 mm pour 75 g, refroidisseur compris. La consommation mesurée sous Ubuntu avec le bureau GNOME est d'environ 3,1 W au repos et 10,3 W lors d'un test de charge stress-ng à 2,0 GHz. L'amorçage se fait depuis l'eMMC ou des supports USB 2.0, ou depuis le NVMe et l'USB 3.0 grâce à un démarrage en deux étapes à partir de la flash SPI ; deux micro-interrupteurs choisissent le périphérique."
+    },
+    {
+     "type": "heading",
+     "text": "Logiciel et zones d'ombre"
+    },
+    {
+     "type": "paragraph",
+     "text": "Hardkernel propose des images Ubuntu 26.04.1 (bureau GNOME 50.1 et serveur) et Android 16 (AOSP), sur un noyau Linux 6.6 avec accélération matérielle du GPU et du décodeur vidéo. Les bibliothèques WiringPi et libgpiod sont prises en charge. Une prise en charge initiale de la famille RTD1501s est arrivée dans Linux 7.0, ce qui augure d'un meilleur suivi amont, mais la durée du soutien de Realtek reste une interrogation, et des lecteurs de CNX Software ont d'ailleurs exprimé des doutes sur l'historique de cette société. Le schéma de la puce mentionne un DSP HiFi4 et un NPU de 3 TOPS ; Hardkernel n'en parle pas, et l'auteur de l'article suppose que ces blocs ne sont pas encore exploitables."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📺",
+       "title": "Lecteur multimédia 4K",
+       "text": "Un amateur de salon qui veut lire des flux AV1 et H.265 en 4K à 60 Hz branche la carte en HDMI, y installe un lecteur et s'en sert comme boîtier discret, grâce au décodage matériel."
+      },
+      {
+       "icon": "🗄️",
+       "title": "Mini serveur de fichiers",
+       "text": "Un utilisateur y ajoute un SSD NVMe et profite du réseau 2,5 GbE pour partager des sauvegardes familiales, en gardant à l'esprit le lien PCIe 3.0 x1."
+      },
+      {
+       "icon": "🏭",
+       "title": "Prototype industriel",
+       "text": "Un bureau d'études exploite les GPIO, l'I2S et l'ADC pour piloter un banc d'essai, avec une alimentation de 7,5 à 15,5 V compatible avec des alimentations d'atelier."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant 2026",
+       "text": "Hardkernel propose des cartes à base d'Amlogic (N2+, C5) et de Rockchip (M2)."
+      },
+      {
+       "label": "Linux 7.0",
+       "text": "Première prise en charge amont de la famille RTD1501s."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Présentation de l'ODROID-R1, déjà listée dans la boutique du constructeur."
+      },
+      {
+       "label": "Suite",
+       "text": "Un modèle de 8 Go reste possible selon la demande, d'après l'auteur de l'article, sans confirmation du constructeur."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'ODROID-R1 apporte un processeur plus musclé que les Cortex-A55 d'entrée de gamme, du LPDDR5 et un réseau 2,5 GbE à un prix raisonnable. Le manque de Wi-Fi, l'absence de lecteur microSD et le choix d'un amorçage en deux étapes le destinent plutôt aux utilisateurs avertis qu'aux débutants. Le principal point d'interrogation concerne le soutien logiciel à long terme, qui conditionne tout achat pour un projet durable.",
+      "À un horizon de un à trois ans, la concurrence entre fabricants de puces pour les cartes monocartes devrait se poursuivre, et l'arrivée de Realtek est plutôt une bonne nouvelle pour la diversité de l'offre. C'est une projection. Pour un usage multimédia ou de passerelle réseau, la carte mérite des tests indépendants, notamment sur la thermique et la stabilité."
+     ],
+     "verdict": "Une carte prometteuse sur le papier, à confirmer par des tests indépendants et un soutien logiciel durable."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "ODROID-R1 : Cortex-A78 quadricœur, 2 ou 4 Go de LPDDR5, NVMe, 2,5 GbE, 92 ou 125 dollars. Pas de microSD ni de Wi-Fi ; les performances comparatives sont annoncées par le constructeur."
+    }
+   ]
+  },
+  {
+   "id": "tweed-thread-group-sub-ghz-868-915-mhz",
+   "category": "electronique",
+   "icon": "📡",
+   "importance": 3,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-16",
+   "title": "Tweed : le Thread Group prépare une version sub-GHz de Thread pour les bâtiments et l'industrie",
+   "summary": "Ce standard réseau maillé reprend la pile IPv6 de Thread sur les bandes 868 et 915 MHz, pour une meilleure portée et une meilleure traversée des murs. La certification est prévue pour la fin de 2027.",
+   "tags": [
+    "Tweed",
+    "Thread",
+    "IEEE 802.15.4",
+    "sub-GHz",
+    "IoT",
+    "Wi-SUN"
+   ],
+   "publishedAt": "2026-12-18T04:09:51+01:00",
+   "cover": {
+    "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/Tweed-by-Thread-Group.jpg",
+    "alt": "Visuel du standard sans fil Tweed du Thread Group",
+    "credit": "cnx-software.com"
+   },
+   "sources": [
+    {
+     "title": "Tweed by Thread Group sub-GHz wireless standard targets commercial and industrial environments",
+     "url": "https://www.cnx-software.com/2026/12/16/tweed-by-thread-group-sub-ghz-wireless-standard-targets-commercial-and-industrial-environments/",
+     "publisher": "CNX Software"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,70%,36%)\"/><stop offset=\"1\" stop-color=\"hsl(70,75%,55%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"520\" cy=\"80\" r=\"90\" fill=\"#fff\" opacity=\".12\"/><circle cx=\"110\" cy=\"290\" r=\"120\" fill=\"#fff\" opacity=\".10\"/><circle cx=\"320\" cy=\"190\" r=\"14\" fill=\"#fff\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><path d=\"M270 155a70 70 0 0 1 100 0\"/><path d=\"M240 125a110 110 0 0 1 160 0\"/><path d=\"M210 95a150 150 0 0 1 220 0\"/></g><path d=\"M320 204v50\" stroke=\"#fff\" stroke-width=\"10\"/><text x=\"320\" y=\"338\" text-anchor=\"middle\" font-size=\"40\" font-family=\"system-ui\">📡</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le Thread Group, qui développe le réseau maillé Thread utilisé dans la maison connectée, travaille sur une variante pour les bandes inférieures au gigahertz baptisée Tweed. Selon CNX Software, qui l'a présentée le 16 décembre 2026, ce futur standard ouvert vise les environnements commerciaux et industriels, avec un réseau sécurisé, économe en énergie, à faible latence et fondé sur le protocole IP. Il promet une portée et une traversée des obstacles supérieures à celles de Thread sur 2,4 GHz, sans chiffrer cette portée."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui change, et ce qui reste identique"
+    },
+    {
+     "type": "paragraph",
+     "text": "Tweed reprend la pile de Thread (IPv6, 6LoWPAN, réseau maillé) et ne remplace que la couche radio, avec des optimisations propres aux bandes sub-GHz. Le processus de développement est le même que pour Thread, ce qui doit faciliter la migration des produits. Les ondes de basse fréquence traversent mieux les murs et les planchers, un atout évident dans les hôpitaux, les bureaux et les sites industriels."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Bandes",
+       "value": "868 MHz (Europe, ETSI) : 4 canaux ; 915 MHz (États-Unis, FCC) : 21 canaux, et 3 canaux selon l'ETSI"
+      },
+      {
+       "label": "Couche physique",
+       "value": "IEEE 802.15.4 O-QPSK avec étalement 1:8, une seule couche physique pour les deux régions"
+      },
+      {
+       "label": "Débit maximal",
+       "value": "100 kbit/s, contre 250 kbit/s pour Thread dans la maison connectée"
+      },
+      {
+       "label": "Europe (ETSI)",
+       "value": "Puissance maximale de +14 dBm ; rapport cyclique jusqu'à 10 % pour les routeurs de bordure et 2,8 % pour les nœuds"
+      },
+      {
+       "label": "États-Unis (FCC)",
+       "value": "Puissance maximale de +30 dBm, avec 100 % de rapport cyclique pour tous les appareils"
+      },
+      {
+       "label": "Applications visées",
+       "value": "Bâtiments commerciaux, santé (hôpitaux) et sécurité industrielle"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le rapport cyclique est le point à surveiller pour l'Europe : à 2,8 % pour un nœud, le temps d'émission est très limité, ce qui contraint les usages qui exigent des messages fréquents. La puissance autorisée y est aussi bien inférieure à celle des États-Unis. Pour une même pile, les performances réelles dépendront donc fortement de la région."
+    },
+    {
+     "type": "heading",
+     "text": "Concurrents et calendrier"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur voit en Wi-SUN le concurrent le plus proche, davantage que les réseaux étendus à basse consommation comme LoRaWAN ou Sigfox. Zigbee 4.0, surnommé « Suzi », a lui aussi introduit une option 802.15.4 sub-GHz il y a environ un an. La spécification est encore en cours d'élaboration et le programme de certification devrait ouvrir à la fin de 2027. Silicon Labs et Nordic Semiconductor ont annoncé des projets de solutions Tweed et indiquent que le passage de Thread à Tweed se ferait dans un environnement logiciel quasi identique ; le communiqué cite aussi Texas Instruments et Rafael Microelectronics. Aucune annonce d'Espressif n'a été trouvée. La source ne mentionne pas Matter."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏥",
+       "title": "Hôpital",
+       "text": "Un établissement peut relier des capteurs et des boutons d'appel répartis sur plusieurs étages en traversant des cloisons épaisses, sans multiplier les passerelles."
+      },
+      {
+       "icon": "🏢",
+       "title": "Gestion technique de bâtiment",
+       "text": "Un gestionnaire de tertiaire peut instrumenter des locaux techniques et des parkings souterrains, où le 2,4 GHz porte mal, avec des nœuds sur piles."
+      },
+      {
+       "icon": "🏭",
+       "title": "Sécurité industrielle",
+       "text": "Un site de production déploie des détecteurs de gaz ou des alarmes sur un réseau maillé IP, avec des produits dont le logiciel se rapproche de celui de Thread."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Il y a environ un an",
+       "text": "Zigbee 4.0 « Suzi » ajoute une option 802.15.4 sub-GHz."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Présentation du standard Tweed, spécification encore en cours."
+      },
+      {
+       "label": "2027",
+       "text": "Poursuite de la spécification et annonces de silicium par Silicon Labs, Nordic et d'autres."
+      },
+      {
+       "label": "Fin 2027",
+       "text": "Ouverture visée du programme de certification."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Tweed répond à une limite évidente de Thread : le 2,4 GHz est encombré et peu adapté aux grands bâtiments. Réutiliser la pile existante est une stratégie prudente, qui limite le travail des fabricants. En contrepartie, le débit de 100 kbit/s et les rapports cycliques européens réservent le standard à des messages courts et peu fréquents, pas à des flux de données volumineux.",
+      "À un horizon de un à trois ans, la réussite dépendra de la disponibilité des puces et de l'accueil des intégrateurs face à Wi-SUN et à Zigbee. C'est une évaluation, pas un fait : le calendrier de certification, fin 2027, laisse peu de produits avant 2028. Aucun point de comparaison de portée n'est chiffré pour l'instant, ce qui appelle à la prudence."
+     ],
+     "verdict": "Un standard logique et prudent, mais dont les promesses de portée restent à mesurer."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Tweed utilise les bandes 868 et 915 MHz avec la pile de Thread, jusqu'à 100 kbit/s. Certification visée fin 2027 ; la spécification n'est pas finalisée."
+    }
+   ]
+  }
+ ]
+}
