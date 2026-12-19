@@ -1,0 +1,1072 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-19",
+ "generatedAt": "2026-12-19T17:07:51+00:00",
+ "title": "Tech : une faille du noyau Linux sans MPTCP, 21 vulnérabilités exploitées et des modèles d'IA qui jugent",
+ "summary": "Au sommaire : la faille TCP du noyau Linux (CVE-2026-98432) déclenchée sans Multipath TCP, les 21 entrées du catalogue KEV de la CISA, Gemini Decision 2 et DeepSeek V4.1 Flash 1214, l'IA de diffusion dans le navigateur, Godot sur Wii et l'USB-C militaire.",
+ "highlights": [
+  "La faille notée 9,8 du noyau Linux n'exige pas MPTCP : redémarrer sur un noyau corrigé reste indispensable.",
+  "La CISA ajoute 21 failles exploitées à son catalogue KEV, dont PingAM, Barracuda ESG et Drupal.",
+  "Google lance Gemini Decision 2, un modèle qui renvoie des scores plutôt que du texte ; DeepSeek met à jour V4.1 Flash pour les agents.",
+  "Hugging Face fait tourner des modèles de diffusion dans le navigateur avec Diffusers.js.",
+  "Samedi de bidouilleurs : Godot porté sur la Wii et un projet d'USB-C militarisé."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "linux-tcp-use-after-free-sans-mptcp",
+   "category": "cybersecurite",
+   "icon": "🐧",
+   "importance": 5,
+   "readingMinutes": 6,
+   "title": "Noyau Linux : la faille TCP CVE-2026-98432 peut être déclenchée sans Multipath TCP",
+   "summary": "Un chercheur de Google Project Zero montre, en laboratoire, que la faille notée 9,8 du noyau Linux n'exige pas Multipath TCP : une simple connexion TCP IPv4 suffit. Un correctif existe depuis octobre ; le redémarrage reste indispensable.",
+   "tags": [
+    "Linux",
+    "noyau",
+    "CVE-2026-98432",
+    "Project Zero",
+    "TCP",
+    "use-after-free"
+   ],
+   "publishedAt": "2026-12-19T17:07:49+00:00",
+   "sourceDate": "2026-12-19",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70 L420 105 V190 C420 245 375 285 320 305 C265 285 220 245 220 190 V105 Z\" fill=\"#fff\"/><path d=\"M280 185 l30 30 l55 -60\" stroke=\"hsl(175,60%,32%)\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP",
+     "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Pendant plusieurs semaines, une faille critique du noyau Linux a été présentée comme un problème lié à Multipath TCP (MPTCP), une extension du protocole TCP rarement activée sur les serveurs. Un nouveau travail de Jann Horn, chercheur chez Google Project Zero, remet en cause cette lecture rassurante : la même vulnérabilité, référencée **CVE-2026-98432**, peut être atteinte par une connexion TCP IPv4 tout à fait ordinaire. Un correctif est disponible depuis octobre, mais beaucoup de machines ne l'ont sans doute pas encore reçu, faute de redémarrage."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une course critique dans l'établissement des connexions"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le défaut est un *use-after-free* : un accès à une zone mémoire déjà libérée. Il se situe dans le code qui établit les nouvelles connexions TCP en IPv4. Lorsqu'une demande de connexion arrive, le noyau transmet les options IP de cette demande à la nouvelle socket sans en faire une copie. Si une retransmission survient au mauvais moment, un cœur du processeur peut lire ces options alors qu'un autre cœur vient de les libérer. Le noyau lit alors des données qui ne lui appartiennent plus."
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon l'article, l'équipe du noyau lui attribue la note de **9,8** sur l'échelle CVSS, et le défaut remonte à la version 4.4 : tout système non corrigé qui accepte des connexions TCP IPv4 entrantes peut donc être concerné."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-98432"
+      },
+      {
+       "label": "Nature",
+       "value": "Condition de course aboutissant à un accès mémoire après libération (IPv4, TCP)"
+      },
+      {
+       "label": "Gravité annoncée",
+       "value": "9,8 sur 10 (CVSS)"
+      },
+      {
+       "label": "Origine du code fautif",
+       "value": "Noyau 4.4"
+      },
+      {
+       "label": "Corrigé dans",
+       "value": "5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 et 7.2.10 ; version principale 7.3"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que Jann Horn a démontré, et ce qu'il n'a pas démontré"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le chercheur a publié un test de laboratoire, mis en ligne la veille de l'article. Il a utilisé un noyau 7.2.9, c'est-à-dire la version juste avant le correctif, avec l'outil de détection d'erreurs mémoire KASAN activé et un délai artificiel de 200 millisecondes ajouté dans le code vulnérable pour maintenir la fenêtre de course ouverte. Son programme se connecte à un service SSH, puis envoie une seconde demande de connexion identique, découpée en fragments IP."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'astuce tient au fonctionnement des cartes réseau. Pour répartir la charge, elles distribuent les paquets entre plusieurs cœurs avec un mécanisme appelé *receive-side scaling*, qui calcule une empreinte à partir des adresses et des ports. Or les fragments IP ne portent pas de numéro de port : sur la carte Broadcom à deux files utilisée dans l'essai, ils étaient triés d'après les seules adresses et pouvaient atterrir sur un autre cœur. Deux cœurs travaillaient alors simultanément sur la même connexion, et KASAN a enregistré la lecture de mémoire libérée, au moment où un processus enfant du serveur SSH se terminait."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Le test ne prouve pas qu'une attaque réelle soit facile : il s'appuie sur un noyau modifié et ne revendique aucune exécution de code. En revanche, il établit qu'avoir désactivé MPTCP ne protège pas."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">Du fragment IP à l'accès mémoire invalide</text><rect x=\"20.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(175,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"78\" r=\"11\" fill=\"hsl(175,55%,40%)\"/><text x=\"38.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"113.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Connexion légitime</text><text x=\"105.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Le client ouvre une</text><text x=\"105.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">session TCP vers le</text><text x=\"105.0\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">serveur</text><path d=\"M196.0 105 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(175,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"78\" r=\"11\" fill=\"hsl(175,55%,40%)\"/><text x=\"253.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"328.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Demande fragmentée</text><text x=\"320.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Un doublon de SYN arrive</text><text x=\"320.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">en fragments IP</text><path d=\"M411.0 105 H440.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M440.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"450.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(175,55%,45%)\" stroke-width=\"2\"/><circle cx=\"468.0\" cy=\"78\" r=\"11\" fill=\"hsl(175,55%,40%)\"/><text x=\"468.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"543.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Deux cœurs</text><text x=\"535.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Le tri par adresses</text><text x=\"535.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">seules sépare les</text><text x=\"535.0\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">fragments</text><rect x=\"20.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(175,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"198\" r=\"11\" fill=\"hsl(175,55%,40%)\"/><text x=\"38.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"113.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Course critique</text><text x=\"105.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Un cœur libère les</text><text x=\"105.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">options IP, l'autre les</text><text x=\"105.0\" y=\"270\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">lit</text><path d=\"M196.0 225 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 218 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(175,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"198\" r=\"11\" fill=\"hsl(175,55%,40%)\"/><text x=\"253.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">5</text><text x=\"328.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Accès invalide</text><text x=\"320.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">KASAN signale la lecture</text><text x=\"320.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">de mémoire libérée</text></svg>",
+     "alt": "Schéma en cinq étapes : connexion légitime, demande fragmentée, deux cœurs concernés, course critique, accès mémoire invalide.",
+     "caption": "Déroulement simplifié de l'essai de Jann Horn, d'après la description publiée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi la piste MPTCP était trompeuse"
+    },
+    {
+     "type": "paragraph",
+     "text": "Jusqu'à cette semaine, la voie la plus discutée passait par MPTCP. Le 27 octobre, Anthropic avait indiqué qu'un exploit conçu par l'un de ses modèles avait permis d'exécuter des commandes avec les droits du super-utilisateur sur un serveur équipé d'un écouteur MPTCP, sans identifiant ni action de l'utilisateur. Deux jours plus tard, l'équipe sécurité du langage Go avait fait remarquer que le défaut sous-jacent « n'est pas propre à MPTCP ». Red Hat, dans un bulletin mis à jour le 5 décembre, précise que désactiver MPTCP ne suffit pas : RHEL reste vulnérable bien qu'il le livre désactivé."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖥️",
+       "title": "Administrateur de serveurs",
+       "text": "Il pense son parc à l'abri parce que MPTCP est désactivé. Il doit pourtant vérifier la version du noyau de chaque machine exposée en IPv4 et planifier un redémarrage."
+      },
+      {
+       "icon": "☸️",
+       "title": "Équipe d'infrastructure Kubernetes",
+       "text": "Les nœuds partagent le noyau avec les conteneurs : un correctif de noyau passe par un renouvellement progressif des nœuds, pas par une simple mise à jour d'image."
+      },
+      {
+       "icon": "🏢",
+       "title": "Responsable d'un hébergement mutualisé",
+       "text": "Il doit croiser la version corrigée de sa distribution (Ubuntu, Debian, RHEL) avec le noyau réellement chargé, et rebâtir les modules tiers si nécessaire."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Noyau 4.4",
+       "text": "Le code fautif apparaît dans cette version."
+      },
+      {
+       "label": "27 octobre 2026",
+       "text": "Anthropic décrit un exploit obtenu avec un écouteur MPTCP ; un correctif amont existe depuis octobre."
+      },
+      {
+       "label": "29 octobre 2026",
+       "text": "L'équipe sécurité de Go souligne que le défaut n'est pas spécifique à MPTCP."
+      },
+      {
+       "label": "5 décembre 2026",
+       "text": "Red Hat met à jour son bulletin : MPTCP désactivé ne protège pas."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Jann Horn publie son test de laboratoire sans MPTCP."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire concrètement"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Installer le noyau corrigé **et redémarrer** : l'installation du paquet seule ne protège pas la machine en cours d'exécution.",
+      "Sur Ubuntu, les noyaux corrigés portent de nouveaux numéros de version : les modules tiers peuvent devoir être reconstruits, ce que la mise à jour standard gère normalement.",
+      "Ne pas se fier à un balayage qui ne trouve aucun écouteur MPTCP : il ne dit rien de l'exposition réelle.",
+      "À défaut de redémarrage possible, Red Hat décrit une règle nftables qui rejette les paquets TCP IPv4 portant des options IP. Elle réduit l'exposition sans l'éliminer, peut casser du trafic légitime et ne couvre pas le trafic entre pods sous OpenShift."
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le message important de cette étude n'est pas technique mais organisationnel : une mesure d'atténuation (« désactivez MPTCP ») a été prise pour une correction, et elle a pu retarder des mises à jour. Les équipes qui appliquent un contournement doivent toujours noter qu'il est temporaire et garder le correctif comme objectif. L'absence d'attaque connue ne doit pas non plus rassurer : le correctif existe depuis octobre, ce qui laisse peu d'excuses.",
+      "Dans un horizon d'un à trois ans, on peut s'attendre à ce que ce type de bogue, fait d'interactions entre le matériel (répartition par cœur) et le logiciel (durée de vie d'objets), soit de plus en plus souvent trouvé avec l'aide d'outils automatisés, comme le laisse penser l'épisode d'octobre. Cela plaide pour des redémarrages de noyau plus fréquents et des mises à jour à chaud mieux outillées, plutôt que pour des rustines au cas par cas."
+     ],
+     "verdict": "Corriger le noyau reste la seule vraie parade ; désactiver MPTCP n'est pas une protection."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg1-f8jWAlpgO2yNXevoT48AZpPpg7bi8Ti4mrMpa2JB_amf2oHKqPnXxrIqvlLFe_5DtLWhTMKGJ5BGCsPyjvFcpax21IpFf5Yk4l3sA3ahcu7uo1AGapPjoVDmg2fpi1bg-_sfui7xqVsyje2rGLZv3MW0JdaXWqbVTUXbY116b_J0uJGfjr8wfd4F6c/s1600/linux-tcp%20%281%29.png",
+    "alt": "Illustration d'un article sur une faille TCP du noyau Linux",
+    "credit": "blogger.googleusercontent.com"
+   }
+  },
+  {
+   "id": "cisa-kev-pingam-barracuda-drupal",
+   "category": "cybersecurite",
+   "icon": "🚨",
+   "importance": 4,
+   "readingMinutes": 5,
+   "title": "CISA : 21 failles exploitées au catalogue KEV, dont PingAM, Barracuda ESG et Drupal",
+   "summary": "Le catalogue des vulnérabilités exploitées de la CISA s'enrichit de 21 entrées : trois failles récentes très ciblées (PingAM, passerelle Barracuda, Drupal) et dix-huit plus anciennes liées à des campagnes assistées par IA ou à une enquête sur un logiciel espion.",
+   "tags": [
+    "CISA",
+    "KEV",
+    "PingAM",
+    "Barracuda",
+    "Drupal",
+    "vulnérabilités exploitées"
+   ],
+   "publishedAt": "2026-12-19T17:07:50+00:00",
+   "sourceDate": "2026-12-18",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70 L420 105 V190 C420 245 375 285 320 305 C265 285 220 245 220 190 V105 Z\" fill=\"#fff\"/><path d=\"M280 185 l30 30 l55 -60\" stroke=\"hsl(175,60%,32%)\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal",
+     "url": "https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, l'agence américaine de cybersécurité CISA a ajouté 21 vulnérabilités à son catalogue des failles connues et exploitées, le *Known Exploited Vulnerabilities* (KEV). Ce catalogue sert de référence aux équipes de sécurité du monde entier : une entrée signifie qu'une exploitation réelle a été constatée, ce qui place la correction en tête des priorités. Pour les administrations fédérales américaines, la date limite d'application des correctifs est fixée au 20 décembre 2026 ; les entreprises françaises ne sont pas soumises à cette échéance, mais elles gagnent à s'en inspirer."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Trois failles récentes au cœur de l'alerte"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Produit",
+      "Identifiant",
+      "Nature",
+      "Note CVSS"
+     ],
+     "rows": [
+      [
+       "Ping Identity PingAM",
+       "CVE-2026-133146",
+       "Liste incomplète d'entrées interdites",
+       "9,5"
+      ],
+      [
+       "Barracuda Email Security Gateway",
+       "CVE-2026-151754",
+       "Injection de commandes système",
+       "9,2"
+      ],
+      [
+       "Drupal Core, module JSON:API",
+       "CVE-2026-154269",
+       "Autorisation manquante",
+       "5,3"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "**PingAM.** Un attaquant peut enregistrer un nom d'utilisateur identique à une identité réservée et obtenir ainsi, de manière temporaire, des droits élevés non prévus. Le problème touche les déploiements auto-hébergés laissés en configuration par défaut, lorsque l'inscription en libre-service est exposée dans le domaine racine, y compris certains déploiements avec PingIDM ou ForgeOps. À noter : la CISA a retiré de son catalogue deux failles PingIDM (CVE-2026-80325 et CVE-2026-80326, notées 9,3), ajoutées plus tôt dans le mois, faute de preuves suffisantes d'exploitation après réexamen."
+    },
+    {
+     "type": "paragraph",
+     "text": "**Barracuda ESG.** Un attaquant distant, sans authentification mais ayant accès à l'interface web, peut exécuter des commandes arbitraires sur l'appliance. Barracuda dit avoir observé des prises de contrôle avec les droits les plus élevés, l'installation de fichiers malveillants persistants et l'effacement de traces dans les journaux. Le moteur de recherche Censys a recensé environ 3 440 appliances dont les services de messagerie sont accessibles depuis Internet, dont environ 980 aux États-Unis, puis en Chine, en Allemagne, au Japon et en Pologne ; le nombre d'appareils réellement vulnérables est inconnu."
+    },
+    {
+     "type": "paragraph",
+     "text": "**Drupal.** Une faille d'autorisation dans le module JSON:API permet à un visiteur non authentifié d'accéder à des informations restreintes. Drupal confirme une exploitation active et recommande aux sites qui utilisent d'autres modules de services web, comme GraphQL, d'installer aussi leurs dernières mises à jour. Bien que l'article la qualifie de critique, la note publiée n'est que de 5,3 : la gravité chiffrée ne reflète pas toujours le risque réel pour un site qui expose des données."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Dix-huit entrées plus anciennes, deux origines"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les 18 autres failles viennent de deux lots. Quinze d'entre elles, ajoutées le 16 décembre, sont liées à des campagnes assistées par IA : elles touchent entre autres des pare-feu Zyxel, Apache Tomcat et Apache HTTP Server, Liferay, Argo CD, Grafana, Next.js (CVE-2025-29927), Adobe Experience Manager, F5 BIG-IP, Veeam Service Provider Console et Claris FileMaker Server. Trois autres concernent des composants Apple (pilotes graphiques, IOSurfaceAccelerator) et Chromium (compositing, évasion de bac à sable), rattachées à une enquête sur un logiciel espion."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 290\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"290\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">Notes CVSS de quelques entrées du lot</text><text x=\"20\" y=\"80\" font-size=\"13\" fill=\"#1b2333\">PingAM</text><rect x=\"210\" y=\"64\" width=\"340\" height=\"24\" rx=\"6\" fill=\"hsl(175,55%,45%)\"/><text x=\"556\" y=\"81\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2333\">9,5</text><text x=\"20\" y=\"124\" font-size=\"13\" fill=\"#1b2333\">Barracuda ESG</text><rect x=\"210\" y=\"108\" width=\"329\" height=\"24\" rx=\"6\" fill=\"hsl(175,55%,45%)\"/><text x=\"545\" y=\"125\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2333\">9,2</text><text x=\"20\" y=\"168\" font-size=\"13\" fill=\"#1b2333\">Chromium (2024)</text><rect x=\"210\" y=\"152\" width=\"301\" height=\"24\" rx=\"6\" fill=\"hsl(175,55%,45%)\"/><text x=\"517\" y=\"169\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2333\">8,4</text><text x=\"20\" y=\"212\" font-size=\"13\" fill=\"#1b2333\">Apple (2022)</text><rect x=\"210\" y=\"196\" width=\"268\" height=\"24\" rx=\"6\" fill=\"hsl(175,55%,45%)\"/><text x=\"484\" y=\"213\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2333\">7,5</text><text x=\"20\" y=\"256\" font-size=\"13\" fill=\"#1b2333\">Drupal JSON:API</text><rect x=\"210\" y=\"240\" width=\"190\" height=\"24\" rx=\"6\" fill=\"hsl(175,55%,45%)\"/><text x=\"406\" y=\"257\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2333\">5,3</text></svg>",
+     "alt": "Diagramme en barres des notes CVSS : PingAM 9,5, Barracuda 9,2, Chromium 8,4, Apple 7,5, Drupal 5,3.",
+     "caption": "Notes CVSS citées par la source ; la note ne mesure pas le risque réel d'un site donné."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛡️",
+       "title": "RSSI d'une PME",
+       "text": "Il rapproche l'inventaire de ses logiciels du catalogue KEV et traite d'abord les produits présents sur Internet : passerelle de messagerie, portail d'identité, site Drupal."
+      },
+      {
+       "icon": "🌐",
+       "title": "Agence web",
+       "text": "Elle vérifie que les modules JSON:API et GraphQL de ses sites Drupal sont à jour, et que l'API n'expose pas de contenus non publics."
+      },
+      {
+       "icon": "📨",
+       "title": "Prestataire d'hébergement de messagerie",
+       "text": "Il identifie les appliances Barracuda ESG de ses clients, vérifie les journaux (effacements inhabituels) et considère comme compromise toute machine non corrigée."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2022-2025",
+       "text": "Beaucoup des failles ajoutées datent de ces années : un correctif ancien n'est pas toujours appliqué."
+      },
+      {
+       "label": "Début décembre 2026",
+       "text": "Deux failles PingIDM sont ajoutées puis retirées du catalogue."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Un lot de 22 entrées liées à des campagnes assistées par IA est ajouté."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "La CISA ajoute les 21 failles de cet article."
+      },
+      {
+       "label": "20 décembre 2026",
+       "text": "Échéance fixée aux agences fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce lot rappelle une évidence trop souvent oubliée : une grande partie des compromissions passe par des failles déjà corrigées, parfois depuis plusieurs années. Le fait que quinze entrées aient été reliées à des campagnes assistées par IA est un signal d'alerte plus subtil : l'automatisation permet d'essayer en masse de vieilles vulnérabilités sur des cibles très diverses, ce qui réduit la valeur du « personne ne s'intéressera à nous ». Le retrait des deux failles PingIDM montre en outre que le catalogue se corrige quand les preuves manquent, ce qui renforce sa crédibilité.",
+      "D'ici un à trois ans, la fenêtre entre publication d'un correctif et exploitation devrait encore se réduire. Les organisations qui s'en sortiront seront celles qui ont un inventaire fiable, des mises à jour automatisées pour les composants exposés et la capacité de retirer d'Internet les appliances en fin de vie."
+     ],
+     "verdict": "Le catalogue KEV est un excellent outil de priorisation, à condition de l'intégrer à un inventaire tenu à jour."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgadBeBfpJcI_A3-4oKb_nEPO5_l5w3Tn5rm4vo234lwCWjFbo0LD_YEpDFRA-LYgAWQkkW94HaTzZexeZ83uJEFnKyYjXUsX8C-IZAla1CSL6uS_Uv1HJ3DdRTdaPT-My7OHSpOGQ8ObZpt20NgmCARMyY_dsfIX-ruTK0C-BGCzHvBUWKYBtFL7LxFpBw/s1600/ping-drupal.jpg",
+    "alt": "Visuel d'un article sur les failles ajoutées au catalogue KEV de la CISA",
+    "credit": "blogger.googleusercontent.com"
+   }
+  },
+  {
+   "id": "gemini-decision-2",
+   "category": "ia",
+   "icon": "🎯",
+   "importance": 4,
+   "readingMinutes": 5,
+   "title": "Gemini Decision 2 : Google mise sur un modèle qui note plutôt qu'il n'écrit",
+   "summary": "Lancé le 15 décembre 2026, Gemini Decision 2 répond à des questions fermées sur un contenu (texte, image, audio, vidéo, PDF) en renvoyant des probabilités. Google annonce 120 à 170 ms de latence et 0,10 $ le million de jetons en entrée.",
+   "tags": [
+    "Google",
+    "Gemini",
+    "modèle de décision",
+    "classification",
+    "API"
+   ],
+   "publishedAt": "2026-12-19T17:07:50+00:00",
+   "sourceDate": "2026-12-15",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><circle cx=\"290\" cy=\"150\" r=\"48\"/><circle cx=\"350\" cy=\"150\" r=\"48\"/><circle cx=\"270\" cy=\"210\" r=\"42\"/><circle cx=\"370\" cy=\"210\" r=\"42\"/><rect x=\"290\" y=\"170\" width=\"60\" height=\"90\" rx=\"20\"/></g><path d=\"M320 110 V250\" stroke=\"hsl(320,60%,32%)\" stroke-width=\"8\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Gemini Decision 2",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+     "publisher": "Google"
+    },
+    {
+     "title": "Everything AI Released in December 2026",
+     "url": "https://thursdai.news/releases/2026-12",
+     "publisher": "ThursdAI"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "La plupart des modèles d'IA grand public produisent du texte mot après mot. Google propose avec **Gemini Decision 2**, publié le 15 décembre 2026, une approche différente : le modèle ne rédige rien, il évalue. À partir d'un contenu en entrée, il renvoie en une seule étape des scores de probabilité pour des questions fermées. L'idée est de remplacer, dans de nombreux traitements automatiques, un long raisonnement généré par une réponse chiffrée, rapide et facile à intégrer dans un programme."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que fait le modèle"
+    },
+    {
+     "type": "paragraph",
+     "text": "Gemini Decision 2 accepte du texte, des images, de l'audio, de la vidéo et des PDF, jusqu'à 256 000 jetons dans une même requête. Sur ce même contenu, on peut poser plusieurs questions de trois types : oui ou non, choix multiple, ou notation selon une grille. Google cite comme usages la vérification de conformité de documents et de transcriptions, le contrôle d'images et de vidéos, la notation de contenus, l'aiguillage d'appels d'outils et le reclassement de résultats dans les systèmes de recherche augmentée (RAG)."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Entrées acceptées",
+       "value": "Texte, images, audio, vidéo, PDF"
+      },
+      {
+       "label": "Contexte maximal",
+       "value": "256 000 jetons par requête"
+      },
+      {
+       "label": "Types de questions",
+       "value": "Oui/non, choix multiple, notation sur grille"
+      },
+      {
+       "label": "Latence annoncée",
+       "value": "120 à 170 ms de bout en bout par l'API"
+      },
+      {
+       "label": "Tarif",
+       "value": "0,10 $ le million de jetons en entrée, 0 $ en sortie ; offre gratuite dans Google AI Studio"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mode de facturation est inhabituel : le contenu partagé n'est facturé qu'une fois par requête, quel que soit le nombre de questions posées, et il n'y a ni jetons de sortie ni jetons de « réflexion » variables. Pour un usage intensif, la facture devient prévisible."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Des chiffres à prendre avec prudence"
+    },
+    {
+     "type": "paragraph",
+     "text": "Google affirme que le modèle partage la première place de l'indice *Decision Index* d'Artificial Analysis avec un score de 79, en hausse de 13 points. Les tableaux de résultats détaillés de la page sont des images, et ces évaluations proviennent du fournisseur ou d'un organisme tiers cité par lui : elles méritent d'être reproduites sur ses propres données. Le service est accessible via l'API Gemini Decisions dans Google AI Studio ; la version pour les entreprises, sur Google Cloud, est en préversion publique. Des intégrations existent avec OpenRouter, LangChain, le SDK d'IA de Vercel, LiteLLM, Pydantic AI, Pipecat, LiveKit et OpenCode."
+    },
+    {
+     "type": "paragraph",
+     "text": "Google précise que l'API lancée en novembre a déjà noté plus de 30 milliards de décisions, notamment dans les signaux de qualité de contenu de YouTube et le choix d'offres dans Google Shopping. Les testeurs du programme d'accès anticipé citent le tri de documents, la notation d'appels audio sans transcription préalable et la gradation visuelle de la gravité."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📄",
+       "title": "Tri de documents",
+       "text": "Un cabinet vérifie en masse si des contrats contiennent une clause donnée : une seule lecture du document, dix questions, dix probabilités."
+      },
+      {
+       "icon": "🎧",
+       "title": "Contrôle qualité d'un centre d'appels",
+       "text": "Les enregistrements sont notés sur une grille (politesse, résolution, conformité) sans passer par une transcription intermédiaire."
+      },
+      {
+       "icon": "🔎",
+       "title": "Reclassement dans un moteur de recherche interne",
+       "text": "Les passages remontés par une recherche documentaire sont notés avant d'être transmis à un modèle génératif, ce qui réduit les réponses hors sujet."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2026",
+       "text": "Lancement de l'API Gemini Decisions, avec un premier modèle (Decision 1)."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Publication de Gemini Decision 2, avec un guide de migration pour les utilisateurs de la première version."
+      },
+      {
+       "label": "Prochains mois",
+       "text": "La version pour entreprises, en préversion publique, doit passer en disponibilité générale ; aucune date n'est annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt de cette approche est surtout économique et opérationnelle. Beaucoup de tâches d'entreprise sont des classements déguisés en conversation : un modèle génératif y est lent, coûteux et difficile à auditer. Un score de probabilité se compare à un seuil, se journalise, se calibre. La contrepartie est claire : on perd l'explication en langage naturel, et la migration d'une version à l'autre impose de recalibrer les seuils, ce que Google reconnaît en fournissant un guide.",
+      "À un horizon d'un à trois ans, on peut raisonnablement attendre une spécialisation des familles de modèles : des modèles génératifs pour dialoguer, des modèles de décision pour filtrer, noter et aiguiller, ce qui rapprochera ces systèmes de composants logiciels classiques, testables et mesurables. Le risque est la dépendance : si la grille de notation vit chez un fournisseur, changer de fournisseur revient à refaire la calibration."
+     ],
+     "verdict": "Un modèle qui note plutôt qu'il ne parle : moins spectaculaire, mais sans doute plus utile en production."
+    }
+   ],
+   "cover": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-decision-2__key-artlockup__light.width-1300.png",
+    "alt": "Visuel officiel de Gemini Decision 2",
+    "credit": "storage.googleapis.com"
+   }
+  },
+  {
+   "id": "deepseek-v4-1-flash-1214",
+   "category": "ia",
+   "icon": "🐋",
+   "importance": 3,
+   "readingMinutes": 5,
+   "title": "DeepSeek V4.1 Flash 1214 : une mise à jour centrée sur l'autonomie des agents, à poids ouverts",
+   "summary": "Publiée le 14 décembre 2026, cette révision du modèle Flash vise les tâches longues : appels d'outils en parallèle, utilisation d'un ordinateur en arrière-plan et génération de scènes 3D. Les poids sont disponibles sur Hugging Face et ModelScope.",
+   "tags": [
+    "DeepSeek",
+    "modèle ouvert",
+    "agents",
+    "poids ouverts",
+    "codage"
+   ],
+   "publishedAt": "2026-12-19T17:07:50+00:00",
+   "sourceDate": "2026-12-14",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><circle cx=\"290\" cy=\"150\" r=\"48\"/><circle cx=\"350\" cy=\"150\" r=\"48\"/><circle cx=\"270\" cy=\"210\" r=\"42\"/><circle cx=\"370\" cy=\"210\" r=\"42\"/><rect x=\"290\" y=\"170\" width=\"60\" height=\"90\" rx=\"20\"/></g><path d=\"M320 110 V250\" stroke=\"hsl(320,60%,32%)\" stroke-width=\"8\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "DeepSeek-V4.1-Flash-1214",
+     "url": "https://api-docs.deepseek.com/news/news261214/",
+     "publisher": "DeepSeek"
+    },
+    {
+     "title": "Everything AI Released in December 2026",
+     "url": "https://thursdai.news/releases/2026-12",
+     "publisher": "ThursdAI"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le laboratoire chinois DeepSeek a publié le 14 décembre 2026 une mise à jour de son modèle **V4.1 Flash**, baptisée « 1214 » d'après sa date. Le slogan de l'annonce, « plus d'autonomie, moins d'effort », résume l'orientation : il ne s'agit pas d'un nouveau modèle, mais d'une révision destinée aux agents, ces programmes d'IA qui enchaînent seuls des étapes (lire des fichiers, lancer des commandes, naviguer) pour accomplir une tâche. La mise à jour est déjà active sur le site web, l'application et l'API, sans changement dans la manière d'appeler cette dernière."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui change, selon l'éditeur"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Tâches longues.** DeepSeek revendique une exécution plus rapide grâce à des appels d'outils en parallèle, pour une longueur de sortie comparable. Les progrès les plus marqués concerneraient les évaluations DeepSWE v1.1 (programmation) et Terminal-Bench 4.1 (tâches longues en ligne de commande), sur le compromis entre qualité et temps d'exécution.",
+      "**Utilisation d'un ordinateur.** Avec un cadre d'agent adapté, des autorisations et des consignes claires, le modèle peut lire l'écran et manipuler un ordinateur en arrière-plan. Un guide de configuration est publié.",
+      "**Création de scènes.** À partir de peu de consignes et de quelques références, il sait recréer en 3D des scènes vidéo complexes et animées.",
+      "**Auto-amélioration.** L'éditeur a construit deux évaluations internes : l'une sur l'infrastructure distribuée et l'apprentissage par renforcement, l'autre sur l'écriture de noyaux de calcul pour ses accélérateurs Ascend 950DT. Les résultats ne sont fournis que sous forme d'images."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les poids du modèle sont disponibles sur Hugging Face et ModelScope. La page ne précise ni la licence ni le tarif, ni les scores chiffrés : l'éditeur affirme que le modèle rivalise avec des modèles ouverts plusieurs fois plus grands, tout en reconnaissant un écart avec les meilleurs modèles propriétaires. Un classement tiers indique, d'après un suivi de sorties, que l'indice d'agents de codage du modèle serait passé de 37 à 49 ; ce chiffre provient d'un récapitulatif communautaire et n'a pas été vérifié auprès de l'éditeur."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les performances annoncées proviennent de l'éditeur. En l'absence de chiffres publiés dans le texte, il faut attendre des évaluations indépendantes avant de remplacer un modèle existant."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">Appels d'outils en parallèle : le principe</text><rect x=\"20.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(320,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"78\" r=\"11\" fill=\"hsl(320,55%,40%)\"/><text x=\"38.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"113.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Consigne</text><text x=\"105.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">L'utilisateur décrit une</text><text x=\"105.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">tâche longue</text><path d=\"M196.0 105 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(320,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"78\" r=\"11\" fill=\"hsl(320,55%,40%)\"/><text x=\"253.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"328.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Plan</text><text x=\"320.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Le modèle découpe le</text><text x=\"320.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">travail en étapes</text><path d=\"M411.0 105 H440.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M440.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"450.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(320,55%,45%)\" stroke-width=\"2\"/><circle cx=\"468.0\" cy=\"78\" r=\"11\" fill=\"hsl(320,55%,40%)\"/><text x=\"468.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"543.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Outils en parallèle</text><text x=\"535.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Plusieurs appels sont</text><text x=\"535.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">lancés en même temps</text><rect x=\"20.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(320,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"198\" r=\"11\" fill=\"hsl(320,55%,40%)\"/><text x=\"38.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"113.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Résultat</text><text x=\"105.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Les retours sont</text><text x=\"105.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">fusionnés et vérifiés</text></svg>",
+     "alt": "Schéma de quatre étapes : consigne, plan, outils en parallèle, résultat.",
+     "caption": "Principe général du parallélisme d'outils décrit par l'éditeur ; schéma simplifié."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "💻",
+       "title": "Développeur indépendant",
+       "text": "Il confie à un agent la correction d'un bogue répartie sur plusieurs fichiers ; les recherches et les tests se lancent en parallèle plutôt que l'un après l'autre."
+      },
+      {
+       "icon": "🏭",
+       "title": "Équipe infrastructure",
+       "text": "Elle héberge elle-même le modèle, dont les poids sont ouverts, pour traiter des journaux ou des tickets sans envoyer de données à un tiers."
+      },
+      {
+       "icon": "🎬",
+       "title": "Studio de création",
+       "text": "Il teste la génération de scènes 3D animées comme outil de prototypage rapide avant un travail plus fin."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Le modèle V4.1 Flash est disponible, avant la révision datée du 14 décembre."
+      },
+      {
+       "label": "14 décembre 2026",
+       "text": "Sortie de la version 1214, disponible sur le web, l'application, l'API et en poids ouverts."
+      },
+      {
+       "label": "À venir",
+       "text": "Aucune feuille de route n'est donnée sur la page d'annonce."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus intéressant n'est pas le score, que nous ne pouvons pas vérifier, mais la direction : les laboratoires optimisent désormais leurs modèles pour la durée et la fiabilité des tâches, pas seulement pour la qualité d'une réponse isolée. Les poids ouverts donnent à des équipes françaises la possibilité d'héberger ce type d'agent chez elles, un atout pour la confidentialité, avec en contrepartie le coût de l'infrastructure et la responsabilité de la sécurité. Un agent qui manipule un ordinateur doit aussi disposer de droits strictement limités.",
+      "À un horizon d'un à trois ans, la compétition entre modèles ouverts et propriétaires devrait se jouer sur le coût par tâche accomplie plutôt que sur les classements. Les benchmarks internes cités par DeepSeek montrent aussi que les éditeurs commencent à demander à leurs modèles d'améliorer leur propre infrastructure, une évolution à suivre avec prudence tant que les résultats ne sont pas publiés."
+     ],
+     "verdict": "Une mise à jour utile pour les agents, à confirmer par des mesures indépendantes."
+    }
+   ],
+   "cover": {
+    "url": "https://api-docs.deepseek.com/img/deepseek-social-card.jpeg",
+    "alt": "Carte sociale de DeepSeek",
+    "credit": "api-docs.deepseek.com"
+   }
+  },
+  {
+   "id": "diffusers-js-webgpu",
+   "category": "web",
+   "icon": "🎨",
+   "importance": 3,
+   "readingMinutes": 5,
+   "title": "Diffusers.js : Hugging Face fait tourner images, vidéos et musique générées par IA dans le navigateur",
+   "summary": "La bibliothèque, en préversion, exécute des modèles de diffusion en local grâce à WebGPU : aucune clé d'API, aucun serveur, et des performances proches de PyTorch sur un Mac M4 Max d'après ses auteurs.",
+   "tags": [
+    "Hugging Face",
+    "WebGPU",
+    "JavaScript",
+    "IA locale",
+    "diffusion"
+   ],
+   "publishedAt": "2026-12-19T17:07:51+00:00",
+   "sourceDate": "2026-12-15",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(240,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><circle cx=\"270\" cy=\"190\" r=\"50\"/><circle cx=\"335\" cy=\"160\" r=\"65\"/><circle cx=\"395\" cy=\"195\" r=\"45\"/><rect x=\"250\" y=\"190\" width=\"170\" height=\"50\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Diffusers.js",
+     "url": "https://huggingface.co/blog/diffusersjs",
+     "publisher": "Hugging Face"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Générer une image, un clip ou un morceau de musique avec une IA suppose habituellement un serveur doté d'un processeur graphique ou un abonnement à une API. Hugging Face propose une autre voie avec **Diffusers.js**, une bibliothèque JavaScript en préversion publiée le 15 décembre 2026 : elle exécute les modèles de diffusion directement dans le navigateur, en s'appuyant sur WebGPU, l'interface web d'accès au processeur graphique. Les requêtes et les résultats restent sur l'appareil de l'utilisateur."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que la bibliothèque sait faire"
+    },
+    {
+     "type": "paragraph",
+     "text": "Diffusers.js peut générer et retoucher des images, en agrandir, créer de courtes vidéos et composer des morceaux. Huit familles de modèles sont prises en charge : Qwen-Image 2.1, FLUX.3 Klein, Ideogram 4.6, DreamLite, Bonsai Image et Kandinsky ImageSR 2.0 pour l'image, Wan 2.1 pour la vidéo et ACE-Step 1.5 pour la musique."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'interface reprend celle de la bibliothèque Python Diffusers, déjà familière à beaucoup de développeurs : `from_pretrained`, chargement de LoRA (petits adaptateurs de style), ordonnanceurs interchangeables, déchargement vers le processeur et générateurs aléatoires initialisés de façon identique à PyTorch. Les modèles se chargent directement depuis le Hugging Face Hub dans leurs formats publiés (safetensors, GGUF, MLX, bitsandbytes NF4), sans étape de conversion."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Moteur",
+       "value": "Noyaux WebGPU `@huggingface/kernels`"
+      },
+      {
+       "label": "Performances annoncées",
+       "value": "1,00 à 1,18 fois la vitesse de PyTorch (backend MPS) par étape, sur Apple M4 Max, selon le modèle"
+      },
+      {
+       "label": "Navigateurs conseillés",
+       "value": "Chrome ou Edge, avec un drapeau WebGPU expérimental pour gagner en vitesse"
+      },
+      {
+       "label": "Premier lancement",
+       "value": "Téléchargement de plusieurs gigaoctets de poids, ensuite mis en cache"
+      },
+      {
+       "label": "Licence du code",
+       "value": "Open source, avec un espace de démonstration en ligne"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Limites à connaître"
+    },
+    {
+     "type": "list",
+     "items": [
+      "L'interface peut encore changer d'une version à l'autre.",
+      "Seuls des points de contrôle sélectionnés sont acceptés ; la mémoire de la carte graphique ne peut pas être détectée par la bibliothèque.",
+      "Chaque appel ne produit qu'un seul résultat.",
+      "Ideogram 4.6 est un modèle à accès restreint : un jeton d'accès Hugging Face est nécessaire."
+     ]
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les comparaisons de vitesse proviennent des auteurs et portent sur une seule machine haut de gamme ; elles ne disent rien des ordinateurs plus modestes."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">Génération locale dans le navigateur</text><rect x=\"20.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(210,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"78\" r=\"11\" fill=\"hsl(210,55%,40%)\"/><text x=\"38.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"113.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Page web</text><text x=\"105.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Le site charge la</text><text x=\"105.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">bibliothèque JavaScript</text><path d=\"M196.0 105 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(210,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"78\" r=\"11\" fill=\"hsl(210,55%,40%)\"/><text x=\"253.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"328.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Modèle</text><text x=\"320.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Les poids sont</text><text x=\"320.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">téléchargés puis mis en</text><text x=\"320.0\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">cache</text><path d=\"M411.0 105 H440.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M440.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"450.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(210,55%,45%)\" stroke-width=\"2\"/><circle cx=\"468.0\" cy=\"78\" r=\"11\" fill=\"hsl(210,55%,40%)\"/><text x=\"468.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"543.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">WebGPU</text><text x=\"535.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Le calcul s'exécute sur</text><text x=\"535.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">la carte graphique</text><text x=\"535.0\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">locale</text><rect x=\"20.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(210,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"198\" r=\"11\" fill=\"hsl(210,55%,40%)\"/><text x=\"38.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"113.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Résultat</text><text x=\"105.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Image, vidéo ou musique,</text><text x=\"105.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">sans serveur</text></svg>",
+     "alt": "Schéma de quatre étapes : page web, modèle, WebGPU, résultat.",
+     "caption": "Fonctionnement général de la génération locale ; schéma simplifié."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖼️",
+       "title": "Éditeur de site",
+       "text": "Il ajoute à son outil de création de pages un générateur d'illustrations qui fonctionne sans envoyer d'images à un tiers, ce qui simplifie les questions de confidentialité."
+      },
+      {
+       "icon": "🎓",
+       "title": "Enseignant",
+       "text": "Il fait manipuler des modèles de diffusion en classe depuis de simples navigateurs, sans compte ni clé d'API à distribuer."
+      },
+      {
+       "icon": "🧪",
+       "title": "Développeur de prototypes",
+       "text": "Il teste une idée de produit d'IA générative sans louer de serveur graphique, puis décide du déploiement après coup."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2022-2025",
+       "text": "Les bibliothèques Python de diffusion s'imposent comme outil de référence ; WebGPU se généralise dans les navigateurs."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Hugging Face publie la préversion de Diffusers.js."
+      },
+      {
+       "label": "À venir",
+       "text": "Stabilisation de l'interface et élargissement des modèles pris en charge ; aucun calendrier n'est donné."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette approche déplace le coût : plutôt que de payer chaque génération à un fournisseur, l'utilisateur apporte sa propre puissance de calcul. C'est un atout pour la confidentialité et pour les services à faible marge, mais le téléchargement de plusieurs gigaoctets et l'exigence d'un navigateur récent limitent l'usage à des appareils bien équipés.",
+      "À un horizon d'un à trois ans, la généralisation de WebGPU pourrait faire de l'IA locale dans le navigateur un réflexe, comme l'a été la vidéo sans extension. Reste à voir si les modèles les plus capables tiendront dans la mémoire d'un ordinateur portable ordinaire."
+     ],
+     "verdict": "Prometteur pour la confidentialité et les prototypes, encore trop lourd pour le grand public."
+    }
+   ],
+   "cover": {
+    "url": "https://huggingface.co/blog/assets/diffusersjs/thumbnail.png",
+    "alt": "Vignette de l'article de Hugging Face sur Diffusers.js",
+    "credit": "huggingface.co"
+   }
+  },
+  {
+   "id": "wiidot-godot-nintendo-wii",
+   "category": "dev",
+   "icon": "🎮",
+   "importance": 2,
+   "readingMinutes": 4,
+   "title": "WiiDot : le moteur de jeu Godot porté sur la Nintendo Wii, en version alpha",
+   "summary": "Un développeur connu sous le nom de wiidev87 adapte Godot à la console de 2006. La version 0.4.1 gère GDScript et affiche environ 100 000 triangles à 18 images par seconde ; un portage Wii U est prévu.",
+   "tags": [
+    "Godot",
+    "Nintendo Wii",
+    "homebrew",
+    "moteur de jeu",
+    "rétro-informatique"
+   ],
+   "publishedAt": "2026-12-19T17:07:51+00:00",
+   "sourceDate": "2026-12-19",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><rect x=\"190\" y=\"130\" width=\"260\" height=\"120\" rx=\"50\" fill=\"#fff\"/><g fill=\"hsl(265,60%,32%)\"><rect x=\"235\" y=\"175\" width=\"50\" height=\"14\" rx=\"5\"/><rect x=\"253\" y=\"157\" width=\"14\" height=\"50\" rx=\"5\"/><circle cx=\"385\" cy=\"170\" r=\"12\"/><circle cx=\"415\" cy=\"200\" r=\"12\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "WiiDot: Porting The Godot Engine To The Nintendo Wii",
+     "url": "https://hackaday.com/2026/12/19/wiidot-porting-the-godot-engine-to-the-nintendo-wii/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faire tourner un moteur de jeu moderne sur une console vieille de vingt ans relève du défi autant que de la passion. C'est ce que propose **WiiDot**, un projet libre de la scène *homebrew* mené par un développeur connu sous le pseudonyme wiidev87 : il adapte le moteur Godot pour produire des jeux destinés à la Nintendo Wii, présentée par Hackaday le 19 décembre 2026. Godot ne gère pas officiellement cette console, dont le processeur est un PowerPC de la famille 750."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Où en est le projet"
+    },
+    {
+     "type": "paragraph",
+     "text": "La dernière version, la 0.4.1, est toujours en **alpha**. Plusieurs fonctions avancées sont limitées, notamment les effets graphiques écrits en GLSL pour ordinateur, qui ne se transposent pas telle quelle sur le processeur graphique de la Wii, et les fonctions audio complexes. Lors des essais, le projet atteint environ 100 000 triangles à environ 18 images par seconde ; la tenue en charge sur des scènes 3D plus lourdes n'a pas encore été testée."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'argument le plus intéressant est la compatibilité : WiiDot prend en charge GDScript, le langage de script de Godot, de sorte que de nombreux projets existants devraient se compiler sans modification et tourner de façon acceptable sur la console. Le portage ne demande donc pas de réécrire le jeu dans un langage ou un moteur propre à la Wii."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Version",
+       "value": "0.4.1 (alpha)"
+      },
+      {
+       "label": "Processeur cible",
+       "value": "PowerPC de la famille 750 (console de 2006)"
+      },
+      {
+       "label": "Langage pris en charge",
+       "value": "GDScript"
+      },
+      {
+       "label": "Performances relevées",
+       "value": "Environ 100 000 triangles à 18 images par seconde"
+      },
+      {
+       "label": "Limites connues",
+       "value": "Shaders GLSL de PC et audio complexe restreints"
+      },
+      {
+       "label": "Suite annoncée",
+       "value": "Portage vers la Wii U, nettement plus puissante"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi c'est techniquement délicat"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après les données générales sur la console, la Wii est une machine très contrainte : un processeur cadencé à environ 729 MHz et une mémoire totale de l'ordre de 88 Mo, répartie en deux types de mémoire. Son processeur graphique, de la génération « fonction fixe », ne sait pas exécuter les shaders modernes. Un moteur conçu pour des ordinateurs récents doit donc être amputé ou traduit : c'est ce qui explique les restrictions sur les shaders de WiiDot. Ces valeurs matérielles sont des données connues de la console et ne proviennent pas de l'article."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "WiiDot est un projet de passionnés en alpha : il ne s'agit pas d'un outil officiel de Nintendo ni de Godot, et il vise la création de jeux amateurs."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">De Godot à la Wii : la chaîne de portage</text><rect x=\"20.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(265,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"78\" r=\"11\" fill=\"hsl(265,55%,40%)\"/><text x=\"38.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"113.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Projet Godot</text><text x=\"105.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Scènes et scripts en</text><text x=\"105.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">GDScript</text><path d=\"M196.0 105 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(265,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"78\" r=\"11\" fill=\"hsl(265,55%,40%)\"/><text x=\"253.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"328.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">WiiDot</text><text x=\"320.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Adapte le moteur à</text><text x=\"320.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">l'architecture PowerPC</text><path d=\"M411.0 105 H440.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M440.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"450.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(265,55%,45%)\" stroke-width=\"2\"/><circle cx=\"468.0\" cy=\"78\" r=\"11\" fill=\"hsl(265,55%,40%)\"/><text x=\"468.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"543.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Compilation</text><text x=\"535.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Génère un programme pour</text><text x=\"535.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">la console</text><rect x=\"20.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(265,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"198\" r=\"11\" fill=\"hsl(265,55%,40%)\"/><text x=\"38.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"113.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Wii</text><text x=\"105.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Exécution : environ 18</text><text x=\"105.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">images par seconde</text></svg>",
+     "alt": "Schéma de quatre étapes : projet Godot, WiiDot, compilation, exécution sur Wii.",
+     "caption": "Chaîne de portage simplifiée, d'après la description du projet."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🕹️",
+       "title": "Amateur de rétro",
+       "text": "Il imagine un petit jeu en 3D à faible nombre de polygones et le fait tourner sur une vraie console, sans apprendre un kit de développement propre à la Wii."
+      },
+      {
+       "icon": "🏫",
+       "title": "Atelier de programmation",
+       "text": "Une association fait découvrir la contrainte matérielle en comparant un même jeu Godot sur ordinateur et sur console."
+      },
+      {
+       "icon": "🧰",
+       "title": "Développeur de moteurs",
+       "text": "Il étudie le portage comme exemple d'adaptation d'un moteur moderne à un matériel sans shaders programmables."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2006",
+       "text": "Sortie de la Nintendo Wii."
+      },
+      {
+       "label": "2012",
+       "text": "Sortie de la Wii U, visée par la prochaine étape du projet."
+      },
+      {
+       "label": "19 décembre 2026",
+       "text": "Hackaday présente WiiDot 0.4.1, en alpha."
+      },
+      {
+       "label": "À venir",
+       "text": "Un portage vers la Wii U est prévu, sans date annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce projet n'aura probablement aucun poids commercial, et ce n'est pas son but. Sa valeur est pédagogique : porter un moteur actuel sur un matériel aussi limité oblige à comprendre ce qu'une abstraction coûte vraiment. Le chiffre de 18 images par seconde rappelle aussi qu'un moteur généraliste reste moins efficace qu'un code écrit pour la machine.",
+      "À un horizon d'un à trois ans, on peut s'attendre à voir d'autres moteurs libres adaptés à des consoles anciennes, tant que les communautés *homebrew* fourniront les chaînes d'outils. Le sujet des droits et de l'usage de ces consoles restera cependant à examiner au cas par cas par ceux qui voudraient distribuer des jeux."
+     ],
+     "verdict": "Un exercice de portage amusant et instructif, à suivre sans en attendre davantage qu'un terrain de jeu."
+    }
+   ],
+   "cover": {
+    "url": "https://hackaday.com/wp-content/uploads/2018/12/wiimote-colors-2006.jpg",
+    "alt": "Manettes Wii colorées, illustration de l'article de Hackaday",
+    "credit": "hackaday.com"
+   }
+  },
+  {
+   "id": "usb-c-militaire-usb-cm",
+   "category": "electronique",
+   "icon": "🔌",
+   "importance": 3,
+   "readingMinutes": 5,
+   "title": "USB-C militaire : un projet de norme « USB-CM » pour résister aux vibrations, à l'eau et au sable",
+   "summary": "Un appel à commentaires de l'armée de terre américaine décrit un connecteur USB-C durci : verrouillage positif, enveloppe étanche, 10 000 cycles de branchement et essais en brouillard salin. Le projet est encore à l'état de brouillon.",
+   "tags": [
+    "USB-C",
+    "connectique",
+    "défense",
+    "norme",
+    "durcissement"
+   ],
+   "publishedAt": "2026-12-19T17:07:51+00:00",
+   "sourceDate": "2026-12-16",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><rect x=\"285\" y=\"70\" width=\"14\" height=\"70\" fill=\"#fff\"/><rect x=\"341\" y=\"70\" width=\"14\" height=\"70\" fill=\"#fff\"/><rect x=\"250\" y=\"135\" width=\"140\" height=\"80\" rx=\"20\" fill=\"#fff\"/><rect x=\"300\" y=\"215\" width=\"40\" height=\"90\" fill=\"#fff\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "USB-C Joins The Military",
+     "url": "https://hackaday.com/2026/12/16/usb-c-joins-the-military/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "L'USB-C est partout dans l'électronique grand public, et de plus en plus dans les équipements professionnels : microcontrôleurs, caméras, FPGA, écrans. Selon Hackaday, qui en rend compte le 16 décembre 2026, des photos partagées publiquement laissent penser qu'il est déjà utilisé de diverses manières sur des théâtres d'opérations. Le connecteur grand public n'a pourtant pas été conçu pour les vibrations d'un véhicule blindé, les débranchements accidentels, la pluie ou l'immersion. D'où un projet de norme, l'**USB-C militarisé**, surnommé « USB-CM »."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un brouillon issu d'un appel à commentaires"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le document est un projet publié sur le site officiel d'appels d'offres américain SAM.gov, sous la forme d'une demande d'informations du département de l'armée de terre. Le ministère de la Défense américain sollicite des commentaires pour rédiger la version suivante : rien n'est donc définitif. Le texte décrit un connecteur « durci pour les environnements militaires »."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Domaine",
+      "Ce que prévoit le brouillon"
+     ],
+     "rows": [
+      [
+       "Boîtier",
+       "Grande coque et gaine autour du connecteur et de l'embase, contre poussière et liquides"
+      ],
+      [
+       "Matériaux",
+       "Gaine en polyuréthane thermoplastique ou élastomère thermoplastique ; coques en aluminium revêtu"
+      ],
+      [
+       "Couleurs",
+       "Noir, Tan 499 ou Vert 528"
+      ],
+      [
+       "Maintien",
+       "Ressort dans l'embase s'enclenchant dans une encoche (verrouillage positif) ; embases à verrouillage autorisées (billes, pincement, loquet)"
+      ],
+      [
+       "Formes",
+       "Droit, fixation sur panneau, coudé vertical et horizontal"
+      ],
+      [
+       "Câbles",
+       "Fiche-fiche et fiche-embase ; embase-embase interdit"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une batterie d'essais sévères"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le brouillon prévoit des essais de flexion, d'étanchéité aux jets d'eau (indices IP), de résistance d'isolement et de rigidité diélectrique, ainsi que des mesures des efforts d'accouplement et de désaccouplement. La durabilité de l'accouplement est fixée à **10 000 cycles**, à une cadence de 500 cycles par heure (à plus ou moins 50). Les produits devront aussi fonctionner et survivre à la chaleur extrême, au froid, au brouillard salin, au sable et à la poussière. Les logos USB pourront être gravés sur le connecteur pour indiquer les fonctions du câble ; les méthodes de verrouillage restent, à ce stade, décrites de manière assez floue."
+    },
+    {
+     "type": "paragraph",
+     "text": "Hackaday s'attend à des câbles et connecteurs chers : construction renforcée, étanchéité, certification et essais coûtent. Parmi les commentaires de lecteurs, certains s'inquiètent des creux plus profonds qui piégeraient les peluches, du manque de clarté de l'étiquetage des fonctions USB et du prix des pièces « milspec » ; d'autres rappellent que des solutions existent déjà, comme des connecteurs Neutrik, des connecteurs DTL ou etherCON."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f3f5fa\"/><text x=\"320.0\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2333\">De l'USB-C ordinaire à l'USB-CM</text><rect x=\"20.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(30,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"78\" r=\"11\" fill=\"hsl(30,55%,40%)\"/><text x=\"38.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"113.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">USB-C grand public</text><text x=\"105.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Fin, léger, pas étanche</text><path d=\"M196.0 105 H225.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M225.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"235.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(30,55%,45%)\" stroke-width=\"2\"/><circle cx=\"253.0\" cy=\"78\" r=\"11\" fill=\"hsl(30,55%,40%)\"/><text x=\"253.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"328.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Besoin militaire</text><text x=\"320.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Vibrations, pluie,</text><text x=\"320.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">sable, débranchements</text><path d=\"M411.0 105 H440.0\" stroke=\"#5b6b8c\" stroke-width=\"3\"/><path d=\"M440.0 98 l10 7 l-10 7 Z\" fill=\"#5b6b8c\"/><rect x=\"450.0\" y=\"60\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(30,55%,45%)\" stroke-width=\"2\"/><circle cx=\"468.0\" cy=\"78\" r=\"11\" fill=\"hsl(30,55%,40%)\"/><text x=\"468.0\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"543.0\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">USB-CM (brouillon)</text><text x=\"535.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">Coque, ressort de</text><text x=\"535.0\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">maintien, joints</text><rect x=\"20.0\" y=\"180\" width=\"170\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"hsl(30,55%,45%)\" stroke-width=\"2\"/><circle cx=\"38.0\" cy=\"198\" r=\"11\" fill=\"hsl(30,55%,40%)\"/><text x=\"38.0\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"113.0\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2333\">Essais</text><text x=\"105.0\" y=\"240\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">10 000 cycles,</text><text x=\"105.0\" y=\"255\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">brouillard salin, jets</text><text x=\"105.0\" y=\"270\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3b4660\">d'eau</text></svg>",
+     "alt": "Schéma de quatre étapes : USB-C grand public, besoin militaire, USB-CM, essais.",
+     "caption": "Logique générale du projet de norme, d'après la description de Hackaday."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🚜",
+       "title": "Constructeur de robots de terrain",
+       "text": "Il pourrait utiliser un connecteur USB-C durci pour relier ses caméras et capteurs sans passer par des connecteurs circulaires propriétaires."
+      },
+      {
+       "icon": "🏗️",
+       "title": "Fabricant d'équipements industriels",
+       "text": "Il y trouverait un modèle de spécification (vibrations, étanchéité) pour un connecteur USB-C de terminaux de chantier, même hors du monde militaire."
+      },
+      {
+       "icon": "🔧",
+       "title": "Maker",
+       "text": "Il comprendra mieux pourquoi un câble USB-C ordinaire s'abîme en extérieur et comment choisir des connecteurs mieux protégés."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2014-2015",
+       "text": "L'USB-C est défini puis commence à se répandre dans les appareils."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Le département de l'armée de terre américaine sollicite des commentaires sur un brouillon d'USB-C militarisé."
+      },
+      {
+       "label": "Prochaine étape",
+       "text": "Rédaction d'une version révisée à partir des commentaires ; aucune date n'est communiquée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'idée est logique : plutôt que d'imposer des connecteurs militaires spécifiques, on durcit une interface que les fabricants maîtrisent déjà, ce qui peut réduire le coût des équipements et faciliter le ravitaillement en câbles. Le risque est de réaliser un connecteur qui n'est ni vraiment grand public, ni suffisamment robuste face à d'autres solutions éprouvées. Le choix de laisser le verrouillage assez ouvert indique aussi que la norme n'est pas encore mûre.",
+      "À un horizon d'un à trois ans, si le projet aboutit, des variantes durcies pourraient gagner l'industrie, les transports et l'extérieur, comme l'ont fait d'autres spécifications militaires avant elles. Cela reste une hypothèse : le brouillon peut encore changer fortement."
+     ],
+     "verdict": "Un durcissement intéressant de l'USB-C, mais pour l'instant un simple brouillon soumis à commentaires."
+    }
+   ],
+   "cover": {
+    "url": "https://hackaday.com/wp-content/uploads/2026/12/USBCmilitary.jpg",
+    "alt": "Connecteur USB-C militarisé, illustration de l'article de Hackaday",
+    "credit": "hackaday.com"
+   }
+  }
+ ]
+}
