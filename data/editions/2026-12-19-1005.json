@@ -1,0 +1,666 @@
+{
+ "title": "Tech Daily : failles dans les passerelles d'IA et la téléphonie, voix temps réel de Google, localisation UWB",
+ "summary": "Deux failles exploitées ou critiques touchent LiteLLM et Mitel, Google présente ses modèles vocaux en duplex intégral et Arduino lance un module de localisation ultra large bande.",
+ "highlights": [
+  "LiteLLM : cinq avis de sécurité, dont une faille notée 9,9 qui expose les clés des fournisseurs d'IA",
+  "Mitel : huit failles exploitées, correctifs disponibles",
+  "Google : Gemini Live 1 et Live Duplex 1 pour la voix en temps réel",
+  "Arduino : un shield UWB à 36 dollars pour l'UNO Q"
+ ],
+ "posts": [
+  {
+   "id": "litellm-passerelle-ia-failles-critiques",
+   "category": "cybersecurite",
+   "icon": "🔑",
+   "importance": 5,
+   "readingMinutes": 4,
+   "title": "LiteLLM : cinq avis de sécurité, dont une faille notée 9,9 qui livre les clés des fournisseurs d'IA",
+   "summary": "Cinq avis de sécurité touchent la passerelle LiteLLM : une simple clé virtuelle suffit à récupérer les clés des fournisseurs, voire à prendre la main sur le serveur. Des versions corrigées existent.",
+   "tags": [
+    "LiteLLM",
+    "IA",
+    "passerelle",
+    "clés API",
+    "vulnérabilité"
+   ],
+   "sourceDate": "2026-12-18",
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEidM1EXEroggAfv5qoMRqakyPzZAs6SxlWH9R90GIgFJ76QtEuDE_d0N96THDM7BLcrSyidjVPPPLiRNY2BQXStmzeoKrbQD1gh71tNihQRCXDhtqfRDNVAVCllcTRoZwxO33IR1TDr42PbAsgjoY6mQF8fHZAgWTMxAbgOINNW-Z-Je6o8nyV0UeWHMLw/s1700-nu-rw-lo-l85-e365/litellm.jpg",
+    "alt": "Illustration de la une de The Hacker News consacrée aux failles de LiteLLM",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,24%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"250\" y=\"150\" width=\"140\" height=\"110\" rx=\"14\" fill=\"#fff\"/><path d=\"M280 150v-30a40 40 0 0 1 80 0v30\" fill=\"none\" stroke=\"#fff\" stroke-width=\"16\"/><circle cx=\"320\" cy=\"205\" r=\"14\" fill=\"hsl(175,60%,35%)\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+     "url": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "LiteLLM est une passerelle très répandue : elle place un seul point d'entrée devant plusieurs fournisseurs de modèles d'IA et distribue aux équipes des « clés virtuelles » plutôt que les vraies clés des fournisseurs. Cette architecture concentre donc des secrets de grande valeur. Le 18 décembre 2026, The Hacker News a détaillé cinq avis de sécurité qui montrent qu'une clé virtuelle, même très restreinte, peut suffire à renverser ce modèle de confiance."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que disent les cinq avis"
+    },
+    {
+     "type": "paragraph",
+     "text": "Aucun des cinq avis ne porte d'identifiant CVE, ce qui complique le suivi dans les outils d'inventaire classiques. Deux sont jugés critiques. Les trois autres sont notés 8,8, 8,2 et 7,5. La source ne précise pas si l'une de ces failles a déjà été exploitée dans la nature."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "GHSA-6g5v-v6mm-qqfv (9,9)",
+       "value": "Exposition d'identifiants : une clé virtuelle permet de rediriger une requête vers une adresse choisie et de recevoir la clé du fournisseur"
+      },
+      {
+       "label": "GHSA-pr9m-xfj5-j534 (critique)",
+       "value": "Chemin sans clé jusqu'à l'étape d'injection, la note exacte n'étant pas indiquée"
+      },
+      {
+       "label": "GHSA-w3rf-r5cc-8jcg (8,8)",
+       "value": "Élévation de privilèges via les journaux de dépenses"
+      },
+      {
+       "label": "GHSA-9wxp-g93x-vmcv (8,2)",
+       "value": "Falsification des dépenses enregistrées"
+      },
+      {
+       "label": "GHSA-p8hg-wgxh-3m7x (7,5)",
+       "value": "Requête forgée côté serveur (SSRF) via la découverte OAuth des serveurs MCP"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le mécanisme de la faille la plus grave"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le défaut vient du fait que le proxy lit le corps de la requête deux fois. En envoyant un en-tête Content-Type écrit avec des majuscules mélangées, un attaquant fait voir à l'authentification un corps vide : les contrôles de champs portent alors sur du vide, alors que la seconde lecture exploite bien le contenu réel. Résultat, il peut orienter la requête vers un serveur qu'il contrôle, récupérer la clé du fournisseur, atteindre des machines internes et lire des variables d'environnement, dont la clé maîtresse, l'adresse de la base de données et des identifiants cloud."
+    },
+    {
+     "type": "paragraph",
+     "text": "Une deuxième chaîne va plus loin. Certains champs de requête atteignent les journaux de dépenses sans contrôle de type ; une valeur forgée modifie une requête SQL et permet, avec n'importe quelle clé valide, de créer un utilisateur « proxy_admin ». Cet administrateur peut ensuite ajouter un garde-fou de type custom_code dont le code s'échappe de son bac à sable et exécute des commandes avec les droits du processus du proxy."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Chemin d'attaque de la faille notée 9,9</text><rect x=\"20\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"88\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Clé virtuelle</text><text x=\"88\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">limitée</text><path d=\"M158 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"170\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"238\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">En-tête</text><text x=\"238\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Content-Type en</text><text x=\"238\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">casse mixte</text><path d=\"M308 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"388\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Authentification</text><text x=\"388\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">voit un corps</text><text x=\"388\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">vide</text><path d=\"M458 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"470\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"538\" y=\"91\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Clé du</text><text x=\"538\" y=\"109\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">fournisseur et</text><text x=\"538\" y=\"127\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">clé maîtresse</text><text x=\"538\" y=\"145\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">exposées</text></svg>",
+     "alt": "Quatre étapes menant d'une clé virtuelle limitée à l'exposition des clés du fournisseur",
+     "caption": "Schéma simplifié du mécanisme décrit dans l'avis : double lecture du corps de la requête."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Versions corrigées et contournements"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Versions corrigées : 1.108.33, 1.112.9, 1.113.7 et 1.114.1 ; la version 1.114.0 est dans la plage touchée.",
+      "Le chemin sans clé a été fermé plus tôt, dans les versions 1.108.21 et 1.111.1, qui ne corrigent toutefois pas les quatre autres avis.",
+      "Des images privées corrigées existent pour les clients entreprise (v1.108.23-lts-enterprise.1 et v1.112.1-enterprise.1 ou ultérieures).",
+      "Contournement pour la faille 9,9 : rejeter au niveau du proxy inverse les requêtes dont le type de média n'est pas en minuscules.",
+      "Contournement pour l'élévation de privilèges : désactiver disable_spend_logs et disable_error_logs, et éviter les gardes-fous custom_code, au prix d'une perte de traçabilité des requêtes en échec.",
+      "Contournement pour le SSRF : déclarer explicitement les points d'accès de chaque serveur MCP OAuth au lieu de se fier à la découverte automatique."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Une démonstration de faisabilité a été publiée par Vero Security pour la faille 9,9, signalée aux mainteneurs le 7 octobre. Dans l'essai décrit, elle a capturé une clé de fournisseur et lu la clé maîtresse ainsi que l'adresse de la base ; enchaînée avec un rappel de journalisation, elle a même transformé des réponses de modèle en appels d'outils. L'avis ne signale pour l'instant aucune attaque réelle."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Équipe plateforme",
+       "text": "Une équipe qui distribue des clés virtuelles à ses développeurs doit considérer que chaque clé, même limitée à un modèle, peut devenir une porte vers les secrets des fournisseurs tant que la mise à jour n'est pas faite."
+      },
+      {
+       "icon": "💸",
+       "title": "Direction financière",
+       "text": "Avec la falsification des dépenses, un budget maximal configuré peut être atteint artificiellement et bloquer les requêtes de toutes les clés, y compris celle de l'administrateur, jusqu'à la réinitialisation du budget."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Responsable de la sécurité",
+       "text": "Après la mise à jour, il est prudent de renouveler les clés des fournisseurs et la clé maîtresse si le proxy était exposé, puis de relire les journaux à la recherche d'en-têtes inhabituels."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "7 octobre 2026",
+       "text": "Signalement de la faille 9,9 aux mainteneurs par Vero Security, d'après l'éditeur de la démonstration."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Publication des avis et des versions corrigées, après un embargo de deux semaines pour quatre d'entre eux."
+      },
+      {
+       "label": "À venir",
+       "text": "Attribution éventuelle d'identifiants CVE et retours sur d'éventuelles exploitations : aucune date n'est annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le point central est architectural : une passerelle d'IA stocke par construction les secrets de plusieurs fournisseurs, et une seule erreur de validation y suffit à les exposer. La double lecture du corps de requête est une classe de défauts connue, mais elle devient plus coûteuse quand l'outil est branché sur des facturations à l'usage et des accès cloud.",
+      "À un à trois ans, on peut s'attendre à ce que ces passerelles soient traitées comme des composants d'infrastructure sensibles, avec isolation réseau, secrets à courte durée de vie et audits réguliers, plutôt que comme de simples utilitaires de développement. C'est une analyse, pas un fait établi."
+     ],
+     "verdict": "Mettre à jour LiteLLM sans attendre et renouveler les secrets si le proxy était accessible."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Quatre versions corrigées existent. Les contournements décrits ont un coût en journalisation : ils ne remplacent pas la mise à jour."
+    }
+   ],
+   "publishedAt": "2026-12-19T10:05:55+01:00"
+  },
+  {
+   "id": "mitel-micollab-huit-failles-exploitees",
+   "category": "cybersecurite",
+   "icon": "📞",
+   "importance": 4,
+   "readingMinutes": 4,
+   "title": "Mitel MiCollab et MiVoice : huit failles exploitées, dont une exécution de code à distance, et des correctifs à appliquer",
+   "summary": "Mitel confirme l'exploitation de huit vulnérabilités de ses solutions de communication unifiée. La CISA les a ajoutées à son catalogue des failles exploitées, avec une échéance au 21 décembre pour les agences fédérales américaines.",
+   "tags": [
+    "Mitel",
+    "MiCollab",
+    "CISA",
+    "KEV",
+    "exécution de code"
+   ],
+   "sourceDate": "2026-12-18",
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj1wku4uNlSdnjq802iR4T3QdaAru5PmduLCEgUYmxhhNXPIV-NMkn_loBn6_eCiBoBNgHJDEpZBBZTE7q80-bb9FnS2lrmR4OWvqwlbsPby4TwSbrDh03uUB20H7Y0nnktCnF0qSkGb1-DKh6rElIK4lEBAsXfrbYjjPQcgRwvPiQ0S_IYrY84h875t1mG/s1700-nu-rw-lo-l85-e365/colab.jpg",
+    "alt": "Illustration de la une de The Hacker News consacrée aux failles de Mitel",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,24%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"><path d=\"M160 120L320 180L480 110M320 180L200 270M320 180L450 260M200 270L450 260\"/></g><g fill=\"#fff\"><circle cx=\"160\" cy=\"120\" r=\"22\"/><circle cx=\"320\" cy=\"180\" r=\"30\"/><circle cx=\"480\" cy=\"110\" r=\"22\"/><circle cx=\"200\" cy=\"270\" r=\"22\"/><circle cx=\"450\" cy=\"260\" r=\"22\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les systèmes de téléphonie et de collaboration d'entreprise restent des cibles de choix : exposés sur Internet, ils relient des annuaires, des messageries vocales et des salles de conférence. Le 18 décembre 2026, The Hacker News a rapporté que Mitel confirmait l'exploitation active de huit vulnérabilités touchant MiCollab et MiVoice Business Solution Virtual Instance, quelques jours après la publication d'un script de durcissement actualisé."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les huit failles exploitées"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'avis de Mitel porte la référence MISA-2026-0015. La plus sévère, CVE-2026-146868 (9,9), est un téléversement de fichier arbitraire par un utilisateur authentifié ; la plus inquiétante en pratique est sans doute CVE-2026-146888 (9,0), une injection de commandes sans authentification qui exige seulement un identifiant de conférence en cours."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "CVE-2026-146868 (9,9)",
+       "value": "Téléversement de fichier arbitraire, utilisateur authentifié, exécution de code dans le contexte du serveur web"
+      },
+      {
+       "label": "CVE-2026-146888 (9,0)",
+       "value": "Injection de commandes dans AWV, sans authentification, avec un identifiant de conférence actif"
+      },
+      {
+       "label": "CVE-2026-155112 (8,8)",
+       "value": "Injection de commandes, utilisateur authentifié"
+      },
+      {
+       "label": "CVE-2026-155111 (8,1)",
+       "value": "Injection de commandes sans authentification, via une configuration de serveur web non sécurisée"
+      },
+      {
+       "label": "CVE-2026-155117 (7,8)",
+       "value": "Élévation de privilèges locale dans NuPoint Unified Messaging"
+      },
+      {
+       "label": "CVE-2026-146859 et CVE-2026-146857 (7,2)",
+       "value": "Injection de commandes et injection SQL, administrateur authentifié"
+      },
+      {
+       "label": "CVE-2026-146879 (6,5)",
+       "value": "Identifiants codés en dur, accès non autorisé à la conférence"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Mitel prévient que l'enchaînement de plusieurs de ces failles amplifie nettement leur impact. D'autres failles ont été corrigées sans être signalées comme exploitées, dont trois injections de commandes de NuPoint notées entre 9,8 et 10,0 ; l'éditeur indique qu'aucune n'est connue comme exploitée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait de l'exploitation"
+    },
+    {
+     "type": "paragraph",
+     "text": "La société Lupovis décrit un acteur qui cible MiCollab pour collecter des identifiants de domaine et des données. L'activité passe par le composant de conférence AWV : la commande est dissimulée dans le nom d'un fichier envoyé lors de la planification d'une conférence, puis un parcours de répertoires dépose des web shells dans le dossier des diapositives. Son directeur général estime que CVE-2026-155111 et CVE-2026-146888 correspondent le mieux aux traces observées ; il s'agit de sa lecture, pas d'une attribution de Mitel. Une autre société de renseignement a relevé le 10 décembre des tentatives d'injection de commandes contre NuPoint, sans confirmation de réussite."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Chaîne observée par Lupovis</text><rect x=\"20\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"88\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Fichier de</text><text x=\"88\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">conférence au nom</text><text x=\"88\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">piégé</text><path d=\"M158 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"170\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"238\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Injection de</text><text x=\"238\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">commandes</text><path d=\"M308 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"388\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Parcours de</text><text x=\"388\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">répertoire</text><path d=\"M458 125l10 0\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"3\"/><rect x=\"470\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(175,55%,92%)\" stroke=\"hsl(175,55%,35%)\" stroke-width=\"2\"/><text x=\"538\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Web shell dans</text><text x=\"538\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">/slides/</text></svg>",
+     "alt": "Quatre étapes, du fichier piégé au dépôt d'un web shell",
+     "caption": "Schéma simplifié de l'activité décrite par Lupovis contre le composant de conférence AWV."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Correctifs et vérifications"
+    },
+    {
+     "type": "list",
+     "items": [
+      "MiCollab 10.3 (10.3.0.18) et versions antérieures : passer à 10.3 HF1 (10.3.0.105) ou plus récent.",
+      "MiVoice Business Solution Virtual Instance R2.1.0.9-5 et antérieures : passer à R2.1.0.9-6 ou plus récent.",
+      "Fermer l'accès à AWV sur les ports 80 et 443 depuis Internet lorsque c'est possible.",
+      "Rechercher des fichiers .php, .sh, .log ou .out inattendus dans /home/e-smith/awc/slides/.",
+      "Appliquer les mesures de durcissement complémentaires publiées par Mitel."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La CISA a ajouté les huit failles à son catalogue des vulnérabilités exploitées le 18 décembre ; les agences fédérales américaines doivent corriger avant le 21 décembre. Cette échéance ne s'impose pas aux entreprises françaises, mais elle donne un ordre de grandeur de l'urgence."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "PME avec téléphonie hébergée",
+       "text": "Une entreprise qui gère elle-même son MiCollab doit vérifier la version installée et contrôler que l'interface de conférence n'est pas ouverte à tout Internet."
+      },
+      {
+       "icon": "🔍",
+       "title": "Équipe d'astreinte",
+       "text": "Après la mise à jour, une recherche de fichiers suspects dans le dossier des diapositives permet de savoir si une compromission a eu lieu avant le correctif."
+      },
+      {
+       "icon": "🧾",
+       "title": "Prestataire informatique",
+       "text": "Un infogéreur peut s'appuyer sur la référence MISA-2026-0015 pour dresser l'inventaire des clients concernés et planifier les interventions."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 décembre 2026",
+       "text": "Tentatives d'injection contre NuPoint repérées par un tiers."
+      },
+      {
+       "label": "Quelques jours avant le 18 décembre",
+       "text": "Publication d'un script de durcissement actualisé par Mitel."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Confirmation de l'exploitation et inscription au catalogue de la CISA."
+      },
+      {
+       "label": "21 décembre 2026",
+       "text": "Échéance de correction pour les agences fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Les équipements de communication unifiée cumulent trois défauts : une grande surface exposée, des mises à jour souvent repoussées pour ne pas couper la téléphonie, et des identifiants à fort pouvoir. Les identifiants codés en dur de CVE-2026-146879 rappellent que ces défauts restent courants.",
+      "D'ici un à trois ans, les administrateurs devront probablement placer ces serveurs derrière un accès contrôlé plutôt que de les laisser publiés. C'est une analyse, qui suppose que les éditeurs réduisent aussi leur surface d'attaque."
+     ],
+     "verdict": "Corriger vite et vérifier les traces : l'exploitation est déjà confirmée."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Les correctifs existent pour MiCollab et MiVoice Business SVI ; vérifier aussi les fichiers déposés dans le dossier des diapositives."
+    }
+   ],
+   "publishedAt": "2026-12-19T10:05:55+01:00"
+  },
+  {
+   "id": "gemini-live-duplex-voix-temps-reel",
+   "category": "ia",
+   "icon": "🎙️",
+   "importance": 4,
+   "readingMinutes": 4,
+   "title": "Gemini Live 1 et Live Duplex 1 : Google ouvre ses modèles vocaux temps réel aux développeurs",
+   "summary": "Google DeepMind lance deux modèles de dialogue en temps réel : Live 1, pour des agents vocaux à grande échelle, et Live Duplex 1, capable d'écouter, de regarder et de parler en même temps.",
+   "tags": [
+    "Google",
+    "Gemini",
+    "voix",
+    "agents",
+    "API Live"
+   ],
+   "sourceDate": "2026-12-16",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,24%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><rect x=\"150\" y=\"160\" width=\"22\" height=\"40\" rx=\"11\"/><rect x=\"190\" y=\"135\" width=\"22\" height=\"90\" rx=\"11\"/><rect x=\"230\" y=\"105\" width=\"22\" height=\"150\" rx=\"11\"/><rect x=\"270\" y=\"80\" width=\"22\" height=\"200\" rx=\"11\"/><rect x=\"310\" y=\"120\" width=\"22\" height=\"120\" rx=\"11\"/><rect x=\"350\" y=\"95\" width=\"22\" height=\"170\" rx=\"11\"/><rect x=\"390\" y=\"140\" width=\"22\" height=\"80\" rx=\"11\"/><rect x=\"430\" y=\"120\" width=\"22\" height=\"120\" rx=\"11\"/><rect x=\"470\" y=\"155\" width=\"22\" height=\"50\" rx=\"11\"/><rect x=\"510\" y=\"165\" width=\"22\" height=\"30\" rx=\"11\"/><rect x=\"550\" y=\"150\" width=\"22\" height=\"60\" rx=\"11\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Gemini Live 1 et Gemini Live Duplex 1",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+     "publisher": "Google"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les assistants vocaux fonctionnent le plus souvent au tour par tour : l'utilisateur parle, le système attend la fin de la phrase, puis répond. Le 16 décembre 2026, Google DeepMind a présenté deux modèles qui cherchent à dépasser ce schéma : Gemini Live 1, version de production pour des agents vocaux déployés à grande échelle, et Gemini Live Duplex 1, qui peut voir, écouter et parler simultanément."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Deux modèles, deux usages"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Gemini Live 1",
+       "value": "Dialogue en temps réel, plus de 70 langues et plus de 2 000 voix, voix plus expressives, meilleure narration pendant les appels d'outils enchaînés"
+      },
+      {
+       "label": "Gemini Live Duplex 1",
+       "value": "Modèle « duplex intégral » : continue d'observer la caméra ou l'écran pendant qu'il parle, donne des signaux d'écoute, peut interrompre ; surtout optimisé pour l'anglais, plus de 2 000 voix"
+      },
+      {
+       "label": "Identifiants d'API",
+       "value": "gemini-live-1 et gemini-live-duplex-1, disponibles dans Google AI Studio et l'API Live Interactions"
+      },
+      {
+       "label": "Tarification",
+       "value": "Mise en cache implicite avec 95 % de remise sur les jetons d'entrée en cache ; la page n'indique pas les tarifs unitaires"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mode duplex change la nature de l'échange. Un assistant classique ne peut réagir à ce que l'on lui montre qu'après avoir fini de parler ; ici, il peut commenter en direct ce qui apparaît à l'écran, relancer ou se taire quand l'utilisateur reprend la parole. Il gère aussi des appels d'outils asynchrones et s'appuie sur la recherche Google pour ancrer ses réponses."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Chiffres annoncés par Google"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Duplex 1 se classe premier de l'indice Artificial Analysis Speech-to-Speech, Live 1 troisième.",
+      "Duplex 1 obtient 88,4 % au test Full-Duplex-Bench v1.5.",
+      "Live 1 atteint 88,0 % au test Tau-Bench 3.0 Voice, contre 79,2 % auparavant.",
+      "L'audio généré porte un filigrane imperceptible SynthID."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces résultats proviennent de la communication de l'éditeur et de classements tiers ; ils ne remplacent pas un essai sur des cas d'usage réels, notamment en français, langue pour laquelle le mode duplex n'est pas présenté comme optimisé."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Principe du dialogue en duplex intégral</text><rect x=\"20\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(320,55%,92%)\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"2\"/><text x=\"88\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Voix de</text><text x=\"88\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">l'utilisateur</text><path d=\"M158 125l10 0\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"3\"/><rect x=\"170\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(320,55%,92%)\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"2\"/><text x=\"238\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Flux caméra ou</text><text x=\"238\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">écran</text><path d=\"M308 125l10 0\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(320,55%,92%)\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"2\"/><text x=\"388\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Modèle duplex</text><path d=\"M458 125l10 0\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"3\"/><rect x=\"470\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(320,55%,92%)\" stroke=\"hsl(320,55%,35%)\" stroke-width=\"2\"/><text x=\"538\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Réponse parlée et</text><text x=\"538\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">outils</text><text x=\"538\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">asynchrones</text></svg>",
+     "alt": "Entrées audio et vidéo en continu menant à une réponse parlée en temps réel",
+     "caption": "Schéma simplifié : le modèle reçoit plusieurs flux en continu et peut répondre sans attendre la fin de la phrase."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Disponibilité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Live 1 se déploie sur mobile dans l'application Gemini, qui gère désormais des tâches de manière asynchrone, y compris après la fin d'un appel. Les deux modèles sont accessibles via plusieurs plateformes tierces de voix en temps réel, dont LiveKit, Pipecat ou Vercel. Google précise que l'usage est réservé aux plus de 18 ans et que la disponibilité varie selon les appareils et les abonnements."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎧",
+       "title": "Service client",
+       "text": "Un agent vocal peut continuer à parler en consultant un dossier et laisser le client l'interrompre naturellement."
+      },
+      {
+       "icon": "🛠️",
+       "title": "Assistance technique à distance",
+       "text": "Avec le partage d'écran, l'assistant peut commenter ce que fait l'utilisateur pendant qu'il le fait, au lieu d'attendre une description orale."
+      },
+      {
+       "icon": "🌍",
+       "title": "Formation aux langues",
+       "text": "La prise en charge de plus de 70 langues permet des conversations d'entraînement où l'assistant relève une erreur sans couper l'élan de l'élève."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "14 décembre 2026",
+       "text": "Google déploie un agent personnel Gemini pour les offres Workspace Business, d'après un suivi des sorties."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Présentation de Live 1 et Live Duplex 1."
+      },
+      {
+       "label": "À venir",
+       "text": "Extension éventuelle du mode duplex à d'autres langues : aucune date n'est annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le progrès est réel sur l'ergonomie : une voix qui peut être interrompue et qui réagit à l'image supprime l'un des défauts les plus irritants des assistants. Mais les scores présentés sont ceux de l'éditeur, et la question du consentement se pose : un modèle qui regarde l'écran en permanence voit aussi des données personnelles.",
+      "À un à trois ans, la voix devrait devenir une interface ordinaire dans les centres d'appels et les applications mobiles. C'est une projection, dont le rythme dépendra des coûts et de la fiabilité en langue française."
+     ],
+     "verdict": "Une avancée sérieuse pour la voix, à juger sur des essais en français et sur la gestion des données."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Duplex 1 est surtout optimisé pour l'anglais ; Live 1 couvre plus de 70 langues."
+    }
+   ],
+   "publishedAt": "2026-12-19T10:05:55+01:00"
+  },
+  {
+   "id": "arduino-uno-uwb-shield-localisation-interieure",
+   "category": "electronique",
+   "icon": "📡",
+   "importance": 3,
+   "readingMinutes": 4,
+   "title": "Arduino UNO UWB Shield : un module ultra large bande à 36 dollars pour localiser des objets en intérieur",
+   "summary": "Arduino propose une carte d'extension ultra large bande pour l'UNO Q, basée sur le module Truesense DCU150. Le positionnement en temps réel exige toutefois plusieurs cartes.",
+   "tags": [
+    "Arduino",
+    "UWB",
+    "UNO Q",
+    "localisation",
+    "IoT"
+   ],
+   "sourceDate": "2026-12-18",
+   "cover": {
+    "url": "https://www.cnx-software.com/wp-content/uploads/2026/12/Arduino-UNO-UWB-shield.jpg",
+    "alt": "Carte d'extension Arduino UNO UWB Shield",
+    "credit": "cnx-software.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,24%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"240\" y=\"110\" width=\"160\" height=\"140\" rx=\"14\" fill=\"#fff\"/><rect x=\"275\" y=\"145\" width=\"90\" height=\"70\" rx=\"8\" fill=\"hsl(30,60%,35%)\"/><rect x=\"255\" y=\"90\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"255\" y=\"250\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"220\" y=\"125\" width=\"20\" height=\"10\" fill=\"#fff\"/><rect x=\"400\" y=\"125\" width=\"20\" height=\"10\" fill=\"#fff\"/><rect x=\"293\" y=\"90\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"293\" y=\"250\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"220\" y=\"163\" width=\"20\" height=\"10\" fill=\"#fff\"/><rect x=\"400\" y=\"163\" width=\"20\" height=\"10\" fill=\"#fff\"/><rect x=\"331\" y=\"90\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"331\" y=\"250\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"220\" y=\"201\" width=\"20\" height=\"10\" fill=\"#fff\"/><rect x=\"400\" y=\"201\" width=\"20\" height=\"10\" fill=\"#fff\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "$36 Arduino UNO UWB Shield adds indoor positioning to the UNO Q SBC",
+     "url": "https://www.cnx-software.com/2026/12/18/36-arduino-uno-uwb-shield-adds-indoor-positioning-to-the-uno-q-sbc/",
+     "publisher": "CNX Software"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le GPS ne fonctionne pas à l'intérieur, et le Bluetooth ou le Wi-Fi donnent des positions approximatives. La technologie ultra large bande (UWB) mesure le temps de vol des signaux radio et vise une précision bien meilleure. Le 18 décembre 2026, CNX Software a présenté l'Arduino UNO UWB Shield, une carte d'extension destinée à l'UNO Q, vendue 36,15 dollars (36,72 euros) sur la boutique d'Arduino."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que contient la carte"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Module UWB",
+       "value": "Truesense DCU150, fondé sur la puce NXP Trimension SR150"
+      },
+      {
+       "label": "Norme et bande",
+       "value": "IEEE 802.15.4z HRP, 6,24 à 8,24 GHz, canaux 5 et 9"
+      },
+      {
+       "label": "Modes de mesure",
+       "value": "Mesure bidirectionnelle du temps de vol (TWR) et TDoA montante"
+      },
+      {
+       "label": "Antennes",
+       "value": "Trois antennes imprimées : une en émission, deux en réception"
+      },
+      {
+       "label": "Interface",
+       "value": "SPI avec signaux RST (D9), RDY (D3) et INT (D2)"
+      },
+      {
+       "label": "Alimentation",
+       "value": "4,5 à 5,5 V depuis la broche 5V de l'UNO ; 1,8 V pour le module"
+      },
+      {
+       "label": "Dimensions",
+       "value": "53,3 × 52 × 18,6 mm, ou 67,2 mm avec la section d'antennes"
+      },
+      {
+       "label": "Température",
+       "value": "-30 à +85 °C"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La puissance isotrope rayonnée équivalente maximale est de 14,1 dBm sur le canal 9. Un convertisseur de niveau permet d'adapter la logique à la tension indiquée par la broche IOREF de la carte hôte."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Deux façons de s'en servir"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour une simple mesure de distance, un seul shield et quelques balises suffisent, et un smartphone compatible UWB peut servir de partenaire d'essai via Bluetooth Low Energy. Pour suivre en temps réel des objets ou des personnes équipées de balises Arduino Stella, il faut au moins quatre shields, chacun sur une carte UNO Q, plus une cinquième carte pour le serveur de positionnement. CNX Software estime le coût d'un tel système à environ 700 à 800 dollars, balises comprises."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Localisation en temps réel avec le shield UWB</text><rect x=\"20\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(30,55%,92%)\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"2\"/><text x=\"88\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Balise Stella</text><path d=\"M158 125l10 0\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"3\"/><rect x=\"170\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(30,55%,92%)\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"2\"/><text x=\"238\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">4 shields UWB</text><text x=\"238\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">(TDoA)</text><path d=\"M308 125l10 0\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"3\"/><rect x=\"320\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(30,55%,92%)\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"2\"/><text x=\"388\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Ancre de</text><text x=\"388\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">synchronisation</text><path d=\"M458 125l10 0\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"3\"/><rect x=\"470\" y=\"70\" width=\"136\" height=\"110\" rx=\"12\" fill=\"hsl(30,55%,92%)\" stroke=\"hsl(30,55%,35%)\" stroke-width=\"2\"/><text x=\"538\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">Serveur de</text><text x=\"538\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">positionnement et</text><text x=\"538\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2433\">tableau de bord</text></svg>",
+     "alt": "Une balise reçue par quatre ancres, synchronisées, puis calculée par un serveur",
+     "caption": "Schéma simplifié de la configuration minimale décrite : quatre ancres, une synchronisation et un serveur."
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté logiciel, il faut le noyau Arduino Zephyr 1.1.0 ou plus récent et la bibliothèque UnoQUWBShield, qui fournit une application d'ancre de synchronisation et un serveur de positionnement avec tableau de bord web. L'article ne donne ni la précision de mesure ni la portée maximale : ces données devront être vérifiées dans la documentation ou par des essais."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔑",
+       "title": "Accès mains libres",
+       "text": "Un système peut déverrouiller une porte quand un téléphone compatible UWB s'approche à une distance mesurée."
+      },
+      {
+       "icon": "📦",
+       "title": "Suivi d'objets en atelier",
+       "text": "Des balises collées sur des outils ou des chariots permettent de retrouver leur emplacement dans un local."
+      },
+      {
+       "icon": "🎮",
+       "title": "Projets interactifs",
+       "text": "Un jeu ou une installation artistique peut réagir à la position des participants dans une salle."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2024 à 2026",
+       "text": "L'UWB passe des smartphones haut de gamme aux cartes de prototypage, d'après le contexte général du marché."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Présentation du shield UWB pour l'UNO Q."
+      },
+      {
+       "label": "À venir",
+       "text": "Documentation sur la précision réelle et exemples d'usage : aucune date annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le prix du shield est attractif pour expérimenter, mais le coût réel apparaît dès qu'on veut localiser en continu : cinq cartes, quatre shields et des balises. L'absence de chiffres de précision dans la présentation invite à la prudence avant de promettre un résultat à un client.",
+      "À un à trois ans, la baisse du coût des modules devrait banaliser les projets de suivi intérieur chez les amateurs et les petites entreprises. C'est une projection."
+     ],
+     "verdict": "Un bon outil d'apprentissage de l'UWB, à évaluer sur sa précision réelle."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Le shield coûte 36,15 dollars ; un système complet de localisation en temps réel en coûte de 700 à 800."
+    }
+   ],
+   "publishedAt": "2026-12-19T10:05:55+01:00"
+  }
+ ],
+ "generatedAt": "2026-12-19T10:05:55+01:00",
+ "schemaVersion": "1.0",
+ "date": "2026-12-19",
+ "meta": {
+  "generator": "claude-scheduled-task"
+ }
+}
