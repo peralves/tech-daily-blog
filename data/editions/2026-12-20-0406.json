@@ -1,0 +1,1100 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-20",
+ "generatedAt": "2026-12-20T04:06:43+01:00",
+ "title": "Tech : 1Password et le faux recruteur, failles Acronis, plafonds de dépenses Cloudflare",
+ "summary": "Une intrusion partie d'un faux entretien d'embauche chez 1Password, deux failles exploitées dans un module de sauvegarde cPanel, et des outils pour maîtriser coûts et agents d'IA : l'essentiel de l'actualité technique du 20 décembre 2026.",
+ "highlights": [
+  "1Password retire Linux de sa flotte après un faux entretien d'embauche.",
+  "Deux failles Acronis pour cPanel exploitées : passer en 1.9.3 HF6.",
+  "Cloudflare plafonne les dépenses Workers ; Grafana suit les agents d'IA.",
+  "TanStack Start 1.0, l'encodeur FLAME et un tapis navajo du LM100."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "1password-linux-faux-recruteur",
+   "category": "cybersecurite",
+   "icon": "🕵️",
+   "importance": 5,
+   "title": "1Password retire les ordinateurs Linux de sa flotte après une intrusion partie d'un faux entretien d'embauche",
+   "summary": "Un développeur de 1Password a exécuté un exercice de programmation piégé sur un ordinateur personnel. L'attaquant a rebondi jusqu'à une machine Linux d'entreprise, volé du code source et des données clients américaines, puis exécuté du code en production pendant 24 minutes.",
+   "tags": [
+    "1Password",
+    "ingénierie sociale",
+    "faux recruteur",
+    "Linux",
+    "chaîne d'approvisionnement",
+    "analyse des causes"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-18",
+   "sources": [
+    {
+     "title": "1Password to ditch corporate Linux devices after bogus job interview led to breach",
+     "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
+     "publisher": "The Register"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><rect x=\"250\" y=\"160\" width=\"140\" height=\"115\" rx=\"18\" fill=\"#fff\"/><path d=\"M280 160 V125 a40 40 0 0 1 80 0 V160\" stroke=\"#fff\" stroke-width=\"18\" fill=\"none\"/><circle cx=\"320\" cy=\"212\" r=\"14\" fill=\"hsl(175,60%,32%)\"/><rect x=\"314\" y=\"215\" width=\"12\" height=\"35\" rx=\"5\" fill=\"hsl(175,60%,32%)\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le scénario ressemble à un cas d'école de l'ingénierie sociale moderne. Selon The Register, un développeur de 1Password a été approché sur LinkedIn par un faux recruteur, qui lui proposait un poste d'ingénieur backend dans une grande entreprise européenne de la fintech. L'éditeur de gestionnaire de mots de passe a publié le jeudi 17 décembre 2026 son analyse des causes, après avoir signalé l'incident en novembre. Il n'a attribué l'intrusion à aucun groupe, même si les faux entretiens d'embauche sont une tactique souvent associée à des pirates liés à la Corée du Nord."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le déroulé de l'attaque"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le 14 novembre, le développeur a exécuté sur son ordinateur personnel l'exercice de programmation fourni par le prétendu recruteur. Le code était malveillant. L'attaquant a ensuite utilisé une connexion SSH déjà ouverte pour atteindre la machine Linux professionnelle du salarié, qui ne disposait pas de l'ensemble des outils de sécurité obligatoires."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le 17 novembre, il a employé le jeton d'authentification GitHub du développeur pour télécharger des dépôts privés de code source. Le 19 novembre, deux jours plus tard, son propre code s'exécutait en production. L'entreprise l'a détecté et a fait revenir en arrière le service backend concerné : le code malveillant est resté actif pendant 24 minutes."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "14 novembre",
+       "value": "Exécution de l'exercice piégé sur un ordinateur personnel"
+      },
+      {
+       "label": "17 novembre",
+       "value": "Téléchargement de dépôts privés avec un jeton GitHub volé"
+      },
+      {
+       "label": "19 novembre",
+       "value": "Code de l'attaquant exécuté en production, retour arrière après 24 minutes"
+      },
+      {
+       "label": "17 décembre",
+       "value": "Publication de l'analyse des causes par 1Password"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui a été consulté"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Noms, adresses électroniques et métadonnées de comptes de clients, uniquement dans l'environnement des États-Unis ; les environnements européen et canadien reposent sur des infrastructures séparées.",
+      "Des jetons utilisés dans certains courriels de récupération de compte et d'invitation.",
+      "Des dépôts privés de code source et des secrets au niveau des dépôts, obtenus via des workflows exécutés sur des branches non relues."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "1Password affirme n'avoir trouvé aucune preuve d'accès aux coffres-forts chiffrés et précise que les données dérobées ne suffisent pas, à elles seules, pour accéder aux comptes. Le nombre de clients touchés n'a pas été communiqué."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les failles de processus reconnues"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'analyse met en cause quatre faiblesses qui se sont enchaînées : une machine Linux dépourvue des outils de sécurité exigés, des connexions distantes entrantes interdites par la politique interne mais non bloquées techniquement, un processus de publication qui permettait d'étiqueter du code pour le déploiement sans la relecture imposée aux fusions, et des workflows sur branches non relues capables de lire les secrets des dépôts."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Aucune de ces faiblesses n'était exotique : chacune relevait d'une règle écrite mais non appliquée techniquement. C'est cet écart entre la politique et sa mise en œuvre qui a permis la progression de l'attaquant."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0L8 4L0 8Z\" fill=\"hsl(175,55%,38%)\"/></marker></defs><rect width=\"640\" height=\"220\" rx=\"16\" fill=\"#f4f6f8\"/><rect x=\"40.0\" y=\"85\" width=\"82.0\" height=\"90\" rx=\"12\" fill=\"hsl(175,70%,86%)\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"2\"/><text x=\"81.0\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">Faux</text><text x=\"81.0\" y=\"121\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">recruteur</text><text x=\"81.0\" y=\"139\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">sur</text><text x=\"81.0\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">LinkedIn</text><text x=\"81.0\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(175,55%,28%)\">Étape 1</text><path d=\"M126.0 130 h22\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"152.0\" y=\"85\" width=\"82.0\" height=\"90\" rx=\"12\" fill=\"hsl(175,70%,86%)\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"2\"/><text x=\"193.0\" y=\"103\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">Exercice</text><text x=\"193.0\" y=\"121\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">piégé sur</text><text x=\"193.0\" y=\"139\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">PC</text><text x=\"193.0\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">personnel</text><text x=\"193.0\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(175,55%,28%)\">Étape 2</text><path d=\"M238.0 130 h22\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"264.0\" y=\"85\" width=\"82.0\" height=\"90\" rx=\"12\" fill=\"hsl(175,70%,86%)\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"2\"/><text x=\"305.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">Rebond SSH</text><text x=\"305.0\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">vers le</text><text x=\"305.0\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">poste Linux</text><text x=\"305.0\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(175,55%,28%)\">Étape 3</text><path d=\"M350.0 130 h22\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"376.0\" y=\"85\" width=\"82.0\" height=\"90\" rx=\"12\" fill=\"hsl(175,70%,86%)\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"2\"/><text x=\"417.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">Jeton</text><text x=\"417.0\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">GitHub et</text><text x=\"417.0\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">code volés</text><text x=\"417.0\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(175,55%,28%)\">Étape 4</text><path d=\"M462.0 130 h22\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"488.0\" y=\"85\" width=\"82.0\" height=\"90\" rx=\"12\" fill=\"hsl(175,70%,86%)\" stroke=\"hsl(175,55%,38%)\" stroke-width=\"2\"/><text x=\"529.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">Code en</text><text x=\"529.0\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">production</text><text x=\"529.0\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1a1a1a\">(24 min)</text><text x=\"529.0\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(175,55%,28%)\">Étape 5</text></svg>",
+     "alt": "Schéma des cinq étapes de l'intrusion chez 1Password",
+     "caption": "Les cinq étapes de l'intrusion, du faux entretien à l'exécution de code en production."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les mesures annoncées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Retrait des ordinateurs Linux de la flotte interne ; en attendant, pile complète d'outils de sécurité exigée sur toute machine Linux accédant à des ressources sensibles.",
+      "Blocage technique des connexions distantes entrantes vers les appareils d'entreprise.",
+      "Durcissement des contrôles de publication et restriction des accès aux identifiants de publication.",
+      "Codes de confirmation de récupération et de provisionnement portés de six chiffres à dix caractères alphanumériques.",
+      "Intervention de CrowdStrike pour vérifier de façon indépendante les conclusions et les remédiations, toujours en cours."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le choix de retirer Linux surprend, car le système n'est pas en cause en tant que tel : la machine était vulnérable faute d'outillage obligatoire. L'entreprise préfère visiblement supprimer une catégorie d'appareils plutôt que de maintenir une exception difficile à contrôler."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Équipes d'ingénierie",
+       "text": "Séparer strictement les appareils personnels, sur lesquels on teste des exercices de candidats, des postes professionnels, et interdire tout rebond SSH entre les deux."
+      },
+      {
+       "icon": "🔑",
+       "title": "Responsables de la sécurité",
+       "text": "Vérifier que chaque règle écrite, comme l'interdiction des connexions entrantes, est aussi imposée par un blocage technique."
+      },
+      {
+       "icon": "🚀",
+       "title": "Équipes de livraison continue",
+       "text": "Imposer la même relecture aux étiquettes de déploiement qu'aux fusions et isoler les secrets des workflows lancés depuis des branches non relues."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2026",
+       "text": "Incident signalé publiquement par 1Password."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Publication de l'analyse des causes et du détail technique."
+      },
+      {
+       "label": "Prochains mois",
+       "text": "Vérification indépendante par CrowdStrike, dont les conclusions ne sont pas encore connues."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire montre qu'une entreprise spécialisée en sécurité peut tomber sur des maillons classiques : un poste mal outillé, un jeton trop puissant, des secrets accessibles depuis des branches non relues. La franchise de la publication est à saluer, car elle détaille les causes plutôt que de se limiter à un communiqué rassurant.",
+      "À un ou trois ans, les faux entretiens d'embauche risquent de devenir un vecteur ordinaire contre les développeurs, d'autant que l'exercice technique est une étape normale d'un recrutement. Les entreprises devront traiter le code reçu d'un candidat comme du code hostile et réduire la durée de vie des jetons."
+     ],
+     "verdict": "Le maillon faible n'était pas Linux, mais l'écart entre une règle de sécurité et son application technique."
+    }
+   ]
+  },
+  {
+   "id": "acronis-cpanel-failles-exploitees",
+   "category": "cybersecurite",
+   "icon": "🧯",
+   "importance": 4,
+   "title": "Acronis Backup pour cPanel : deux failles d'élévation de privilèges exploitées, une mise à jour 1.9.3 HF6 à installer",
+   "summary": "La CISA a ajouté deux failles notées 8,8 du module Acronis Backup pour cPanel et WHM à son catalogue des vulnérabilités exploitées. Un correctif supplémentaire corrige trois autres défauts.",
+   "tags": [
+    "Acronis",
+    "cPanel",
+    "WHM",
+    "CISA",
+    "KEV",
+    "élévation de privilèges",
+    "hébergement"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-19",
+   "sources": [
+    {
+     "title": "Hackers Exploit Two Acronis Backup Plugin Flaws Threatening Linux Hosting Servers",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-two-acronis-backup.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M320 70 L420 105 V190 C420 245 375 285 320 305 C265 285 220 245 220 190 V105 Z\" fill=\"#fff\"/><path d=\"M280 185 l30 30 l55 -60\" stroke=\"hsl(175,60%,32%)\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les hébergeurs web qui administrent leurs serveurs avec cPanel et WebHost Manager (WHM) doivent vérifier la version de leur module de sauvegarde. Selon The Hacker News, l'agence américaine CISA a ajouté le vendredi 18 décembre 2026 deux vulnérabilités du module Acronis Backup pour cPanel et WHM à son catalogue des failles exploitées (KEV), après des signalements d'exploitation active."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les deux failles exploitées"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "CVE-2026-152070",
+       "value": "Note 8,8. Autorisation incorrecte dans le composant de collecte des journaux système, menant à une élévation locale de privilèges."
+      },
+      {
+       "label": "CVE-2026-152079",
+       "value": "Note 8,8. Injection de commandes du système d'exploitation, permettant également une élévation locale de privilèges."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les versions du module antérieures à la compilation 1.9.3.1039 sont concernées. Le correctif figure dans la version 1.9.3 HF5, publiée plus tôt dans la semaine. Le Centre canadien pour la cybersécurité indique que les deux failles sont exploitées dans la nature, mais aucune information publique ne précise la méthode employée ni les acteurs concernés."
+    },
+    {
+     "type": "paragraph",
+     "text": "Une élévation locale de privilèges suppose que l'attaquant dispose déjà d'un accès au serveur, par exemple un compte d'hébergement compromis. La faille lui permet alors de passer d'un compte limité à un niveau supérieur, voire administrateur. Sur un serveur mutualisé, l'enjeu est considérable : un seul site piégé peut ouvrir la voie vers les données de tous les autres."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un produit déjà visé à plusieurs reprises"
+    },
+    {
+     "type": "paragraph",
+     "text": "Quatre failles de ce produit ont été inscrites au catalogue KEV depuis septembre 2026. Les deux autres sont CVE-2026-87886 (note 7,8) et CVE-2026-87887 (note 7,5). Cette répétition indique que le module est devenu une cible suivie par les attaquants, ce qui justifie une application rapide des correctifs."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Trois défauts supplémentaires corrigés"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le même vendredi, l'éditeur a publié la version 1.9.3 HF6 (compilation 1.9.3.1040), qui corrige trois autres problèmes :"
+    },
+    {
+     "type": "list",
+     "items": [
+      "CVE-2026-155513 (8,8) : élévation locale de privilèges par absence d'autorisation.",
+      "CVE-2026-152080 (8,8) : élévation locale de privilèges par injection de commandes.",
+      "CVE-2026-155514 (3,3) : divulgation locale d'informations par une situation de compétition de type TOCTOU."
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Installer la version 1.9.3 HF6 (compilation 1.9.3.1040).",
+      "Avant l'installation, mettre à jour Acronis Cyber Cloud et l'agent de protection vers la version C26.11, selon l'éditeur.",
+      "Contrôler les avis de l'éditeur avant tout changement de version : l'article évoque un retour à la version 1.9.3 pour les clients en 1.9.4, consigne qui paraît contradictoire avec la voie de mise à niveau et doit être vérifiée.",
+      "Auditer les comptes d'hébergement et les journaux à la recherche d'activités inhabituelles depuis septembre."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour les agences fédérales américaines, la CISA recommande d'appliquer les correctifs avant le 1er janvier 2027, dans le cadre de la directive BOD 26-04. Cette échéance ne s'impose pas aux entreprises françaises, mais elle donne un ordre de grandeur de l'urgence."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Hébergeurs mutualisés",
+       "text": "Recenser les serveurs cPanel avec le module Acronis et planifier la mise à jour pendant une fenêtre de maintenance courte."
+      },
+      {
+       "icon": "🛒",
+       "title": "Agences web",
+       "text": "Vérifier chez leur hébergeur si le module est présent et demander la date d'application du correctif."
+      },
+      {
+       "icon": "🔍",
+       "title": "Équipes de supervision",
+       "text": "Rechercher des élévations de privilèges ou des commandes inhabituelles lancées depuis les comptes d'hébergement."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Septembre 2026",
+       "text": "Premières failles du module inscrites au catalogue KEV."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Ajout de CVE-2026-152070 et CVE-2026-152079 au catalogue KEV ; publication de la version 1.9.3 HF6."
+      },
+      {
+       "label": "1er janvier 2027",
+       "text": "Échéance recommandée aux agences fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ces failles sont classées « locales », ce qui en rend la gravité facile à sous-estimer. Dans l'hébergement mutualisé, pourtant, l'accès local est presque toujours à portée d'un attaquant : un site WordPress compromis suffit.",
+      "À court terme, les outils d'administration qui tournent avec de hauts privilèges, comme les modules de sauvegarde, resteront des cibles privilégiées. Les éditeurs devront réduire leur surface d'attaque, et les hébergeurs automatiser les mises à jour."
+     ],
+     "verdict": "Une faille « locale » dans un module de sauvegarde d'un serveur mutualisé n'a rien d'anodin : à corriger sans attendre."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-spend-management-beta",
+   "category": "devops",
+   "icon": "💸",
+   "importance": 4,
+   "title": "Cloudflare lance des plafonds de dépenses pour Workers et Durable Objects, avec un décalage encore perfectible",
+   "summary": "Spend Management, en bêta, permet aux clients à la consommation de plafonner leur facture et de suspendre l'activité facturable. Le suivi accuse toutefois un retard pouvant atteindre une dizaine de minutes.",
+   "tags": [
+    "Cloudflare",
+    "Workers",
+    "Durable Objects",
+    "FinOps",
+    "coûts cloud",
+    "bêta"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-19",
+   "sources": [
+    {
+     "title": "Cloudflare Introduces Spending Limits for Workers and Durable Objects",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-spending-limits/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(190,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M240 250 a50 50 0 0 1 5 -100 a75 75 0 0 1 140 -10 a55 55 0 0 1 20 110 Z\" fill=\"#fff\"/><path d=\"M290 215 h60 M320 190 v50\" stroke=\"hsl(160,60%,32%)\" stroke-width=\"14\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une boucle infinie, une attaque par déni de portefeuille ou un test de charge oublié : sur une plateforme facturée à l'usage, la facture peut grimper plus vite que l'alerte. D'après InfoQ, Cloudflare a lancé en bêta Spend Management, une fonction qui permet de fixer des plafonds de dépenses et de recevoir des alertes à l'approche de seuils prédéfinis."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que fait la fonction"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le dispositif est ouvert aux clients à la consommation (pay-as-you-go). Il ne couvre pour l'instant que Workers et Durable Objects, avec une limite configurée produit par produit. Cloudflare prévoit de l'étendre à d'autres services, sans calendrier ferme. Les limites se règlent depuis le tableau de bord, la ligne de commande ou l'API REST."
+    },
+    {
+     "type": "paragraph",
+     "text": "Quand un plafond est atteint, les nouvelles invocations facturables du produit concerné sont bloquées, tandis que les services non facturables, comme la diffusion de fichiers statiques, continuent de fonctionner. Le service reprend si la limite est relevée, si la règle est désactivée ou supprimée, ou au début du cycle de facturation suivant."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Comment la mesure est faite"
+    },
+    {
+     "type": "paragraph",
+     "text": "Chaque invocation produit des mesures d'usage : requêtes, temps de calcul, durée d'exécution ou opérations de stockage selon le produit. Un premier étage transforme les événements bruts en mesures, avec une granularité d'environ une minute. Un second étage les fusionne en agrégats de cinq minutes, archivés pour l'analyse et le rapprochement. Un moteur d'usage calcule ensuite les dépenses et applique les limites."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Statut",
+       "value": "Bêta"
+      },
+      {
+       "label": "Clients concernés",
+       "value": "Paiement à l'usage"
+      },
+      {
+       "label": "Produits couverts",
+       "value": "Workers et Durable Objects"
+      },
+      {
+       "label": "Configuration",
+       "value": "Tableau de bord, ligne de commande, API REST"
+      },
+      {
+       "label": "Effet du plafond",
+       "value": "Blocage des invocations facturables ; contenu statique maintenu"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une limite à connaître : le retard"
+    },
+    {
+     "type": "paragraph",
+     "text": "Un utilisateur de Reddit cité par InfoQ rapporte que les données de dépenses peuvent accuser un retard d'environ dix minutes et que l'application de la limite est asynchrone : une attaque rapide pourrait dépasser le plafond avant le blocage. Il s'agit d'une observation d'utilisateur, non d'une déclaration de Cloudflare. L'entreprise se dit insatisfaite de l'écart actuel et vise à terme moins d'une minute."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 172\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"172\" rx=\"16\" fill=\"#f4f6f8\"/><text x=\"20\" y=\"50\" font-size=\"13\" fill=\"#1a1a1a\">Granularité de mesure</text><rect x=\"230\" y=\"30\" width=\"30.0\" height=\"28\" rx=\"6\" fill=\"hsl(30,60%,42%)\"/><text x=\"266.0\" y=\"50\" font-size=\"13\" font-weight=\"700\" fill=\"#1a1a1a\">1 min</text><text x=\"20\" y=\"94\" font-size=\"13\" fill=\"#1a1a1a\">Agrégat archivé</text><rect x=\"230\" y=\"74\" width=\"150.0\" height=\"28\" rx=\"6\" fill=\"hsl(30,60%,42%)\"/><text x=\"386.0\" y=\"94\" font-size=\"13\" font-weight=\"700\" fill=\"#1a1a1a\">5 min</text><text x=\"20\" y=\"138\" font-size=\"13\" fill=\"#1a1a1a\">Retard rapporté (utilisateur)</text><rect x=\"230\" y=\"118\" width=\"300.0\" height=\"28\" rx=\"6\" fill=\"hsl(30,60%,42%)\"/><text x=\"536.0\" y=\"138\" font-size=\"13\" font-weight=\"700\" fill=\"#1a1a1a\">10 min</text></svg>",
+     "alt": "Comparaison des délais de mesure et de blocage, en minutes",
+     "caption": "Délais évoqués dans l'article, en minutes : la mesure d'une minute, l'agrégat de cinq minutes et le retard de dix minutes rapporté par un utilisateur."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "La suite annoncée"
+    },
+    {
+     "type": "paragraph",
+     "text": "Cloudflare compte étendre ces contrôles à des applications entières et aux agents d'IA, en marquant leurs requêtes pour suivre leur consommation en calcul, stockage, bases de données et services d'IA. L'objectif est de fixer des budgets par application et de suspendre une tâche d'agent sans toucher aux autres charges. AWS a récemment introduit des limites de dépenses par projet, et un article cité note qu'un plafond peut lui-même provoquer une panne, surtout si plusieurs produits partagent un compte."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧪",
+       "title": "Développeur indépendant",
+       "text": "Limiter le coût d'un prototype hébergé sur Workers pour qu'une erreur de code ne génère pas une facture imprévue."
+      },
+      {
+       "icon": "🏫",
+       "title": "Association ou petite entreprise",
+       "text": "Fixer un budget mensuel strict pour un service public et être alerté avant d'atteindre le seuil."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Équipe d'exploitation",
+       "text": "Servir de garde-fou contre le déni de portefeuille, en complément de la limitation de débit et de la supervision."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "AWS introduit des limites de dépenses par projet."
+      },
+      {
+       "label": "19 décembre 2026",
+       "text": "Cloudflare présente Spend Management en bêta pour Workers et Durable Objects."
+      },
+      {
+       "label": "À venir",
+       "text": "Extension à d'autres produits, aux applications entières et aux agents d'IA, sans date annoncée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plafond de dépenses répond à une angoisse réelle des petites équipes. Mais avec un blocage asynchrone et un retard de plusieurs minutes, il limite les dégâts plus qu'il ne les empêche : il ne remplace ni la limitation de débit ni les alertes.",
+      "D'ici un à trois ans, on peut s'attendre à des budgets par application et par agent chez la plupart des fournisseurs, puisque les agents d'IA rendent la consommation moins prévisible. Le vrai débat portera sur la conduite à tenir : couper un service pour protéger le budget ou accepter un dépassement pour protéger l'activité."
+     ],
+     "verdict": "Un garde-fou utile, à condition de ne pas le confondre avec une protection instantanée."
+    }
+   ]
+  },
+  {
+   "id": "grafana-agent-observability-ga",
+   "category": "devops",
+   "icon": "📡",
+   "importance": 3,
+   "title": "Grafana Cloud : l'observabilité des agents d'IA devient disponible, avec évaluations, garde-fous et OpenTelemetry",
+   "summary": "Grafana Labs propose en disponibilité générale un suivi des agents d'IA : latence, coûts, qualité, garde-fous avant chaque appel au modèle et expériences de pré-déploiement, sur la base des conventions OpenTelemetry.",
+   "tags": [
+    "Grafana",
+    "observabilité",
+    "agents IA",
+    "OpenTelemetry",
+    "LLM",
+    "CI/CD"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-18",
+   "sources": [
+    {
+     "title": "Grafana Cloud Agent Observability Reaches GA",
+     "url": "https://www.infoq.com/news/2026/12/grafana-ai-agent-observability/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(190,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><rect x=\"215\" y=\"200\" width=\"45\" height=\"80\" rx=\"6\" fill=\"#fff\"/><rect x=\"280\" y=\"150\" width=\"45\" height=\"130\" rx=\"6\" fill=\"#fff\"/><rect x=\"345\" y=\"105\" width=\"45\" height=\"175\" rx=\"6\" fill=\"#fff\"/><path d=\"M215 140 L285 100 L350 70 L420 45\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Surveiller une application classique consiste à suivre des erreurs et des temps de réponse. Avec un agent d'IA, il faut en plus savoir si la réponse était bonne, combien elle a coûté et quel outil l'agent a appelé. Selon InfoQ, Grafana Labs a rendu généralement disponible, dans Grafana Cloud, sa fonction Agent Observability, qui vise ces besoins."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que mesure l'outil"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Latence, erreurs, consommation de jetons et coût, par agent, par modèle et par conversation, avec une répartition possible par équipe, projet ou environnement.",
+      "Détection automatique des versions d'un agent lorsque l'invite système change, afin de comparer qualité, coût et latence entre révisions.",
+      "Cartographie des passages de relais entre services dans les systèmes multi-agents, pour voir quelles étapes en aval ont été touchées quand une sortie échoue à une évaluation."
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Évaluations et expériences"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les évaluations peuvent associer des juges fondés sur des modèles de langage à des contrôles déterministes, comme une expression régulière ou la validation d'un schéma JSON. Des expériences hors ligne sont lancées face à une référence et peuvent servir de barrière de déploiement dans une chaîne d'intégration et de livraison continues."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Des garde-fous sur le chemin de la requête"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les « guards » s'exécutent avant chaque appel au modèle. Ils s'appuient sur des motifs d'expressions régulières et sur la détection de données personnelles pour bloquer ou masquer des informations sensibles avant que le modèle ne les voie, et ils peuvent bloquer des appels d'outils jugés risqués. Le SDK peut aussi masquer les secrets avant l'export."
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté confidentialité, les intégrations d'agents de programmation n'envoient par défaut que des métadonnées ; le partage du contenu complet est facultatif. Un rôle de lecture donne accès aux analyses, aux traces et aux résultats d'évaluation sans montrer le texte des conversations, et chaque pile Grafana Cloud est isolée."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "OpenTelemetry, intégrations et tarification"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'outil accepte les traces conformes aux conventions sémantiques d'OpenTelemetry pour l'IA générative, de sorte que les équipes déjà instrumentées n'ont pas besoin d'un SDK propriétaire. Les métriques arrivent dans Prometheus pour des tableaux de bord et des alertes sur les pics de coût ou les dépassements d'objectifs de latence. Des intégrations existent pour Claude Code, Codex, Cursor, GitHub Copilot et OpenCode."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Mesures facturées",
+       "value": "Générations, jetons des évaluations et garde-fous, métriques et traces standards"
+      },
+      {
+       "label": "Forfaits Free et Pro",
+       "value": "30 000 générations et 25 millions de jetons d'évaluation par mois"
+      },
+      {
+       "label": "Tarifs au-delà",
+       "value": "Non publiés dans l'article ; renvoi à la page de tarification"
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "title": "Prudence",
+     "text": "L'article ne contient ni mesure indépendante ni retour de clients : les gains annoncés sur la détection de régressions et la réduction des coûts restent des affirmations du fournisseur."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le marché est déjà encombré : Datadog, Honeycomb, Dynatrace, Splunk et New Relic proposent des offres comparables, et Elastic a annoncé le rachat de HoneyHive. L'ingestion OpenTelemetry est commune à plusieurs d'entre eux ; c'est la manière d'évaluer qui les distingue."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🤖",
+       "title": "Équipe produit avec un agent de support",
+       "text": "Suivre le coût par conversation et comparer deux versions d'invite avant de déployer la plus coûteuse."
+      },
+      {
+       "icon": "🧾",
+       "title": "Responsable conformité",
+       "text": "Masquer les données personnelles avant leur envoi à un modèle externe et limiter l'accès aux textes des conversations."
+      },
+      {
+       "icon": "⚙️",
+       "title": "Ingénieur de livraison continue",
+       "text": "Utiliser une expérience hors ligne comme condition de passage en production d'un agent modifié."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Plusieurs éditeurs d'observabilité ajoutent le suivi des agents d'IA."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Grafana annonce la disponibilité générale d'Agent Observability."
+      },
+      {
+       "label": "À venir",
+       "text": "Convergence probable sur OpenTelemetry, avec des différences sur l'évaluation de la qualité."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'intérêt principal est de traiter les agents comme des services de production : versionnés, mesurés, bloqués par des garde-fous. S'appuyer sur OpenTelemetry limite aussi le risque de dépendance à un fournisseur.",
+      "Dans un à trois ans, la question sera moins la collecte de traces que la fiabilité des évaluations automatiques : un juge fondé sur un modèle peut se tromper comme l'agent qu'il contrôle. Les tests déterministes resteront précieux pour cette raison."
+     ],
+     "verdict": "Un outil pertinent pour industrialiser les agents, à juger sur pièces avant de croire aux promesses de gains."
+    }
+   ]
+  },
+  {
+   "id": "tanstack-start-1-0",
+   "category": "web",
+   "icon": "🏝️",
+   "importance": 3,
+   "title": "TanStack Start 1.0 : un framework React et Solid aux API explicites et nettement plus rapide en rendu serveur",
+   "summary": "Le framework full-stack de Tanner Linsley atteint sa version stable, exige Vite 8, garde les composants serveur React en option expérimentale et affiche des gains de débit mesurés sur un banc d'essai de l'équipe.",
+   "tags": [
+    "TanStack",
+    "React",
+    "Solid",
+    "Vite",
+    "SSR",
+    "framework"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-17",
+   "sources": [
+    {
+     "title": "TanStack Start 1.0 Ships as Stable, Pitching Explicit APIs and 5.5x SSR Throughput Gains",
+     "url": "https://www.infoq.com/news/2026/12/tanstack-start-v1-stable/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(240,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M270 110 L190 180 L270 250\" stroke=\"#fff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M370 110 L450 180 L370 250\" stroke=\"#fff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M340 95 L300 265\" stroke=\"#fff\" stroke-width=\"16\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Dans le monde des frameworks web, TanStack Start se présente comme l'alternative qui préfère dire où le code s'exécute plutôt que de le deviner. Selon InfoQ, ce framework full-stack pour React et Solid a atteint une version 1.0 stable, annoncée le 13 octobre 2026 par son créateur Tanner Linsley. La première ligne stable est @tanstack/react-start 1.169."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les caractéristiques de la version stable"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet est sous licence MIT et construit sur TanStack Router. Avec Vite, il exige Vite 8 ; Rsbuild est aussi pris en charge. Il repose sur des API explicites : les développeurs indiquent l'endroit où le code tourne, au lieu de s'en remettre à des conventions de nommage de fichiers ou à de la magie à la compilation."
+    },
+    {
+     "type": "list",
+     "items": [
+      "createIsomorphicFn permet de définir, en un seul appel, deux implémentations, serveur et client ; la branche inutile est retirée de chaque paquet.",
+      "Les fonctions serveur disposent de validateurs typés et de types inférés.",
+      "Le rendu peut être réglé route par route grâce au rendu serveur sélectif."
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Changements incompatibles depuis la préversion"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Le paquet @tanstack/nitro-v2-vite-plugin disparaît : il faut utiliser nitro() depuis nitro/vite.",
+      "useSession est retiré ; l'article suggère une bibliothèque dédiée comme iron-session.",
+      ".inputValidator() devient .validator() sur les fonctions serveur et les intergiciels."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un guide de migration officiel détaille ces points."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les composants serveur restent expérimentaux"
+    },
+    {
+     "type": "paragraph",
+     "text": "La prise en charge des composants serveur React (RSC) reste facultative et expérimentale. Tanner Linsley a décrit cette fonctionnalité comme une case que l'équipe devait cocher pour être prise au sérieux comme framework React. Le site tanstack.com a d'ailleurs cessé de les utiliser, car ils rendaient le code plus difficile à comprendre, pour les développeurs comme pour les modèles d'IA."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Des performances à relativiser"
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 128\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"128\" rx=\"16\" fill=\"#f4f6f8\"/><text x=\"20\" y=\"50\" font-size=\"13\" fill=\"#1a1a1a\">Avant (req/s)</text><rect x=\"230\" y=\"30\" width=\"54.34874840899448\" height=\"28\" rx=\"6\" fill=\"hsl(210,60%,42%)\"/><text x=\"290.3487484089945\" y=\"50\" font-size=\"13\" font-weight=\"700\" fill=\"#1a1a1a\">427 req/s</text><text x=\"20\" y=\"94\" font-size=\"13\" fill=\"#1a1a1a\">Après (req/s)</text><rect x=\"230\" y=\"74\" width=\"300.0\" height=\"28\" rx=\"6\" fill=\"hsl(210,60%,42%)\"/><text x=\"536.0\" y=\"94\" font-size=\"13\" font-weight=\"700\" fill=\"#1a1a1a\">2357 req/s</text></svg>",
+     "alt": "Débit de rendu serveur avant et après optimisation sur le banc links-100",
+     "caption": "Débit en requêtes par seconde sur le banc d'essai « links-100 » de l'équipe, publié en mars : de 427 à 2 357."
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur le banc « links-100 » publié en mars par l'équipe, le débit de rendu serveur passe de 427 à 2 357 requêtes par seconde, soit un facteur de 5,5, et la latence moyenne chute de 424 à 43 ms. Un test indépendant de Platformatic place Start 25 % devant React Router en débit, avec 35 % de latence en moins, et note que Next.js peinait à 1 000 requêtes par seconde. L'article souligne que les équipes de TanStack et de Next.js ont utilisé des flamegraphs partagés pour corriger des goulots d'étranglement."
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces chiffres proviennent de bancs d'essai précis ; ils ne prédisent pas les performances d'une application réelle, dominée par ses appels de données."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Positionnement face à la concurrence"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après la page de comparaison du projet avec Next.js 16.3, Start convient aux équipes qui veulent une navigation, des paramètres de recherche et des chargeurs typés. Next.js reste plus adapté à son modèle de composants serveur et à ses outils intégrés pour les images, les polices et les métadonnées. Un débat sur Hacker News se demandait si le choix d'un framework compte encore quand une grande part du code frontal est générée par IA ; un intervenant jugeait au contraire que la connaissance du framework reste nécessaire pour relire ce code."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧭",
+       "title": "Application riche en filtres",
+       "text": "Profiter du typage des paramètres de recherche et des chargeurs pour un tableau de bord où l'URL décrit l'état de la page."
+      },
+      {
+       "icon": "🔄",
+       "title": "Équipe en préversion",
+       "text": "Planifier la migration : remplacer le plugin Nitro, retirer useSession, renommer les validateurs."
+      },
+      {
+       "icon": "⚖️",
+       "title": "Équipe qui compare",
+       "text": "Mesurer sur son propre cas d'usage, plutôt que sur un banc d'essai, avant de quitter un framework installé."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mars 2026",
+       "text": "Publication du banc d'essai « links-100 »."
+      },
+      {
+       "label": "13 octobre 2026",
+       "text": "Annonce de la version 1.0 stable."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Couverture de la version par InfoQ."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le pari de l'explicite est cohérent à l'heure du code généré : ce qui est écrit noir sur blanc se relit mieux qu'un comportement implicite. Le recul du projet sur les composants serveur est aussi un signe de lucidité.",
+      "Les prochaines années diront si ce positionnement suffit face à des frameworks portés par de grandes plateformes. L'écosystème TanStack, déjà populaire pour la gestion de requêtes, constitue un atout réel."
+     ],
+     "verdict": "Une version stable crédible, à tester sur ses propres charges plutôt que sur des chiffres de banc d'essai."
+    }
+   ]
+  },
+  {
+   "id": "flame-encodeur-mp3-podcasts",
+   "category": "dev",
+   "icon": "🎙️",
+   "importance": 3,
+   "title": "FLAME : Marco Arment publie une version modifiée de LAME pour des podcasts MP3 plus légers à qualité égale",
+   "summary": "Le projet libre FLAME ajuste l'encodeur MP3 LAME pour les débits de 64 à 128 kbit/s. D'après son auteur, 80 kbit/s y équivaudraient à environ 105 kbit/s en LAME standard, et l'IA a écrit les modifications.",
+   "tags": [
+    "MP3",
+    "LAME",
+    "podcasts",
+    "audio",
+    "encodage",
+    "logiciel libre"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-19",
+   "sources": [
+    {
+     "title": "FLAME : Forecast's Modified LAME MP3 Encoder",
+     "url": "https://github.com/marcoarment/flame",
+     "publisher": "GitHub"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><path d=\"M150 180 q40 -110 80 0 t80 0 t80 0 t80 0\" stroke=\"#fff\" stroke-width=\"18\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M150 235 q40 -70 80 0 t80 0 t80 0 t80 0\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\" opacity=\".55\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le format MP3 date des années 1990, mais il reste le plus compatible pour les podcasts. Le dépôt FLAME, publié sur GitHub par Marco Arment, propose un ensemble de modifications de l'encodeur LAME pour Forecast, son outil de production de podcasts. Les fichiers produits restent des MP3 à débit constant ordinaires, lisibles par n'importe quel lecteur. Le dépôt précise que l'IA a écrit les modifications et la plupart de la documentation."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "L'objectif : de la qualité à bas débit"
+    },
+    {
+     "type": "paragraph",
+     "text": "La page indique que la plupart des grands podcasts sont encodés à 128 kbit/s. FLAME vise à égaler cette qualité à 96 kbit/s, et son auteur estime que beaucoup d'auditeurs ne remarqueraient pas de différence à 80 kbit/s. L'encodeur est aussi, selon le dépôt, plus rapide que LAME dans certains réglages."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui change dans LAME"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Réglages par défaut du mode à débit constant (CBR) pour les fréquences de coupure, le masquage, la détection des transitoires, le stéréo joint, la mise en forme du bruit et le réservoir de bits.",
+      "Optimisation débit-distorsion : le quantificateur estime le coût en bits et l'erreur audible de chaque choix de codage.",
+      "Anticipation sur 48 trames par programmation dynamique, pour économiser des bits sur les passages faciles au profit des passages difficiles.",
+      "Coûts de Huffman exacts, une pondération perceptuelle qui tient compte de la tonalité et du masquage, et un traitement dédié aux attaques et aux sons de type cymbale.",
+      "Accélération ARM par instructions NEON, avec le même code vectoriel compilé en SSE sur les processeurs Intel."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Deux techniques sont désactivées par défaut après des essais : le partage des facteurs d'échelle (scfsi) peut causer des salves sonores après une recherche dans FFmpeg et Chrome, et les blocs mixtes longs et courts provoquent des salves à pleine échelle dans le décodeur de Chrome. Un modèle neuronal convolutif est fourni mais désactivé dans le préréglage partagé."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Résultats annoncés"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le banc d'essai porte sur 271 extraits et 3 958 encodages, en parole, en musique et en parole sur musique. L'auteur parle d'estimations objectives et précise que la collection inclut du matériel utilisé pendant le développement : les chiffres doivent donc être lus avec prudence."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "ViSQOL à 64 kbit/s",
+       "value": "FLAME 4,238 contre LAME 2,863"
+      },
+      {
+       "label": "ViSQOL à 80 kbit/s",
+       "value": "FLAME 4,381 contre LAME 3,561"
+      },
+      {
+       "label": "Équivalence estimée",
+       "value": "64 kbit/s en FLAME ≈ 87 kbit/s en LAME ; 80 kbit/s ≈ 105 kbit/s"
+      },
+      {
+       "label": "Vitesse à 64 kbit/s (stéréo, Apple M6)",
+       "value": "213 fois le temps réel contre 187 pour LAME"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "À 48 kbit/s en mono, LAME standard est légèrement plus rapide que FLAME. Les modes à débit variable (VBR) et à débit moyen (ABR) ne sont pas modifiés."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Utilisation et licence"
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans Forecast, FLAME est déjà l'encodeur intégré. En ligne de commande, la commande lame --cbr -b 64 entree.wav sortie.mp3 l'active ; dans la bibliothèque, il est activé par défaut pour le CBR, et un paramètre « enabled » à 0 rétablit les réglages de LAME. Le code s'appuie sur LAME 4.1 bêta 1 (révision SVN 7153) et un fichier CHANGES.patch s'applique à un dépôt propre. L'ensemble est publié sous licence GNU LGPL version 2 ou ultérieure."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎧",
+       "title": "Producteur de podcast",
+       "text": "Réduire le poids des épisodes de parole à 80 ou 96 kbit/s, ce qui économise de la bande passante d'hébergement."
+      },
+      {
+       "icon": "📱",
+       "title": "Auditeur en mobilité",
+       "text": "Télécharger plus d'épisodes avec un forfait de données limité, à qualité subjective comparable."
+      },
+      {
+       "icon": "🛠️",
+       "title": "Développeur audio",
+       "text": "Étudier le patch pour comprendre l'optimisation débit-distorsion dans un encodeur de référence."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Années 1990",
+       "text": "Normalisation du MP3 et naissance de LAME."
+      },
+      {
+       "label": "2026",
+       "text": "Publication de FLAME sur GitHub, fondé sur LAME 4.1 bêta 1."
+      },
+      {
+       "label": "À venir",
+       "text": "Évaluation indépendante des gains, les chiffres actuels venant de l'auteur."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Voir un encodeur vieux de trente ans gagner autant à bas débit est stimulant, même si les chiffres sont à confirmer. L'aveu que l'IA a écrit les modifications est un point notable : la relecture et les tests par un humain deviennent le vrai travail.",
+      "Dans un à trois ans, des outils comparables pourraient moderniser d'autres composants anciens. Reste à vérifier la compatibilité sur de nombreux décodeurs, d'où la prudence de l'auteur."
+     ],
+     "verdict": "Une amélioration prometteuse et ouverte, dont les gains doivent être validés par des écoutes indépendantes."
+    }
+   ]
+  },
+  {
+   "id": "lm100-tapis-navajo-regulateur",
+   "category": "electronique",
+   "icon": "🧶",
+   "importance": 3,
+   "title": "LM100 : une tisserande diné reproduit en tapis le premier régulateur de tension intégré",
+   "summary": "Le blog righto.com présente un tapis de Marilou Schultz qui reproduit la puce LM100 de National Semiconductor, un régulateur de 1967 de Robert Widlar. L'œuvre rappelle aussi le rôle des ouvrières navajo dans les débuts des semi-conducteurs.",
+   "tags": [
+    "LM100",
+    "Robert Widlar",
+    "Marilou Schultz",
+    "régulateur de tension",
+    "histoire de l'électronique",
+    "tissage"
+   ],
+   "publishedAt": "2026-12-20T04:06:43+01:00",
+   "sourceDate": "2026-12-19",
+   "sources": [
+    {
+     "title": "Brilliant computer chip Diné weaving",
+     "url": "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html",
+     "publisher": "righto.com"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,44%)\"/><stop offset=\"1\" stop-color=\"hsl(60,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"570\" cy=\"55\" r=\"95\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"60\" cy=\"325\" r=\"115\" fill=\"#fff\" opacity=\".07\"/><rect x=\"245\" y=\"105\" width=\"150\" height=\"150\" rx=\"16\" fill=\"#fff\"/><rect x=\"285\" y=\"145\" width=\"70\" height=\"70\" rx=\"8\" fill=\"hsl(30,60%,32%)\"/><g stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><path d=\"M270 80v25M320 80v25M370 80v25M270 255v25M320 255v25M370 255v25M220 130h25M220 180h25M220 230h25M395 130h25M395 180h25M395 230h25\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un circuit intégré peut ressembler à une œuvre d'art, et certains artistes le prennent au pied de la lettre. Le blog righto.com consacre un article à un tapis tissé qui reproduit une puce analogique mythique : le LM100, régulateur de tension annoncé en 1967 par National Semiconductor. D'après l'article, il s'agit du premier régulateur de tension sur une seule puce, doté de 12 transistors."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "La puce : un régulateur signé Robert Widlar"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article attribue la conception du LM100 à Robert Widlar, figure de la conception analogique intégrée, auteur aussi de la référence de tension « bandgap » en 1971. Les LM100, LM200 et LM300 sont la même puce, certifiée pour trois plages de température : de −55 à 125 °C pour le militaire, de −25 à 85 °C pour l'industriel et de 0 à 70 °C pour le commercial."
+    },
+    {
+     "type": "paragraph",
+     "text": "Son fonctionnement est élégant. Une diode Zener produit une référence de 6,3 V, qu'un diviseur ramène à 1,7 V. Une paire différentielle compare cette référence à la tension de sortie, et le transistor de puissance Q12 corrige l'écart. La puce ne compte qu'un transistor PNP, de type latéral. La puce de silicium mesure 38 millièmes de pouce de côté."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Puce",
+       "value": "LM100, National Semiconductor, 1967"
+      },
+      {
+       "label": "Transistors",
+       "value": "12"
+      },
+      {
+       "label": "Référence interne",
+       "value": "Zener de 6,3 V, ramenée à 1,7 V"
+      },
+      {
+       "label": "Tapis",
+       "value": "41¾ × 38 pouces, agrandissement d'environ 1 000 fois"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le tapis de Marilou Schultz"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'œuvre s'intitule Brilliant Computer Chip Diné Weaving. Marilou Schultz, tisserande diné (navajo) de la quatrième génération, a grandi dans une réserve de l'Arizona et enseigné les mathématiques au Nouveau-Mexique pendant environ 48 ans. Elle a utilisé un métier vertical traditionnel, de la laine de mouton filée en un seul fil et des colorants à l'aniline, par contraste avec les teintures naturelles de ses autres créations. Il lui a fallu quelques mois, avec des techniques de tissage en coin, de contour en relief et d'entrelacement, et du gris aux croisements des lignes noires et blanches. Elle est représentée par la galerie Jessica Silverman, à San Francisco."
+    },
+    {
+     "type": "paragraph",
+     "text": "Elle avait déjà réalisé en 1994 « Replica of a Chip », commandée par Intel, qui représente le Pentium et ses 3,3 millions de transistors. Cette pièce montre seulement des blocs fonctionnels, alors que le tapis du LM100 détaille les composants un à un. Le Pentium est exposé au San Jose Museum of Art, dans l'exposition « Motherboards », jusqu'au 10 janvier 2027."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une histoire industrielle liée aux Navajo"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article rappelle que des femmes navajo ont assemblé les premiers semi-conducteurs : une photographie de 1966 montre des ouvrières en train de souder des fils à l'usine Fairchild de Shiprock, au Nouveau-Mexique, qui employait environ 1 200 Navajo, ouvriers et encadrants. Il corrige aussi une idée répandue : le µA723 n'était pas le premier régulateur intégré, puisqu'il a été annoncé en 1968, un an après le LM100."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎓",
+       "title": "Enseignant en électronique",
+       "text": "Utiliser le tapis pour montrer qu'un schéma de circuit intégré se lit comme un plan : référence, comparateur, transistor de puissance."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Musée ou médiathèque",
+       "text": "Rapprocher artisanat et industrie dans une exposition sur l'histoire du silicium."
+      },
+      {
+       "icon": "🔧",
+       "title": "Concepteur de cartes",
+       "text": "Étudier le LM100 pour comprendre comment une référence de tension et un amplificateur d'erreur forment un régulateur."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "1966",
+       "text": "Des ouvrières navajo assemblent des puces à Shiprock chez Fairchild."
+      },
+      {
+       "label": "1967",
+       "text": "Annonce du LM100 par National Semiconductor."
+      },
+      {
+       "label": "1968",
+       "text": "Annonce du µA723."
+      },
+      {
+       "label": "1994",
+       "text": "Marilou Schultz tisse « Replica of a Chip » pour Intel."
+      },
+      {
+       "label": "10 janvier 2027",
+       "text": "Fin de l'exposition « Motherboards » à San Jose."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le tapis fait ce que beaucoup de pédagogues cherchent : rendre lisible un objet minuscule et abstrait. L'agrandissement mille fois supérieur permet de suivre les composants à l'œil nu, et le choix d'un régulateur, circuit analogique emblématique, est judicieux.",
+      "La portée est aussi historique. En rappelant que les mains qui assemblaient les premières puces étaient en grande partie navajo, l'œuvre corrige un récit centré sur les ingénieurs. On peut espérer que d'autres musées s'y intéressent."
+     ],
+     "verdict": "Une rencontre rare entre tissage traditionnel et histoire de la microélectronique, qui éclaire les deux."
+    }
+   ]
+  }
+ ]
+}
