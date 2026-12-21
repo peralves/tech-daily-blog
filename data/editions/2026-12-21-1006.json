@@ -1,0 +1,872 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-21",
+ "generatedAt": "2026-12-21T10:06:40+01:00",
+ "title": "Tech : failles LiteLLM et Oracle, Gemini Helium, Muse Glimmer 1.5 et Sysmon en Rust",
+ "summary": "Cette édition retient cinq avis de sécurité sur la passerelle LiteLLM, la faille Oracle24Shell d'Oracle Database, deux nouveaux modèles d'IA (Gemini Helium et Muse Glimmer 1.5) et la réécriture de Sysmon en Rust.",
+ "highlights": [
+  "LiteLLM : cinq avis, dont deux notés 9,9 et 9,8, menacent les clés d'API des fournisseurs.",
+  "Oracle24Shell : une faille de 2002 (CVE-2026-127507) permet une exécution de commandes sans compte.",
+  "Gemini Helium : Google promet plus de 40 % de jetons de sortie en moins qu'Hydrogen, au même prix.",
+  "Muse Glimmer 1.5 : un modèle de 30 milliards de paramètres sous Apache 2.0 pour tourner en local.",
+  "Sysmon 15.3 : le cœur de l'outil passe en Rust."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "litellm-proxy-cinq-avis-securite-cles-api",
+   "category": "cybersecurite",
+   "icon": "🔑",
+   "importance": 5,
+   "publishedAt": "2026-12-21T10:06:40+01:00",
+   "title": "LiteLLM : cinq avis de sécurité visent la passerelle d'IA, jusqu'au vol des clés des fournisseurs de modèles",
+   "summary": "Cinq avis publiés le 18 décembre 2026 décrivent des failles du proxy open source LiteLLM, dont deux notées 9,9 et 9,8. Un simple jeton virtuel peut suffire à dérober les clés d'API des fournisseurs et à prendre le contrôle du proxy.",
+   "tags": [
+    "LiteLLM",
+    "passerelle IA",
+    "clés d'API",
+    "escalade de privilèges",
+    "MCP"
+   ],
+   "sourceDate": "2026-12-18",
+   "readingMinutes": 6,
+   "sources": [
+    {
+     "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+     "url": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEidM1EXEroggAfv5qoMRqakyPzZAs6SxlWH9R90GIgFJ76QtEuDE_d0N96THDM7BLcrSyidjVPPPLiRNY2BQXStmzeoKrbQD1gh71tNihQRCXDhtqfRDNVAVCllcTRoZwxO33IR1TDr42PbAsgjoY6mQF8fHZAgWTMxAbgOINNW-Z-Je6o8nyV0UeWHMLw/s1600/litellm.jpg",
+    "alt": "Visuel illustrant les failles du proxy LiteLLM",
+    "credit": "thehackernews.com"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"300\" r=\"120\" fill=\"#fff\" fill-opacity=\".06\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><rect x=\"200\" y=\"120\" width=\"240\" height=\"120\" rx=\"16\" fill=\"#fff\" fill-opacity=\".92\"/><circle cx=\"260\" cy=\"180\" r=\"22\" fill=\"hsl(175,60%,35%)\"/><circle cx=\"320\" cy=\"180\" r=\"22\" fill=\"hsl(175,60%,35%)\"/><circle cx=\"380\" cy=\"180\" r=\"22\" fill=\"hsl(175,60%,35%)\"/><path d=\"M320 120 V70 M250 70 H390\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M320 240 V290 M270 290 H370\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"250\" cy=\"70\" r=\"12\" fill=\"#fff\"/><circle cx=\"390\" cy=\"70\" r=\"12\" fill=\"#fff\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Dans beaucoup d'entreprises, LiteLLM joue le rôle de guichet unique entre les applications et les fournisseurs de modèles d'IA : le proxy distribue des clés virtuelles aux équipes, applique des budgets et des garde-fous, puis relaie les requêtes vers OpenAI, Anthropic, Google ou des modèles auto-hébergés. C'est précisément ce qui rend cinq avis de sécurité, publiés le **18 décembre 2026**, particulièrement sensibles : le proxy concentre les clés d'API les plus précieuses de l'organisation."
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon The Hacker News, aucune de ces failles ne porte d'identifiant CVE. Elles sont référencées par des avis GitHub (GHSA), avec des notes allant de 7,5 à 9,9 sur 10. Le premier avis permet à n'importe quel détenteur d'une clé virtuelle, même limitée à un seul modèle, de rediriger une requête vers une adresse choisie et de récupérer ainsi la clé du fournisseur ainsi que les variables d'environnement du proxy, clé maîtresse comprise."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les cinq avis en un coup d'œil"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Avis",
+      "Note",
+      "Effet"
+     ],
+     "rows": [
+      [
+       "GHSA-6g5v-v6mm-qqfv",
+       "9,9",
+       "Fuite de la clé du fournisseur et de la clé maîtresse par redirection d'une requête"
+      ],
+      [
+       "GHSA-w3rf-r5cc-8jcg",
+       "8,8",
+       "Altération d'une requête en base, création d'un administrateur, puis exécution de commandes"
+      ],
+      [
+       "GHSA-pr9m-xfj5-j534",
+       "critique",
+       "Même point d'injection atteint par une requête ayant échoué à l'authentification"
+      ],
+      [
+       "GHSA-9wxp-g93x-vmcv",
+       "8,2",
+       "Falsification des dépenses enregistrées, pouvant bloquer toutes les clés"
+      ],
+      [
+       "GHSA-p8hg-wgxh-3m7x",
+       "7,5",
+       "Requêtes côté serveur vers des services internes via la découverte OAuth des serveurs MCP"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le deuxième avis est le plus instructif. Des champs non vérifiés, écrits dans les journaux de dépense, permettent de modifier une requête SQL et de créer un utilisateur `proxy_admin`. Ce nouvel administrateur peut ensuite ajouter un garde-fou de type `custom_code`, dont le bac à sable peut être contourné pour exécuter des commandes dans le processus du proxy. Les prérequis sont une clé valide, une base de données et la journalisation par défaut. L'article indique que, sur les anciennes versions, la même étape d'injection pouvait être atteinte sans aucune clé."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"hsl(175,40%,95%)\" stroke=\"hsl(175,30%,75%)\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"hsl(175,50%,22%)\">Chaîne d'escalade (avis à 8,8)</text><rect x=\"18\" y=\"60\" width=\"136\" height=\"110\" rx=\"10\" fill=\"hsl(175,55%,90%)\" stroke=\"hsl(175,50%,40%)\" stroke-width=\"1.5\"/><text x=\"86\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,20%)\">1. Clé virtuelle</text><text x=\"86\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"hsl(175,40%,20%)\">valide, même limitée</text><path d=\"M156 115 H172\" stroke=\"hsl(175,50%,30%)\" stroke-width=\"3\"/><rect x=\"174\" y=\"60\" width=\"136\" height=\"110\" rx=\"10\" fill=\"hsl(175,55%,90%)\" stroke=\"hsl(175,50%,40%)\" stroke-width=\"1.5\"/><text x=\"242\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,20%)\">2. Champs non vérifiés</text><text x=\"242\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"hsl(175,40%,20%)\">journaux de dépense</text><path d=\"M312 115 H328\" stroke=\"hsl(175,50%,30%)\" stroke-width=\"3\"/><rect x=\"330\" y=\"60\" width=\"136\" height=\"110\" rx=\"10\" fill=\"hsl(175,55%,90%)\" stroke=\"hsl(175,50%,40%)\" stroke-width=\"1.5\"/><text x=\"398\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,20%)\">3. Compte proxy_admin</text><text x=\"398\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"hsl(175,40%,20%)\">créé via la base</text><path d=\"M468 115 H484\" stroke=\"hsl(175,50%,30%)\" stroke-width=\"3\"/><rect x=\"486\" y=\"60\" width=\"136\" height=\"110\" rx=\"10\" fill=\"hsl(175,55%,90%)\" stroke=\"hsl(175,50%,40%)\" stroke-width=\"1.5\"/><text x=\"554\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"hsl(175,60%,20%)\">4. Garde-fou custom_code</text><text x=\"554\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"hsl(175,40%,20%)\">sortie du bac à sable</text><text x=\"320\" y=\"200\" text-anchor=\"middle\" font-size=\"12\" fill=\"hsl(175,40%,20%)\">Résultat : exécution de commandes dans le processus du proxy</text></svg>",
+     "alt": "Quatre étapes enchaînées : clé virtuelle, champs non vérifiés, compte administrateur, garde-fou custom_code",
+     "caption": "Chaîne d'escalade décrite par l'avis GHSA-w3rf-r5cc-8jcg, d'après The Hacker News."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Versions et mesures de contournement"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les versions publiques corrigées sont **1.108.33, 1.112.9, 1.113.7 et 1.114.1**. Attention : la version 1.114.0 se situe dans la plage affectée, et la mettre en place ne suffit donc pas. Les versions 1.108.21 et 1.111.1 n'avaient fermé que la voie sans clé ; les quatre autres avis les concernent encore. Les images privées d'entreprise 1.108.23-lts-enterprise.1 et 1.112.1-enterprise.1, ou ultérieures, contiennent déjà les correctifs."
+    },
+    {
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "Refuser en amont, sur un reverse proxy ou un répartiteur de charge, les requêtes dont le type de média `Content-Type` n'est pas en minuscules (parade pour le premier avis).",
+      "Activer `disable_spend_logs` et `disable_error_logs`, et éviter le garde-fou `custom_code` (parade pour la chaîne d'escalade ; la désactivation des journaux d'erreurs ferme aussi la falsification des dépenses, au prix de la perte de trace des requêtes échouées).",
+      "Déclarer explicitement les points d'accès de chaque serveur MCP OAuth plutôt que de s'appuyer sur la découverte, et retirer les serveurs que l'on n'exploite pas ou auxquels on ne fait pas confiance."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les avis ne disent pas si ces failles ont été exploitées, ni si la mise à jour supprime un accès déjà obtenu, par exemple un compte administrateur créé auparavant. Vero Security a publié une preuve de concept pour la faille notée 9,9, signalée aux mainteneurs le 7 octobre, mais l'article ne rapporte aucune attaque réelle. Les découvertes sont attribuées à plusieurs chercheurs, dont l'un avec l'aide de Claude, d'Anthropic. L'article rappelle en outre qu'une injection SQL critique de LiteLLM, la CVE-2026-42208, avait été exploitée environ 36 heures après sa divulgation en avril : ce précédent invite à ne pas attendre."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Équipe plateforme",
+       "text": "Une équipe qui distribue des clés LiteLLM à vingt applications vérifie sa version, applique la mise à jour 1.114.1 ou la branche équivalente, puis fait pivoter la clé maîtresse et les clés des fournisseurs par précaution."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de sécurité",
+       "text": "En cas de doute, elle examine les journaux en périphérie et les journaux de dépense, notamment les champs `api_base` et `call_type`, à la recherche d'entrées inattendues."
+      },
+      {
+       "icon": "🧩",
+       "title": "Projet avec serveurs MCP",
+       "text": "Une équipe qui branche des serveurs MCP OAuth sur son proxy fige leurs points d'accès dans la configuration et supprime les serveurs tiers non maîtrisés."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril 2026",
+       "text": "Une injection SQL critique de LiteLLM (CVE-2026-42208) est exploitée environ 36 heures après sa divulgation."
+      },
+      {
+       "label": "7 octobre 2026",
+       "text": "Vero Security signale la faille la plus grave aux mainteneurs."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Publication des cinq avis et des versions corrigées."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Les avis ne précisent pas d'éventuelle exploitation ; la vigilance sur les journaux reste de mise."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ces avis illustrent un problème structurel : une passerelle d'IA est un coffre-fort de clés qui accepte du trafic venu de nombreuses applications. Tout défaut d'isolement entre clés virtuelles transforme alors le moindre jeton, souvent confié à des équipes de développement, en passe-partout. Le fait que des chercheurs, assistés d'outils d'IA, découvrent ces chaînes de failles accélère le rythme des divulgations.",
+      "Dans un à trois ans, on peut s'attendre à ce que les passerelles d'IA soient traitées comme des composants d'infrastructure critiques : segmentation réseau, rotation automatique des clés et audits réguliers. C'est une projection, non un fait."
+     ],
+     "verdict": "Mettre à jour vers une version corrigée, puis faire pivoter les secrets : l'un sans l'autre ne suffit pas."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Versions publiques corrigées : 1.108.33, 1.112.9, 1.113.7, 1.114.1 (la 1.114.0 reste affectée). Après la mise à jour, faire pivoter la clé maîtresse et les clés des fournisseurs si un doute existe."
+    }
+   ]
+  },
+  {
+   "id": "oracle24shell-cve-2026-127507-oracle-database",
+   "category": "cybersecurite",
+   "icon": "🗄️",
+   "importance": 4,
+   "publishedAt": "2026-12-21T10:06:40+01:00",
+   "title": "Oracle24Shell : une faille vieille de 24 ans permet de prendre le contrôle d'Oracle Database sans compte",
+   "summary": "La faille CVE-2026-127507, notée 9,8, réside dans le composant XML DB d'Oracle Database et date de 2002. Corrigée le 15 décembre 2026, elle permet une exécution de commandes à distance sans authentification.",
+   "tags": [
+    "Oracle Database",
+    "CVE-2026-127507",
+    "XML DB",
+    "Theori",
+    "exécution de code"
+   ],
+   "sourceDate": "2026-12-17",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "Oracle24Shell : une faille vieille de 24 ans permet de prendre le contrôle des serveurs Oracle Database",
+     "url": "https://www.it-connect.tech/oracle24shell-24-year-old-flaw-lets-attackers-take-over-oracle-database-servers/",
+     "publisher": "IT-Connect"
+    }
+   ],
+   "cover": {
+    "url": "https://www.it-connect.tech/wp-content/uploads/2026/12/faille-oracle24shell-cve-2026-127507.jpg",
+    "alt": "Visuel illustrant la faille Oracle24Shell",
+    "credit": "it-connect.tech"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"300\" r=\"120\" fill=\"#fff\" fill-opacity=\".06\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><ellipse cx=\"320\" cy=\"110\" rx=\"110\" ry=\"36\" fill=\"#fff\" fill-opacity=\".95\"/><path d=\"M210 110 V230 C210 252 260 268 320 268 C380 268 430 252 430 230 V110\" fill=\"#fff\" fill-opacity=\".85\"/><path d=\"M210 170 C210 192 260 208 320 208 C380 208 430 192 430 170\" fill=\"none\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"8\"/><path d=\"M455 80 L490 140 H465 L480 200 L430 125 H455 Z\" fill=\"#ffd34d\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les administrateurs de bases Oracle ont une raison de plus de consulter le bulletin de décembre. Baptisée **Oracle24Shell** et référencée **CVE-2026-127507**, une vulnérabilité notée **9,8 sur 10** permet, d'après IT-Connect, de prendre la main sur un serveur Oracle Database à distance, sans compte ni action d'un utilisateur. Le code fautif remonte à Oracle Database 9.2.0.1, publié en 2002, d'où le surnom de la faille."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un entier trop petit pour une valeur négative"
+    },
+    {
+     "type": "paragraph",
+     "text": "La faille se situe dans XML DB (XDB), le composant qui analyse l'en-tête HTTP `Authorization` avant même de vérifier les identifiants. Lorsque le nom d'utilisateur est vide, la longueur calculée vaut -1. Stockée dans un entier non signé de 16 bits, cette valeur devient **65 535**, et le programme écrit alors un octet nul au-delà de la zone mémoire allouée. La société Xint, liée à Theori, a transformé cette écriture hors limites en exécution de commandes sur Oracle Database Free 23.26.3 sous Linux, au point d'ouvrir un interpréteur distant avec le compte système `oracle`."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-127507 (CVSS 9,8)"
+      },
+      {
+       "label": "Prérequis",
+       "value": "Accès réseau au listener Oracle Net (TCP 1521) et au service XDB, nommé par défaut <base>XDB (FREEXDB sur la version Free)"
+      },
+      {
+       "label": "Authentification",
+       "value": "Aucun compte de base de données nécessaire"
+      },
+      {
+       "label": "Correctif",
+       "value": "Mise à jour de sécurité d'Oracle du 15 décembre 2026"
+      },
+      {
+       "label": "Découverte",
+       "value": "Taisic Yun (Theori), signalée à Oracle le 28 octobre 2026 via la Zero Day Initiative"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Versions concernées"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Branche",
+      "Versions touchées (selon Oracle)"
+     ],
+     "rows": [
+      [
+       "Oracle Database 19c",
+       "19.3 à 19.32"
+      ],
+      [
+       "Oracle Database 21c",
+       "21.3 à 21.24"
+      ],
+      [
+       "Oracle Database 23ai / 26ai",
+       "23.4.0 à 23.26.3"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le bulletin d'Oracle ne liste que les versions encore prises en charge. Comme le code vulnérable date de la version 9.2.0.1, les versions plus anciennes sont probablement concernées elles aussi, sans correctif disponible : la seule issue est alors la migration. Oracle désigne HTTPS comme vecteur d'attaque, alors que la démonstration de Xint passait par le listener configuré avec `(PRESENTATION=HTTP)`."
+    },
+    {
+     "type": "paragraph",
+     "text": "Au 17 décembre 2026, aucune exploitation n'avait été signalée et la faille ne figurait pas au catalogue KEV de la CISA. Plusieurs dépôts GitHub proposant un code d'exploitation potentiel sont toutefois apparus, ce qui réduit la marge de temps. Il faut aussi appliquer le même correctif pour la faille voisine **CVE-2026-127506** (9,9), dans Oracle Text, qui exige en revanche le privilège `CREATE SESSION` ; Oracle y inclut les versions 19.33 et 23.26.4."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏦",
+       "title": "Base critique en production",
+       "text": "Une équipe applique la mise à jour de décembre en priorité sur les bases dont le port 1521 est joignable depuis plusieurs réseaux internes."
+      },
+      {
+       "icon": "🧱",
+       "title": "Cloisonnement réseau",
+       "text": "Un exploitant restreint l'accès au listener aux seuls serveurs d'applications, ce qui réduit la surface d'attaque en attendant la mise à jour."
+      },
+      {
+       "icon": "📦",
+       "title": "Versions anciennes",
+       "text": "Une entreprise qui exploite encore une version non prise en charge planifie sa migration, faute de correctif."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2002",
+       "text": "Le code vulnérable apparaît avec Oracle Database 9.2.0.1."
+      },
+      {
+       "label": "28 octobre 2026",
+       "text": "La faille est signalée à Oracle."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Oracle publie le correctif."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Des codes d'exploitation potentiels circulent ; aucune attaque n'était signalée au 17 décembre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire rappelle qu'un composant ancien, rarement revisité, peut cacher un défaut élémentaire de gestion des entiers : la classe de bogue est connue depuis des décennies. Le risque réel dépend moins du score que de l'exposition du listener : une base correctement cloisonnée est beaucoup plus difficile à atteindre.",
+      "À un horizon d'un à trois ans, la recherche de failles assistée par des outils d'automatisation devrait continuer d'exhumer ce type de défaut dans du code hérité. Cette évolution reste une hypothèse de notre part."
+     ],
+     "verdict": "Corriger vite, et ne jamais laisser le port d'une base accessible au-delà de ce qui est nécessaire."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Appliquer la mise à jour Oracle de décembre 2026 (CVE-2026-127507 et CVE-2026-127506) et limiter l'accès réseau au listener 1521."
+    }
+   ]
+  },
+  {
+   "id": "gemini-helium-remplace-hydrogen",
+   "category": "ia",
+   "icon": "⚡",
+   "importance": 5,
+   "publishedAt": "2026-12-21T10:06:40+01:00",
+   "title": "Gemini Helium : Google remplace Hydrogen par un modèle plus rapide et moins gourmand en jetons, au même prix",
+   "summary": "Annoncé le 18 décembre 2026, Gemini Helium vise les tâches à grand volume et les sous-agents. Google affirme qu'il égale Hydrogen avec plus de 40 % de jetons de sortie en moins, au tarif de 1,50 et 7,50 dollars par million de jetons.",
+   "tags": [
+    "Gemini",
+    "Google",
+    "modèle de langage",
+    "agents",
+    "API"
+   ],
+   "sourceDate": "2026-12-18",
+   "readingMinutes": 6,
+   "sources": [
+    {
+     "title": "Introducing Gemini Helium",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+     "publisher": "Google"
+    }
+   ],
+   "cover": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-helium__blog-cover.width-1300.png",
+    "alt": "Visuel de présentation de Gemini Helium",
+    "credit": "blog.google"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"300\" r=\"120\" fill=\"#fff\" fill-opacity=\".06\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"320\" cy=\"180\" r=\"70\" fill=\"#fff\" fill-opacity=\".95\"/><path d=\"M290 205 L335 140 L335 175 L355 175 L305 240 L305 205 Z\" fill=\"hsl(320,70%,45%)\"/><path d=\"M170 180 H220 M420 180 H470 M320 70 V100 M320 260 V290\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un peu plus d'un mois après Hydrogen, Google présente **Gemini Helium**, un modèle destiné aux charges de travail à grand volume, aux sous-agents travaillant en parallèle et aux tâches quotidiennes complexes. Dans l'article de présentation daté du 18 décembre 2026, Koray Kavukcuoglu, responsable de l'IA chez Google DeepMind, le décrit comme la meilleure combinaison d'intelligence, de vitesse et d'efficacité de la gamme. Google le conçoit comme le complément d'un modèle plus grand, Gemini Neon, qui planifie les travaux difficiles pendant que Helium exécute les sous-tâches."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que Google annonce"
+    },
+    {
+     "type": "paragraph",
+     "text": "À son réglage de réflexion par défaut, Helium atteint le meilleur score d'intelligence d'Hydrogen en utilisant **plus de 40 % de jetons de sortie en moins**. Avec la réflexion maximale (`xhigh`), il obtient 55 sur l'indice d'intelligence d'Artificial Analysis (version 5.1), contre 50 pour Hydrogen. Ces chiffres proviennent de Google et d'évaluations tierces s'appuyant en partie sur ses propres tests : ils ne constituent pas une mesure indépendante."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"240\" rx=\"14\" fill=\"hsl(320,35%,96%)\" stroke=\"hsl(320,25%,78%)\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"hsl(320,45%,25%)\">Helium face à Hydrogen (chiffres publiés par Google)</text><text x=\"24\" y=\"69\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">Intelligence Index (xhigh)</text><rect x=\"230\" y=\"55\" width=\"160\" height=\"16\" rx=\"3\" fill=\"hsl(320,20%,60%)\"/><text x=\"396\" y=\"68\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">Hydrogen 50</text><rect x=\"230\" y=\"75\" width=\"176\" height=\"16\" rx=\"3\" fill=\"hsl(320,65%,42%)\"/><text x=\"412\" y=\"88\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(320,30%,20%)\">Helium 55</text><text x=\"24\" y=\"124\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">HLE-Diamond (%)</text><rect x=\"230\" y=\"110\" width=\"188\" height=\"16\" rx=\"3\" fill=\"hsl(320,20%,60%)\"/><text x=\"424\" y=\"123\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">Hydrogen 58.8</text><rect x=\"230\" y=\"130\" width=\"207\" height=\"16\" rx=\"3\" fill=\"hsl(320,65%,42%)\"/><text x=\"443\" y=\"143\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(320,30%,20%)\">Helium 64.7</text><text x=\"24\" y=\"179\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">Agents' Last Exam (%)</text><rect x=\"230\" y=\"165\" width=\"215\" height=\"16\" rx=\"3\" fill=\"hsl(320,20%,60%)\"/><text x=\"451\" y=\"178\" font-size=\"12\" fill=\"hsl(320,30%,20%)\">Hydrogen 67.3</text><rect x=\"230\" y=\"185\" width=\"238\" height=\"16\" rx=\"3\" fill=\"hsl(320,65%,42%)\"/><text x=\"474\" y=\"198\" font-size=\"12\" font-weight=\"700\" fill=\"hsl(320,30%,20%)\">Helium 74.3</text></svg>",
+     "alt": "Barres comparant Hydrogen et Helium sur trois évaluations",
+     "caption": "Comparaison de scores publiés par Google dans son annonce du 18 décembre 2026."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Évaluation",
+      "Hydrogen",
+      "Helium"
+     ],
+     "rows": [
+      [
+       "Arena Code WebDev (Elo)",
+       "1 699",
+       "1 755"
+      ],
+      [
+       "HLE-Diamond",
+       "58,8 %",
+       "64,7 %"
+      ],
+      [
+       "Agents' Last Exam",
+       "67,3 %",
+       "74,3 %"
+      ],
+      [
+       "GraphWalks (256 000 à 1 million de jetons)",
+       "58,5 %",
+       "86,8 %"
+      ],
+      [
+       "Arena Agent Arena Index",
+       "1 265",
+       "1 284"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur le code, Google met en avant des coûts estimés en baisse de 20 à 30 % à réflexion moyenne et des tours de dialogue jusqu'à deux fois plus rapides à `xhigh`. Les développeurs annuleraient ou reviendraient 40 % moins souvent sur ses modifications, et les relectures répétées de fichiers reculeraient de 54 %. Sur l'Agent Arena Index, les tâches seraient menées en 43 % de temps médian en moins, pour un coût médian par tâche inférieur de 17 %."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Tarifs, contexte et disponibilité"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Prix",
+       "value": "1,50 dollar par million de jetons en entrée, 7,50 dollars en sortie"
+      },
+      {
+       "label": "Fenêtre de contexte",
+       "value": "1 million de jetons"
+      },
+      {
+       "label": "Nouveauté API",
+       "value": "niveau de réflexion « minimal » réintroduit pour les usages sensibles à la latence"
+      },
+      {
+       "label": "Disponibilité",
+       "value": "API Gemini, Google AI Studio, Antigravity, application Gemini, mode IA de la recherche (abonnés AI Pro et Ultra), certaines fonctions Workspace"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Google publie aussi des mesures de sécurité : le taux de réussite des injections de requête indirectes passerait à 1,3 % contre 3,7 % pour Hydrogen, les raccourcis de codage à 1,2 % des tâches contre 3,2 %, et une action désalignée surviendrait dans moins d'une exécution d'agent sur 1 000. Ce sont des résultats auto-déclarés, accompagnés d'une fiche de modèle et d'un rapport de sécurité."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Assistant de code",
+       "text": "Une équipe confie à Helium les modifications de fichiers répétitives pendant qu'un modèle plus grand décide de l'architecture, afin de réduire la facture de jetons."
+      },
+      {
+       "icon": "📬",
+       "title": "Tri à grande échelle",
+       "text": "Un service client classe des milliers de messages par jour avec le niveau de réflexion minimal, pour une latence faible."
+      },
+      {
+       "icon": "🗂️",
+       "title": "Analyse de longs documents",
+       "text": "Un cabinet interroge un dossier de plusieurs centaines de milliers de jetons ; le gain annoncé sur GraphWalks vise ce type d'usage, à vérifier sur ses propres données."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Fin 2026",
+       "text": "Gemini Hydrogen est lancé, un peu plus d'un mois avant Helium."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Gemini Helium est annoncé au même prix, avec une meilleure efficacité."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Google ne précise pas, dans l'article consulté, de calendrier de retrait d'Hydrogen."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le message est clair : la compétition ne porte plus seulement sur l'intelligence brute, mais sur le coût par tâche accomplie. Réduire de plus de 40 % les jetons de sortie à qualité égale compte davantage, pour un développeur, qu'un point de plus sur un classement. Reste que la majorité des chiffres provient de Google : seuls des essais sur ses propres charges permettront de juger.",
+      "D'ici un à trois ans, les architectures à deux étages, un grand modèle qui planifie et de petits modèles qui exécutent, pourraient devenir la norme en entreprise. C'est notre lecture, non un fait établi."
+     ],
+     "verdict": "Un renouvellement rapide et utile pour les usages agentiques, à confirmer par des tests indépendants."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Même prix qu'Hydrogen, plus de 40 % de jetons de sortie en moins selon Google : tester sur ses propres cas avant de migrer."
+    }
+   ]
+  },
+  {
+   "id": "muse-glimmer-1-5-meta-modele-local",
+   "category": "ia",
+   "icon": "💻",
+   "importance": 4,
+   "publishedAt": "2026-12-21T10:06:40+01:00",
+   "title": "Muse Glimmer 1.5 : Meta publie un modèle de 30 milliards de paramètres conçu pour tourner en local",
+   "summary": "Sous licence Apache 2.0, Muse Glimmer 1.5 progresse fortement en code et en agents par rapport à la version 1.0. Meta propose des versions quantifiées qui tiennent en environ 22 Gio, un moteur d'inférence local et des mesures de vitesse.",
+   "tags": [
+    "Meta",
+    "Muse Glimmer",
+    "poids ouverts",
+    "IA locale",
+    "quantification"
+   ],
+   "sourceDate": "2026-12-18",
+   "readingMinutes": 6,
+   "sources": [
+    {
+     "title": "Muse Glimmer 1.5",
+     "url": "https://research.meta.ai/blog/muse-glimmer-1-5",
+     "publisher": "Meta"
+    }
+   ],
+   "cover": {
+    "url": "https://research.meta.ai/articles/muse-glimmer-1-5/social/muse-glimmer-1-5-social-v2.webp",
+    "alt": "Visuel de présentation de Muse Glimmer 1.5",
+    "credit": "research.meta.ai"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"300\" r=\"120\" fill=\"#fff\" fill-opacity=\".06\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><rect x=\"190\" y=\"90\" width=\"260\" height=\"170\" rx=\"14\" fill=\"#fff\" fill-opacity=\".95\"/><rect x=\"210\" y=\"110\" width=\"220\" height=\"110\" rx=\"6\" fill=\"hsl(320,60%,40%)\"/><path d=\"M250 190 L290 150 L320 180 L350 140 L400 190\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M270 260 H370 L390 290 H250 Z\" fill=\"#fff\" fill-opacity=\".9\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faire tourner un assistant de programmation sur son propre ordinateur, sans envoyer de code à un service distant : c'est la promesse de **Muse Glimmer 1.5**, publié par Meta le 18 décembre 2026. Il s'agit d'un modèle multimodal dense de **30 milliards de paramètres**, reposant sur la même architecture que Muse Glimmer 1.0, mais post-entraîné pour le code et les tâches d'agent. Il accepte nativement les images et la vidéo, et son effort de raisonnement se règle de « low » à « xhigh »."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Des progrès spectaculaires sur la version 1.0"
+    },
+    {
+     "type": "paragraph",
+     "text": "Meta compare Glimmer 1.5 (en effort maximal) à Glimmer 1.0, à Inkling 2 Mini, à Qwen 3.8-27B et à Qwen4-35B-A3B. Le modèle obtient le meilleur résultat sur la plupart des tests agentiques et de code listés, avec des écarts très importants avec sa version précédente. Ces résultats sont publiés par Meta elle-même."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Évaluation",
+      "Glimmer 1.0",
+      "Glimmer 1.5"
+     ],
+     "rows": [
+      [
+       "AA-Briefcase v1.1 (Elo)",
+       "480",
+       "1 547"
+      ],
+      [
+       "DeepSWE v1.1",
+       "4,4",
+       "74,1"
+      ],
+      [
+       "AutomationBench-AA",
+       "6,8",
+       "65,0"
+      ],
+      [
+       "OSWorld v2.1",
+       "1,9",
+       "32,1"
+      ],
+      [
+       "VideoMME v2",
+       "52,3",
+       "66,0"
+      ],
+      [
+       "HLE Diamond-AA",
+       "9,1",
+       "24,7"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur l'indice d'intelligence d'Artificial Analysis (v5.0.2), Glimmer 1.5 atteint 34 en consommant environ 88,7 millions de jetons de sortie ; Meta met en avant des traces de raisonnement plus courtes et moins d'appels d'outils."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qu'il faut comme machine"
+    },
+    {
+     "type": "paragraph",
+     "text": "Meta publie des points de contrôle quantifiés en **INT4** et **NVFP4**. La mémoire nécessaire pour les poids et un cache de 1 million de jetons est d'environ **22,1 Gio** (INT4) et **21,8 Gio** (NVFP4), pour une perte de qualité moyenne de 2,0 % et 1,3 % sur 16 évaluations. Le format NVFP4 vise les cartes NVIDIA de génération Blackwell et suivantes ; l'INT4 cible Apple Silicon, les autres cartes NVIDIA, AMD, Intel et les processeurs. Avec un cache quantifié sur 4 bits, 32 Go de mémoire vive suffisent pour un million de jetons de contexte ; une carte de 24 Go accueille 512 000 jetons, ou 1 million en déchargeant l'encodeur visuel sur le processeur."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Débit RTX 5090 (NVFP4)",
+       "value": "environ 259 jetons/s en génération pour 128 jetons en entrée"
+      },
+      {
+       "label": "Débit Apple M5 Max",
+       "value": "environ 56 jetons/s dans les mêmes conditions"
+      },
+      {
+       "label": "Logiciels",
+       "value": "llama.cpp et ExecuTorch en local, vLLM et SGLang en service, TorchTitan pour l'ajustement"
+      },
+      {
+       "label": "Licence",
+       "value": "Apache 2.0"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces débits sont mesurés avec un lot de taille 1 et le décodage spéculatif DFlash-2. Meta publie les poids en pleine précision, INT4 et NVFP4, des modèles brouillons DFlash-2 sur dev.meta.ai et Hugging Face, ainsi que le paquet open source `muse-inference`, qui lance un serveur HTTP local avec appels d'outils et sessions multiples. Le groupe affirme que le modèle respecte les seuils de publication de son cadre d'évaluation de sécurité ; le détail figure dans la fiche du modèle. Comme pour tout modèle à poids ouverts, les protections intégrées peuvent se dégrader si les poids sont modifiés."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🔒",
+       "title": "Code confidentiel",
+       "text": "Un développeur travaillant sur un dépôt sensible utilise l'assistant en local, sans que le code quitte sa machine."
+      },
+      {
+       "icon": "✈️",
+       "title": "Hors connexion",
+       "text": "Un consultant en déplacement lance des agents d'automatisation sur un portable Apple Silicon, sans réseau."
+      },
+      {
+       "icon": "🧪",
+       "title": "Ajustement maison",
+       "text": "Une petite équipe affine le modèle sur ses propres conventions de code grâce à TorchTitan et à la licence Apache 2.0."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Août 2026",
+       "text": "Meta lance la première version de Muse Glimmer, pensée pour les PC locaux."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Publication de Glimmer 1.5, avec versions quantifiées et moteur d'inférence."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Aucune feuille de route n'est précisée dans la source consultée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le vrai changement tient moins au score qu'à l'équation matérielle : environ 22 Gio pour un million de jetons de contexte rendent l'usage réaliste sur une carte grand public ou un portable haut de gamme. Mais ces chiffres sont ceux de Meta, mesurés dans des conditions favorables ; l'expérience sur une machine ordinaire sera plus nuancée, et un tel matériel reste coûteux.",
+      "À un horizon de un à trois ans, la frontière entre modèles en ligne et modèles locaux devrait continuer de s'estomper pour le développement logiciel. C'est une projection de notre part."
+     ],
+     "verdict": "Une avancée sérieuse pour l'IA locale, à valider sur des machines et des projets réels."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "30 milliards de paramètres, licence Apache 2.0, environ 22 Gio en version quantifiée pour un million de jetons de contexte : performances à vérifier sur sa propre machine."
+    }
+   ]
+  },
+  {
+   "id": "sysmon-15-3-reecrit-en-rust",
+   "category": "dev",
+   "icon": "🦀",
+   "importance": 3,
+   "publishedAt": "2026-12-21T10:06:40+01:00",
+   "title": "Sysmon 15.3 : Microsoft réécrit son outil de journalisation en Rust, avec l'aide de l'IA",
+   "summary": "Publiée avec la vague Sysinternals du 9 décembre 2026, la version 15.3 de Sysmon repose sur un cœur réécrit en Rust. Mark Russinovich annonce que d'autres outils suivront.",
+   "tags": [
+    "Sysmon",
+    "Sysinternals",
+    "Rust",
+    "sécurité mémoire",
+    "Microsoft"
+   ],
+   "sourceDate": "2026-12-16",
+   "readingMinutes": 5,
+   "sources": [
+    {
+     "title": "Sysmon : Microsoft réécrit son outil de journalisation en Rust avec l'aide de l'IA",
+     "url": "https://www.it-connect.tech/sysmon-microsoft-rewrites-its-logging-tool-in-rust-with-ai-assistance/",
+     "publisher": "IT-Connect"
+    }
+   ],
+   "cover": {
+    "url": "https://www.it-connect.tech/wp-content/uploads/2026/12/sysmon-15-3-rust-sysinternals.jpg",
+    "alt": "Visuel illustrant la réécriture de Sysmon en Rust",
+    "credit": "it-connect.tech"
+   },
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(295,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"300\" r=\"120\" fill=\"#fff\" fill-opacity=\".06\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".08\"/><rect x=\"190\" y=\"80\" width=\"260\" height=\"200\" rx=\"16\" fill=\"#fff\" fill-opacity=\".95\"/><circle cx=\"320\" cy=\"180\" r=\"62\" fill=\"none\" stroke=\"hsl(265,50%,40%)\" stroke-width=\"14\" stroke-dasharray=\"14 9\"/><circle cx=\"320\" cy=\"180\" r=\"30\" fill=\"hsl(265,50%,40%)\"/><path d=\"M320 100 V120 M320 240 V260 M240 180 H260 M380 180 H400\" stroke=\"hsl(265,50%,40%)\" stroke-width=\"10\" stroke-linecap=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Sysmon est l'un des outils les plus utilisés par les équipes de détection sous Windows : un service et un pilote en mode noyau y enregistrent dans l'observateur d'événements les lancements de processus avec leur ligne de commande, les connexions réseau ou encore les modifications d'horodatage de fichiers. La version **15.3**, publiée avec la vague de mises à jour Sysinternals du **9 décembre 2026**, ne change qu'une chose, mais de taille : son cœur est désormais écrit en **Rust**."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui change, et ce qui ne change pas"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après IT-Connect, les notes de version ne mentionnent aucune autre évolution. Le comportement documenté et les commandes restent identiques. Une version 15.31, qui corrige des bogues, est disponible depuis le 15 décembre 2026. Sysmon fonctionne sous Windows 11 et Windows Server 2019 ou ultérieur, et il est proposé comme fonctionnalité facultative de Windows 11 depuis le début de 2026."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Outil",
+      "Version",
+      "Évolution"
+     ],
+     "rows": [
+      [
+       "Sysmon",
+       "15.3 puis 15.31",
+       "Cœur réécrit en Rust, puis corrections de bogues (15 décembre)"
+      ],
+      [
+       "Process Monitor",
+       "4.2",
+       "Version en ligne de commande et prise en charge de « skills » pour agents d'IA"
+      ],
+      [
+       "Process Explorer",
+       "17.22",
+       "Détails d'utilisation du processeur graphique"
+      ],
+      [
+       "PsList",
+       "1.42",
+       "Colonne affichant la ligne de commande des processus"
+      ],
+      [
+       "Process Explorer pour macOS",
+       "1.0.1",
+       "Corrections de bogues"
+      ],
+      [
+       "NotMyFault",
+       "4.6 (août 2026)",
+       "Déjà réécrit en Rust"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi Rust, et pourquoi maintenant"
+    },
+    {
+     "type": "paragraph",
+     "text": "Mark Russinovich, directeur technique d'Azure et créateur de Sysinternals, explique que le pilote en mode noyau de Sysmon est « exactement le type de code où la sécurité mémoire compte le plus ». L'argument est connu : selon une analyse du MSRC de 2019, environ 70 % des CVE attribuées chaque année par Microsoft relèvent de problèmes de sécurité mémoire, une classe d'erreurs que Rust empêche largement par conception. Un pilote noyau qui analyse des événements système, parfois forgés par un attaquant, est une cible de choix."
+    },
+    {
+     "type": "paragraph",
+     "text": "Russinovich indique aussi, dans un message sur LinkedIn, que l'IA agentique réalise une grande partie du travail de réécriture ; l'article ne détaille pas la méthode. Ce contexte renvoie à l'objectif exprimé fin 2025 par Galen Hunt, d'éliminer le C et le C++ chez Microsoft d'ici 2030, que son auteur a ensuite présenté comme un projet de recherche : Windows n'est pas en cours de réécriture en Rust. Russinovich précise que Sysmon n'est que le début et que d'autres outils Sysinternals recevront le même traitement, sans les nommer."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛡️",
+       "title": "Équipe de détection",
+       "text": "Une équipe qui alimente son SIEM avec Sysmon met à jour un poste pilote, compare les événements produits avec sa version précédente et déploie ensuite à grande échelle."
+      },
+      {
+       "icon": "🧰",
+       "title": "Administrateur système",
+       "text": "Un administrateur déploie la 15.31, qui corrige des bogues, plutôt que la 15.3, pour bénéficier des premiers correctifs."
+      },
+      {
+       "icon": "🔬",
+       "title": "Chercheur en sécurité",
+       "text": "Un chercheur surveille les futurs outils réécrits pour étudier l'effet réel du passage à Rust sur les défauts de mémoire."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Fin 2025",
+       "text": "Galen Hunt évoque l'objectif d'éliminer le C et le C++ chez Microsoft d'ici 2030, présenté ensuite comme projet de recherche."
+      },
+      {
+       "label": "Août 2026",
+       "text": "NotMyFault 4.6 est déjà réécrit en Rust."
+      },
+      {
+       "label": "9 décembre 2026",
+       "text": "Sysmon 15.3 est publié avec son cœur en Rust."
+      },
+      {
+       "label": "15 décembre 2026",
+       "text": "Sysmon 15.31 corrige des bogues."
+      },
+      {
+       "label": "Ensuite",
+       "text": "D'autres outils Sysinternals doivent suivre, sans calendrier ni liste."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Réécrire un pilote noyau très répandu sans changer son comportement visible est un test grandeur nature : si les équipes ne constatent aucune régression, l'argument de la sécurité mémoire gagnera en crédibilité. En revanche, rien ne dit encore combien de défauts ont été évités, et la part prise par l'IA dans la réécriture mérite des audits indépendants.",
+      "À un horizon de un à trois ans, une partie des outils d'administration de Windows pourrait être en Rust, avec des cycles de correction plus courts. Il s'agit d'une projection."
+     ],
+     "verdict": "Un signal fort pour la sécurité mémoire, dont les bénéfices restent à mesurer."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Sysmon 15.3 et 15.31 : cœur en Rust, comportement documenté inchangé. Tester sur un poste pilote avant le déploiement général."
+    }
+   ]
+  }
+ ]
+}
