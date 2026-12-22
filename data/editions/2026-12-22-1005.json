@@ -1,0 +1,365 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T10:06:35+01:00",
+  "title": "Tech : faille critique Keycloak et hypothèses de biologie générées par l’IA",
+  "summary": "Deux sujets marquent cette édition tech : une faille critique de Keycloak qui permet de prendre la place de n’importe quel utilisateur, et le catalogue d’hypothèses de biologie ouvert par Anthropic.",
+  "highlights": [
+    "Keycloak : CVE-2026-127227, score 9,6, corrigée dans la version 26.8.3 ; exploitation soupçonnée mais non confirmée",
+    "Un code d’exploitation public circule depuis le 18 décembre",
+    "Claude Conjectures : plusieurs centaines d’hypothèses de biologie, aucune encore confirmée",
+    "Jusqu’à 100 millions de dollars de bourses pour les tester, examen dès janvier 2027"
+  ],
+  "meta": {
+    "generator": "claude-scheduled-task"
+  },
+  "posts": [
+    {
+      "id": "keycloak-cve-2026-127227-prise-de-controle-comptes",
+      "category": "cybersecurite",
+      "icon": "🗝️",
+      "importance": 5,
+      "publishedAt": "2026-12-22T10:06:35+01:00",
+      "title": "Keycloak : une faille critique permet de se connecter sous l’identité de n’importe quel utilisateur, administrateurs compris",
+      "summary": "La CVE-2026-127227 (score 9,6), corrigée le 15 décembre dans Keycloak 26.8.3, détourne le flux de connexion via un fournisseur d’identité externe. Un code d’exploitation public existe et des attaques sont soupçonnées, sans confirmation.",
+      "tags": [
+        "Keycloak",
+        "CVE-2026-127227",
+        "SSO",
+        "authentification",
+        "Red Hat"
+      ],
+      "sourceDate": "2026-12-18",
+      "sources": [
+        {
+          "title": "CVE-2026-127227 Keycloak : identity brokering, prise de contrôle de compte",
+          "url": "https://www.rescana.com/post/keycloak-cve-2026-127227-identity-brokering-account-takeover-upgrade-now",
+          "publisher": "Rescana"
+        },
+        {
+          "title": "CVE-2026-127227 : vulnérabilité critique de contournement d’authentification Keycloak",
+          "url": "https://socprime.com/fr/blog/cve-2026-127227-contournement-authentification-keycloak-critique/",
+          "publisher": "SOC Prime"
+        }
+      ],
+      "cover": {
+        "url": "https://socprime.com/wp-content/uploads/CVE-2026-127227.jpg",
+        "alt": "Illustration de la vulnérabilité CVE-2026-127227 de Keycloak",
+        "credit": "socprime.com"
+      },
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,56%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"470\" cy=\"150\" r=\"90\" fill=\"#fff\" fill-opacity=\".18\"/><circle cx=\"470\" cy=\"150\" r=\"52\" fill=\"#fff\" fill-opacity=\".3\"/><rect x=\"90\" y=\"220\" width=\"300\" height=\"14\" rx=\"7\" fill=\"#fff\" fill-opacity=\".55\"/><rect x=\"90\" y=\"250\" width=\"210\" height=\"14\" rx=\"7\" fill=\"#fff\" fill-opacity=\".35\"/><rect x=\"90\" y=\"190\" width=\"120\" height=\"14\" rx=\"7\" fill=\"#fff\" fill-opacity=\".8\"/><text x=\"320\" y=\"205\" font-size=\"84\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">🗝️</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Keycloak, le serveur d’identité libre très répandu pour l’authentification unique (SSO), est touché par une faille critique référencée **CVE-2026-127227**. Rendue publique le 15 décembre 2026 avec la version 26.8.3, elle permet à une personne disposant d’un compte chez un fournisseur d’identité externe de se connecter sous l’identité de n’importe quel utilisateur local, administrateurs compris, sans mot de passe ni authentification multifacteur. Un code d’exploitation public est connu depuis le 18 décembre, et des incidents en cours d’investigation font soupçonner des attaques réelles, sans que celles-ci soient confirmées à ce stade."
+        },
+        {
+          "type": "heading",
+          "text": "Un drapeau « terminé » qui ne dit pas qui a terminé"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le défaut se situe dans le « courtage d’identité » (*identity brokering*), le mécanisme par lequel Keycloak délègue l’authentification à un fournisseur externe, par exemple l’annuaire d’un partenaire ou un service de connexion public. À la fin de ce flux, Keycloak consigne dans la session d’authentification que l’étape est achevée, mais sans noter quel utilisateur l’a achevée. Or l’utilisateur sélectionné peut changer ensuite, notamment en passant par le flux de réinitialisation des identifiants, alors que l’état « terminé » persiste."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le point de terminaison de finalisation se contente de vérifier ce drapeau, puis ouvre la session de l’utilisateur alors sélectionné. L’attaquant n’a donc besoin que du nom d’utilisateur de sa cible : pas de mot de passe, pas de second facteur, aucune action de la victime. Selon un ticket de Red Hat, le chemin *first-broker-login* présenterait le même schéma. Les comptes d’administration sont exposés, y compris dans le *realm* master lorsqu’un fournisseur externe y est configuré."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Identifiant",
+              "value": "CVE-2026-127227 (CNA : Red Hat), avis GHSA-rhfc-r2wr-85hh"
+            },
+            {
+              "label": "Gravité",
+              "value": "CVSS 3.1 de 9,6 (critique) : attaque par le réseau, faible complexité, privilèges faibles requis, aucune interaction"
+            },
+            {
+              "label": "Condition préalable",
+              "value": "un realm avec un fournisseur d’identité externe configuré et un compte valide chez ce fournisseur"
+            },
+            {
+              "label": "Exploitation",
+              "value": "soupçonnée (BleepingComputer, 20 décembre), non confirmée ; absente du catalogue KEV de la CISA"
+            },
+            {
+              "label": "Contournement",
+              "value": "aucune mitigation satisfaisante selon Red Hat : la mise à jour est la solution"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Produit",
+            "Versions affectées",
+            "Version corrigée"
+          ],
+          "rows": [
+            [
+              "Keycloak (amont)",
+              "26.8.2 et, probablement, les précédentes",
+              "26.8.3"
+            ],
+            [
+              "Red Hat build of Keycloak 26.4",
+              "avant 26.4.19",
+              "26.4.19"
+            ],
+            [
+              "Red Hat build of Keycloak 26.6",
+              "avant 26.6.10",
+              "26.6.10"
+            ],
+            [
+              "Red Hat Single Sign-On 7.6",
+              "avant 7.6.15",
+              "7.6.15"
+            ]
+          ]
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 300\"><rect width=\"720\" height=\"300\" rx=\"18\" fill=\"#f3f6fb\"/><text x=\"360\" y=\"32\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Keycloak CVE-2026-127227 : la connexion « change de main »</text><rect x=\"24\" y=\"60\" width=\"150\" height=\"140\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><circle cx=\"99\" cy=\"86\" r=\"14\" fill=\"#3b6ea5\"/><text x=\"99\" y=\"91\" font-size=\"14\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">1</text><text x=\"99\" y=\"126\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Connexion via</text><text x=\"99\" y=\"148\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">un fournisseur externe</text><text x=\"99\" y=\"166\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">(compte valide)</text><path d=\"M176 130 l16 0\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M188 124 l8 6 l-8 6\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"196\" y=\"60\" width=\"150\" height=\"140\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><circle cx=\"271\" cy=\"86\" r=\"14\" fill=\"#3b6ea5\"/><text x=\"271\" y=\"91\" font-size=\"14\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">2</text><text x=\"271\" y=\"126\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Flux terminé</text><text x=\"271\" y=\"148\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Keycloak note « fait »</text><text x=\"271\" y=\"166\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">sans noter qui</text><path d=\"M348 130 l16 0\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M360 124 l8 6 l-8 6\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"368\" y=\"60\" width=\"150\" height=\"140\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><circle cx=\"443\" cy=\"86\" r=\"14\" fill=\"#3b6ea5\"/><text x=\"443\" y=\"91\" font-size=\"14\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">3</text><text x=\"443\" y=\"126\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Utilisateur changé</text><text x=\"443\" y=\"148\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">ex. : réinitialisation</text><text x=\"443\" y=\"166\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">du compte visé</text><path d=\"M520 130 l16 0\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M532 124 l8 6 l-8 6\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"540\" y=\"60\" width=\"150\" height=\"140\" rx=\"12\" fill=\"#ffffff\" stroke=\"#c0392b\" stroke-width=\"2\"/><circle cx=\"615\" cy=\"86\" r=\"14\" fill=\"#c0392b\"/><text x=\"615\" y=\"91\" font-size=\"14\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">4</text><text x=\"615\" y=\"126\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Finalisation</text><text x=\"615\" y=\"148\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">session ouverte au nom</text><text x=\"615\" y=\"166\" font-size=\"12\" font-weight=\"400\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">de la victime</text><rect x=\"24\" y=\"220\" width=\"672\" height=\"58\" rx=\"12\" fill=\"#fdecea\" stroke=\"#c0392b\" stroke-width=\"2\"/><text x=\"360\" y=\"244\" font-size=\"14\" font-weight=\"700\" fill=\"#7b241c\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Résultat : accès au compte visé, administrateur compris, sans mot de passe ni MFA</text><text x=\"360\" y=\"264\" font-size=\"12\" font-weight=\"400\" fill=\"#7b241c\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Prérequis : un realm avec fournisseur externe + le nom d’utilisateur de la victime</text></svg>",
+          "alt": "Schéma en quatre étapes : connexion via un fournisseur externe, flux marqué terminé sans l’utilisateur, changement d’utilisateur, finalisation au nom de la victime.",
+          "caption": "Principe de la faille : l’état « terminé » du flux n’est pas lié à l’utilisateur qui l’a achevé."
+        },
+        {
+          "type": "heading",
+          "text": "Que faire concrètement"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Mettre à jour vers Keycloak 26.8.3 ou vers la version corrigée du produit Red Hat correspondant, après lecture du guide de migration : les auteurs d’authentificateurs personnalisés doivent adapter leur code (méthodes `resetAuthentication()` et `resetFlow()`).",
+            "Révoquer toutes les sessions actives après la mise à jour, y compris les sessions hors ligne et les jetons de rafraîchissement des comptes privilégiés ; réinitialiser les identifiants des administrateurs en cas de doute.",
+            "Examiner les journaux depuis le 15 décembre : connexions via un courtier suivies de sessions ouvertes pour d’autres utilisateurs, requêtes vers `/realms/{realm}/broker/after-post-broker-login`, modifications d’administration inattendues.",
+            "En attendant, désactiver temporairement le fournisseur externe si c’est possible, restreindre l’accès aux points de terminaison depuis les réseaux non fiables et surveiller les événements de connexion."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "La même version 26.8.3 corrige aussi la CVE-2026-114461, un contournement d’authentification dans l’authentificateur WebAuthn. Il ne faut pas la confondre avec la CVE-2026-18963, une autre faille de Keycloak, qui touche la réinitialisation de mot de passe."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d’utilisation",
+          "items": [
+            {
+              "icon": "🏢",
+              "title": "PME avec SSO d’entreprise",
+              "text": "Une entreprise fédère l’annuaire d’un partenaire dans son Keycloak. Tout employé du partenaire pourrait théoriquement viser le compte administrateur local : le correctif et la revue des journaux deviennent prioritaires."
+            },
+            {
+              "icon": "🎓",
+              "title": "Établissement avec comptes invités",
+              "text": "Une université accepte des connexions de chercheurs extérieurs via un fournisseur tiers. Elle vérifie qu’aucune session suspecte n’a été ouverte au nom de ses personnels depuis le 15 décembre."
+            },
+            {
+              "icon": "☁️",
+              "title": "Éditeur SaaS avec « connexion via un service tiers »",
+              "text": "Un éditeur propose la connexion par un fournisseur public. Un simple compte gratuit chez ce fournisseur suffit à remplir la condition préalable : l’exposition est donc large."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D’où l’on vient, où l’on va",
+          "items": [
+            {
+              "label": "5 novembre",
+              "text": "Sortie de Keycloak 26.8.2, la version nommée comme affectée."
+            },
+            {
+              "label": "12 novembre",
+              "text": "Le problème est signalé à Red Hat."
+            },
+            {
+              "label": "15 décembre",
+              "text": "Divulgation publique, publication de la CVE et sortie de la version corrigée 26.8.3."
+            },
+            {
+              "label": "17-18 décembre",
+              "text": "Avis du CERT-EU, puis du NCSC néerlandais, qui signale l’existence d’un code d’exploitation public."
+            },
+            {
+              "label": "20 décembre",
+              "text": "BleepingComputer rapporte une exploitation soupçonnée dans des incidents en cours d’examen."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "Cette faille rappelle qu’un service d’identité est le point le plus sensible d’une infrastructure : une erreur de logique, ici un état de session mal lié à son utilisateur, suffit à rendre inutiles les mots de passe et le second facteur. Le score de 9,6 est mérité, mais la condition préalable (un compte chez le fournisseur externe) nuance le risque : il est élevé surtout pour les déploiements qui acceptent des comptes ouverts ou peu contrôlés. Le délai de plus d’un mois entre le signalement et la divulgation est classique, mais la présence d’un code public trois jours plus tard réduit fortement la marge des équipes.",
+            "À un horizon de un à trois ans, on peut s’attendre à ce que les projets d’identité renforcent les vérifications de cohérence entre état de session et utilisateur, et que les audits visent davantage ces flux de réinitialisation et de fédération, qui concentrent les erreurs de logique. Cette lecture reste une analyse, non un fait établi."
+          ],
+          "verdict": "Mettre à jour sans attendre et révoquer les sessions : l’exploitation est soupçonnée mais non prouvée, et le correctif est disponible."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Faille critique de Keycloak corrigée dans la version 26.8.3 : mettez à jour, révoquez les sessions, relisez les journaux depuis le 15 décembre 2026. Aucune exploitation n’est confirmée à ce jour selon les sources consultées."
+        }
+      ]
+    },
+    {
+      "id": "claude-conjectures-catalogue-hypotheses-biologie-bourses",
+      "category": "ia",
+      "icon": "🧬",
+      "importance": 4,
+      "publishedAt": "2026-12-22T10:06:35+01:00",
+      "title": "Claude Conjectures : Anthropic publie des centaines d’hypothèses de biologie générées par des agents d’IA et finance leur vérification",
+      "summary": "Le 17 décembre, Anthropic a ouvert un catalogue de conjectures issues de l’analyse de données génomiques publiques par des agents Claude, assorti de bourses pouvant atteindre 100 millions de dollars. Aucune hypothèse n’est encore confirmée.",
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "biologie",
+        "génomique",
+        "recherche"
+      ],
+      "sourceDate": "2026-12-18",
+      "sources": [
+        {
+          "title": "Claude Conjectures",
+          "url": "https://anthropic.com/conjectures",
+          "publisher": "Anthropic"
+        },
+        {
+          "title": "Claude se penche sur la biologie moléculaire et paie des chercheurs pour les vérifier",
+          "url": "https://leclaireur.fnac.com/article/704980-claude-se-penche-sur-la-biologie-moleculaire-et-paie-des-chercheurs-pour-les-verifier/",
+          "publisher": "Le Claireur (Fnac)"
+        }
+      ],
+      "cover": {
+        "url": "https://leclaireur.fnac.com/wp-content/uploads/2026/12/claude-conjectures-anthropic-1024x576.jpg",
+        "alt": "Visuel du catalogue Claude Conjectures d’Anthropic",
+        "credit": "leclaireur.fnac.com"
+      },
+      "illustration": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,56%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><rect x=\"60\" y=\"60\" width=\"150\" height=\"150\" rx=\"24\" fill=\"#fff\" fill-opacity=\".16\"/><rect x=\"430\" y=\"120\" width=\"150\" height=\"150\" rx=\"24\" fill=\"#fff\" fill-opacity=\".22\"/><circle cx=\"520\" cy=\"70\" r=\"30\" fill=\"#fff\" fill-opacity=\".35\"/><path d=\"M60 300 Q200 250 320 290 T600 280\" stroke=\"#fff\" stroke-opacity=\".6\" stroke-width=\"6\" fill=\"none\"/><text x=\"320\" y=\"205\" font-size=\"84\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">🧬</text></svg>"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Anthropic a publié le 17 décembre 2026 **Claude Conjectures**, un catalogue ouvert d’hypothèses de biologie moléculaire formulées par des agents Claude à partir de données génomiques publiques. Le projet s’accompagne d’un programme de bourses pouvant atteindre 100 millions de dollars, destiné aux équipes académiques qui voudront tester ces pistes en laboratoire. Anthropic insiste sur un point : ces « conjectures » sont des affirmations appuyées par des indices, mais aucune n’est confirmée expérimentalement et le travail n’a pas été évalué par les pairs."
+        },
+        {
+          "type": "heading",
+          "text": "Comment ces hypothèses ont été produites"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pendant deux mois, l’équipe de biologie moléculaire d’Anthropic a fait travailler des équipes d’agents Claude, qui ont généré des dizaines de milliers de découvertes candidates. La méthode la plus citée, le *genome gazing*, consiste à confier au modèle jusqu’à 64 000 lettres d’ADN brut et à lui demander de signaler tout ce qui semble nouveau, inhabituel ou inédit, sans logiciel spécialisé. Les agents ont aussi utilisé du code d’analyse écrit sur mesure, des modèles de prédiction de structure des protéines et une base de données baptisée mgdb. Anthropic publie par ailleurs VIA-align, un algorithme libre de comparaison de formes de protéines."
+        },
+        {
+          "type": "paragraph",
+          "text": "Un contrôle automatisé suit la production : d’autres agents critiquent les pistes, vérifient leur nouveauté et leur reproductibilité, puis évaluent leur importance. Des scientifiques humains affinent ensuite les plus solides. Le catalogue en retient « plusieurs centaines » selon Anthropic, environ 270 selon Le Claireur, dont une soixantaine sur les « ciseaux génétiques » naturels."
+        },
+        {
+          "type": "diagram",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 300\"><rect width=\"720\" height=\"300\" rx=\"18\" fill=\"#f3f6fb\"/><text x=\"360\" y=\"32\" font-size=\"18\" font-weight=\"700\" fill=\"#1b2a41\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Claude Conjectures : de l’exploration au laboratoire</text><rect x=\"60\" y=\"55\" width=\"600\" height=\"52\" rx=\"10\" fill=\"#3b6ea5\"/><text x=\"360.0\" y=\"81.0\" font-size=\"15\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Des dizaines de milliers de pistes candidates</text><text x=\"360.0\" y=\"99.0\" font-size=\"12\" font-weight=\"400\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">agents Claude + « genome gazing »</text><rect x=\"120\" y=\"117\" width=\"480\" height=\"52\" rx=\"10\" fill=\"#2e8b7a\"/><text x=\"360.0\" y=\"143.0\" font-size=\"15\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">Plusieurs centaines de conjectures retenues</text><text x=\"360.0\" y=\"161.0\" font-size=\"12\" font-weight=\"400\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">environ 270 selon la presse ; examen croisé par d’autres agents</text><rect x=\"190\" y=\"179\" width=\"340\" height=\"52\" rx=\"10\" fill=\"#b7791f\"/><text x=\"360.0\" y=\"205.0\" font-size=\"15\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">4 avec des indices préliminaires</text><text x=\"360.0\" y=\"223.0\" font-size=\"12\" font-weight=\"400\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">prépublication bioRxiv, non évaluée par les pairs</text><rect x=\"250\" y=\"241\" width=\"220\" height=\"44\" rx=\"10\" fill=\"#7b241c\"/><text x=\"360.0\" y=\"268.0\" font-size=\"15\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\">0 confirmée</text></svg>",
+          "alt": "Entonnoir : des dizaines de milliers de pistes, plusieurs centaines de conjectures retenues, quatre avec des indices préliminaires, aucune confirmée.",
+          "caption": "De l’exploration automatisée à la vérification : l’essentiel du travail expérimental reste à faire."
+        },
+        {
+          "type": "keyvalue",
+          "items": [
+            {
+              "label": "Bourses",
+              "value": "jusqu’à 100 millions de dollars au total ; 120 000 $ en numéraire par projet (dont jusqu’à 20 000 $ de frais indirects) et 100 000 $ de crédits Claude"
+            },
+            {
+              "label": "Conditions",
+              "value": "rattachement à une université ou à un organisme à but non lucratif, accès à Claude Enterprise ou Team, une bourse par conjecture"
+            },
+            {
+              "label": "Calendrier",
+              "value": "candidatures ouvertes sans date limite fixe ; examen à partir de la première semaine de janvier 2027"
+            },
+            {
+              "label": "Publication",
+              "value": "résultats, négatifs compris, à publier dans les six mois ; propriété des résultats aux laboratoires"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Quelques exemples de pistes"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Des codes génétiques lus par blocs de huit lettres au lieu de trois.",
+            "Un gène négligé, pourtant actif dans le cerveau humain.",
+            "Des bactéries capables d’éditer l’ADN de leur insecte hôte, source d’inspiration possible pour des outils médicaux.",
+            "Une nouvelle famille, possiblement majoritaire, de récepteurs olfactifs chez les requins.",
+            "Une éventuelle absence de lymphocytes T tueurs chez les colibris."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Quatre conjectures disposent d’indices préliminaires, décrits dans une prépublication sur bioRxiv : une famille d’éditeurs de gènes programmables, une enzyme qui coupe l’ADN chez les coraux et un segment de protéine qui se détache avant que les deux morceaux restants se ressoudent."
+        },
+        {
+          "type": "usecases",
+          "title": "Exemples d’utilisation",
+          "items": [
+            {
+              "icon": "🔬",
+              "title": "Laboratoire universitaire",
+              "text": "Une équipe de biochimie choisit une conjecture proche de sa spécialité, dépose un dossier et dispose de 120 000 dollars et de crédits pour la tester, avec l’obligation de publier même un résultat négatif."
+            },
+            {
+              "icon": "🧪",
+              "title": "Équipe de bio-informatique",
+              "text": "Des chercheurs reprennent VIA-align pour comparer des formes de protéines sur leurs propres données, indépendamment du reste du programme."
+            },
+            {
+              "icon": "📚",
+              "title": "Comité de relecture",
+              "text": "Une revue ou un consortium examine la nouveauté d’une conjecture avant de lancer des expériences coûteuses, en vérifiant qu’elle n’est pas déjà connue."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "D’où l’on vient, où l’on va",
+          "items": [
+            {
+              "label": "Septembre 2026",
+              "text": "Première publication d’Anthropic en biologie, sur un système enzymatique proche des ciseaux génétiques ; un chercheur de l’université de Copenhague affirme avoir fait un constat voisin plus tôt, ce qu’Anthropic conteste."
+            },
+            {
+              "label": "17 décembre 2026",
+              "text": "Ouverture du catalogue Claude Conjectures ; précision sur le montant des bourses le 18 décembre."
+            },
+            {
+              "label": "Janvier 2027",
+              "text": "Début de l’examen des candidatures."
+            }
+          ]
+        },
+        {
+          "type": "opinion",
+          "title": "Notre avis",
+          "paragraphs": [
+            "L’idée de publier les pistes plutôt que de les garder est séduisante : elle permet à d’autres de les critiquer et de les reprendre. Mais plusieurs chercheurs cités par la presse émettent des réserves. L’un estime que tester ces conjectures revient à valider le récit selon lequel Claude conduit la découverte ; un autre préférerait que les scientifiques formulent eux-mêmes leurs hypothèses avec l’aide de l’IA ; un troisième n’a vu aucune révélation majeure. Enfin, ce sont des laboratoires d’IA qui fixent ici les priorités, avec des modèles internes peu accessibles.",
+            "D’ici un à trois ans, la valeur du projet se mesurera au nombre de conjectures confirmées ou réfutées, et à la qualité des publications qui en sortiront. Il est plausible que l’IA serve surtout à trier et à prioriser des pistes, la vérification expérimentale restant le goulot d’étranglement. Il s’agit d’une analyse, non d’un fait établi."
+          ],
+          "verdict": "Une vitrine ambitieuse, dont la valeur dépendra des expériences : à ce jour, aucune conjecture n’est confirmée."
+        },
+        {
+          "type": "callout",
+          "title": "À retenir",
+          "text": "Transparence : cet article traite d’un projet d’Anthropic, l’éditeur du modèle Claude. Les chiffres proviennent de la page officielle du projet et de la presse ; le nombre exact de conjectures varie selon les sources."
+        }
+      ]
+    }
+  ]
+}
