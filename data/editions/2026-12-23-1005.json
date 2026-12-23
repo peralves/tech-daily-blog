@@ -1,0 +1,615 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-23",
+ "generatedAt": "2026-12-23T10:05:30+01:00",
+ "title": "Tech : W3C piraté, OpenWrt, WhatsApp post-quantique et PyMilvus piégé",
+ "summary": "Quatre sujets de cybersécurité marquent cette édition : l'intrusion au W3C via son validateur HTML, une faille ancienne dans OpenWrt, le chiffrement post-quantique de WhatsApp et un paquet PyMilvus brièvement piégé.",
+ "highlights": [
+  "Le W3C réinitialise tous ses mots de passe après 32 heures d'intrusion",
+  "OpenWrt 25.12.7 corrige une faille uhttpd notée 9,8 sur 10",
+  "WhatsApp ajoute une couche post-quantique aux chats individuels",
+  "PyMilvus 3.0.6 a été en ligne environ 30 minutes avec un voleur d'identifiants"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "w3c-nu-html-checker-intrusion",
+   "category": "cybersecurite",
+   "title": "W3C piraté via son validateur HTML : une faille critique de Nu HTML Checker, 32 heures d'intrusion et tous les mots de passe réinitialisés",
+   "summary": "Une faille notée 9,8 sur 10 dans le logiciel qui propulse le validateur public du W3C a ouvert la porte à un attaquant, resté environ 32 heures dans le réseau du consortium. Ce qu'on sait, ce qu'on ignore encore et comment protéger une instance auto-hébergée.",
+   "tags": [
+    "W3C",
+    "Nu HTML Checker",
+    "intrusion",
+    "mots de passe",
+    "Saxon"
+   ],
+   "importance": 5,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-22",
+   "icon": "🕸️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><path d=\"M320 70 L420 105 V190 C420 245 375 285 320 305 C265 285 220 245 220 190 V105 Z\" fill=\"#fff\" fill-opacity=\".9\"/><path d=\"M320 120 V260 M270 175 H370\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"14\" stroke-linecap=\"round\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhYsnUafazldnm0KvACdYa1j1dkDtOmE7EguDRizQUmBKF4P2r0DjapJt5TB7rGNJuAjN-doRBrBfqETVXq-xqOHAX6A1oXjhYut83Veoa3IND-VVjbKM3SF7QJ2uFZVKwL-YjwgsQ6M1mnG11ydemCZUgDh0dPdv1TQRsaDpPEdsrD6yEhFAZStN5a-UM/s1700-nu-rw-lo-l85-e365/www.jpg",
+    "alt": "Illustration d'un site web piraté, évoquant l'intrusion au W3C",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
+     "url": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le World Wide Web Consortium (W3C), l'organisme qui publie les standards du web, a réinitialisé les mots de passe de tous ses comptes après une intrusion survenue les 19 et 20 décembre 2026. Le point d'entrée est aussi inattendu qu'instructif : son propre validateur HTML public, un outil que des millions de développeurs utilisent pour vérifier leurs pages. Selon le rapport d'incident résumé par The Hacker News le 22 décembre, l'attaquant a exploité une faille critique du logiciel libre Nu HTML Checker, puis s'est déplacé dans le réseau à l'aide d'identifiants trouvés en chemin."
+    },
+    {
+     "type": "heading",
+     "text": "La faille : un validateur qui exécute ce qu'on lui envoie",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "La vulnérabilité est référencée GHSA-h42g-x9f9-rgvr et aucun identifiant CVE n'a été attribué à ce stade. Elle est notée 9,8 sur 10 selon l'échelle CVSS. Son principe est simple : lorsque Nu HTML Checker fonctionne comme service web, il va chercher et compile n'importe quel schéma que la requête lui désigne. Or les schémas Schematron peuvent appeler des fonctions Java par l'intermédiaire du composant Saxon fourni avec le logiciel, y compris une fonction capable de lancer des commandes système et de lire des fichiers du serveur. Toute personne pouvant joindre le service pouvait donc exécuter des commandes, sans authentification ni action de la part d'un utilisateur."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "GHSA-h42g-x9f9-rgvr (pas de CVE à ce jour)"
+      },
+      {
+       "label": "Gravité",
+       "value": "9,8 sur 10 (CVSS), critique"
+      },
+      {
+       "label": "Correctif",
+       "value": "version 26.12.22, publiée sur npm et Maven Central"
+      },
+      {
+       "label": "Exposé",
+       "value": "service web (vnu.jar, vnu.war, paquet npm vnu-jar, image Docker)"
+      },
+      {
+       "label": "Moins exposé",
+       "value": "artefact Maven nu.validator:validator : lecture de fichiers possible, exécution de commandes refusée"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le correctif, livré dans la version 26.12.22, change la logique : seuls les schémas chargés au démarrage depuis le fichier de préréglages et les vérificateurs intégrés sont acceptés. La prise en charge de Schematron est supprimée et Saxon n'est plus ni embarqué ni utilisé comme dépendance. L'usage en ligne de commande, avec des entrées fournies par l'exploitant, n'est pas concerné en lui-même, sauf si un script transmet à l'outil des adresses de schémas venues d'utilisateurs non fiables."
+    },
+    {
+     "type": "heading",
+     "text": "Environ 32 heures dans le réseau",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le W3C indique que l'attaquant est resté près de 32 heures avant d'être évincé. Il a réutilisé des clés SSH et des mots de passe système découverts sur place, notamment ceux des systèmes de configuration et de sauvegarde, ce qui lui a ouvert l'accès à de nombreux serveurs, au système de gestion de configuration et aux dépôts de code source. La détection est venue d'une alerte sur un jeton d'accès que le consortium n'avait pas créé. L'attaquant a été expulsé le jour même."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Copié** : l'annuaire qui stocke les identifiants des comptes (le nombre de condensats de mots de passe n'est pas précisé).",
+      "**Lus ou copiés** : des boîtes aux lettres de membres du personnel et du conseil d'administration.",
+      "**Considérés comme exposés** : fiches de membres et de participants, documents internes, tickets d'assistance, code source, configurations et identifiants entre serveurs.",
+      "**Indice sur le mobile** : l'attaquant a cherché dans les courriels des termes liés aux paiements, aux banques et aux crypto-actifs, ce que le W3C interprète comme un motif financier."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "À ce jour, le W3C n'a constaté ni détournement des données, ni modification de ses spécifications publiées, ni courriel émis depuis ses systèmes. Il rappelle que « les mots de passe ne sont pas stockés en clair, mais [que] les condensats peuvent être attaqués hors ligne ». Le nombre de comptes, de boîtes et de fiches touchés, ainsi que l'identité de l'attaquant, ne sont pas connus ; un rapport plus complet est annoncé."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Chaîne d'attaque, d'après le rapport du W3C</text><defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0 0 L8 4 L0 8 Z\" fill=\"#334155\"/></marker></defs><rect x=\"20\" y=\"70\" width=\"129\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"84.5\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">1. Requête</text><text x=\"84.5\" y=\"128\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">schéma piégé</text><text x=\"84.5\" y=\"146\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">envoyé au</text><text x=\"84.5\" y=\"164\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">validateur</text><path d=\"M153 145 H173\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"177\" y=\"70\" width=\"129\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"241.5\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">2. Exécution</text><text x=\"241.5\" y=\"128\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">Saxon lance</text><text x=\"241.5\" y=\"146\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">des commandes</text><text x=\"241.5\" y=\"164\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">sur le serveur</text><path d=\"M310 145 H330\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"334\" y=\"70\" width=\"129\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"398.5\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">3. Rebond</text><text x=\"398.5\" y=\"128\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">clés SSH et</text><text x=\"398.5\" y=\"146\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">mots de passe</text><text x=\"398.5\" y=\"164\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">trouvés</text><path d=\"M467 145 H487\" stroke=\"#334155\" stroke-width=\"2.5\" marker-end=\"url(#a)\"/><rect x=\"491\" y=\"70\" width=\"129\" height=\"150\" rx=\"12\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"555.5\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">4. Vol</text><text x=\"555.5\" y=\"128\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">annuaire,</text><text x=\"555.5\" y=\"146\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">courriels,</text><text x=\"555.5\" y=\"164\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#1e293b\">code source</text></svg>",
+     "alt": "Schéma en quatre étapes : requête piégée, exécution de commandes, rebond avec des identifiants trouvés, vol de données",
+     "caption": "Chaîne d'attaque simplifiée, d'après le rapport d'incident du W3C."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Exploitant d'une instance interne",
+       "text": "Une équipe qui héberge le validateur pour ses développeurs met à jour vers la version 26.12.22, puis fait tourner le service dans un conteneur isolé, sans accès aux clés ni aux sauvegardes."
+      },
+      {
+       "icon": "🔑",
+       "title": "Utilisateur d'un compte W3C",
+       "text": "Un membre d'un groupe de travail change son mot de passe, et aussi celui de tout autre service où il l'avait réutilisé, puis active la double authentification quand elle existe."
+      },
+      {
+       "icon": "🔍",
+       "title": "Équipe de sécurité",
+       "text": "Un RSSI cherche dans les journaux des valeurs inhabituelles de schéma ou de préréglage, en gardant en tête que les corps de requêtes POST sont rarement journalisés."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Du 19 au 20 décembre 2026",
+       "text": "Intrusion via le validateur, environ 32 heures d'accès."
+      },
+      {
+       "label": "22 décembre 2026",
+       "text": "Publication du correctif 26.12.22 et du compte rendu public."
+      },
+      {
+       "label": "Prochainement",
+       "text": "Rapport détaillé promis ; le validateur et cinq autres services restent hors ligne le temps d'un déploiement plus isolé."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le fond de l'affaire n'est pas la faille elle-même, mais ce qui a suivi : un service exposé à Internet pouvait atteindre des clés SSH, des sauvegardes et la gestion de configuration. Un outil de traitement de contenu fourni par des inconnus doit tourner dans un bac à sable sans aucun secret à portée de main. Le W3C prévoit d'ailleurs d'isoler ses services exposés, de durcir sauvegardes et configuration et de centraliser ses secrets : c'est le bon réflexe.",
+      "À un à trois ans, on peut s'attendre à ce que les logiciels de validation et de conversion de documents soient traités comme des surfaces d'attaque à part entière, avec exécution isolée par défaut. L'ironie est qu'une fonction pensée pour la souplesse (des schémas personnalisés) est devenue un passage vers le système."
+     ],
+     "verdict": "Une faille banale dans un outil de confiance devient grave quand le serveur qui l'héberge détient les clés du reste du réseau."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour Nu HTML Checker vers 26.12.22, isoler le service, faire tourner les secrets qu'il pouvait lire, et changer tout mot de passe W3C réutilisé ailleurs."
+    }
+   ],
+   "publishedAt": "2026-12-23T10:05:30+01:00"
+  },
+  {
+   "id": "openwrt-uhttpd-faille-critique-25-12-7",
+   "category": "cybersecurite",
+   "title": "OpenWrt corrige une faille vieille de 13 ans dans uhttpd : des commandes root sans authentification, mais pas de correctif pour la 24.10",
+   "summary": "Le serveur web uhttpd, qui sert l'interface LuCI des routeurs OpenWrt, comportait depuis 2013 un défaut mémoire noté 9,8 sur 10. La version 25.12.7 le corrige ; les anciennes versions restent exposées.",
+   "tags": [
+    "OpenWrt",
+    "uhttpd",
+    "LuCI",
+    "routeur",
+    "mémoire"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-22",
+   "icon": "📡",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><rect x=\"170\" y=\"190\" width=\"300\" height=\"70\" rx=\"16\" fill=\"#fff\" fill-opacity=\".92\"/><circle cx=\"210\" cy=\"225\" r=\"8\" fill=\"hsl(175,60%,40%)\"/><circle cx=\"240\" cy=\"225\" r=\"8\" fill=\"hsl(175,60%,40%)\"/><circle cx=\"270\" cy=\"225\" r=\"8\" fill=\"hsl(175,60%,40%)\"/><path d=\"M230 190 L200 90 M410 190 L440 90\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M290 150 Q320 110 350 150 M270 125 Q320 65 370 125\" stroke=\"#fff\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgQZyn-hu0frkBBpl6flDjh0MDOykIeAa2U78HtYsy2HfGh6Ciw8UHhOChwPIQmktVhji8T4MUo3ZkxQYtzlzxE6nztLlVFeB-5Q0Vls3SIc-L1vcLh3iBolL676Z8YjoFDIiUTdrRMzvOfuZ4xBD3CWcBkD8LVaLKmhUKzveaYrie9y_b_3_e-kwLN3wo/s1700-nu-rw-lo-l85-e365/openwrt-hack.jpg",
+    "alt": "Routeur OpenWrt et faille d'accès root",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "OpenWrt Patches 13-Year-Old Router Web Interface Flaw That Can Give Attackers Root Access",
+     "url": "https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "OpenWrt, le système libre très répandu sur les routeurs et points d'accès domestiques ou professionnels, a publié le 22 décembre 2026 la version 25.12.7, qui corrige une vulnérabilité critique de son serveur web uhttpd. Le défaut, présent dans le code depuis 2013, permet à toute personne capable d'atteindre l'interface web d'exécuter des commandes avec les droits root, sans se connecter. L'avis de sécurité porte l'identifiant GHSA-788h-w5m4-j5xv ; aucun CVE n'est encore attribué, OpenWrt en ayant fait la demande."
+    },
+    {
+     "type": "heading",
+     "text": "Comment fonctionne la faille",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le composant en cause est uhttpd, le serveur web par défaut qui accompagne LuCI, l'interface d'administration dans le navigateur. Une requête de liste adressée au point d'accès /ubus est traitée avant toute connexion. En répétant le même chemin d'objet, on fait grossir la réponse jusqu'à la limite de 16 Mio : au minimum, le serveur web plante. Mais uhttpd ne vérifiait pas l'échec de l'ajout d'une section imbriquée ; la fermeture de cette section écrivait alors hors de la zone mémoire prévue, ce qui corrompt la mémoire et ouvre la voie à une exécution de code."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Gravité",
+       "value": "9,8 sur 10 (CVSS)"
+      },
+      {
+       "label": "Identifiant",
+       "value": "GHSA-788h-w5m4-j5xv, CVE demandé"
+      },
+      {
+       "label": "Corrigé dans",
+       "value": "OpenWrt 25.12.7 et versions de développement postérieures au 6 novembre"
+      },
+      {
+       "label": "Paquet",
+       "value": "uhttpd 2026.11.05~93b05e0b ou plus récent"
+      },
+      {
+       "label": "Non corrigé",
+       "value": "24.10 et antérieures (24.10 en fin de vie depuis septembre 2026)"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le chercheur qui a signalé le problème, sous le pseudonyme jro-calif, a démontré l'exécution de commandes root sur OpenWrt 25.12.6 (cible armsr/armv8). L'avis précise que l'exploit dépend de l'agencement mémoire de cette version, mais qu'il faut considérer les autres versions et architectures comme exploitables. L'avis, publié le 13 décembre, mentionne que le signalement a été réalisé avec l'aide d'une IA. Aucune attaque n'était rapportée à la publication et la faille ne figure pas dans le catalogue KEV de la CISA américaine, ce qui n'exclut pas des exploitations discrètes."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que corrige la 25.12.7",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Ajout des vérifications manquantes lors de la création des sections imbriquées.",
+      "Plafonnement de la taille des réponses.",
+      "Les chemins répétés sont ignorés ; le nombre de chemins par requête est limité.",
+      "Correction d'un déni de service noté 7,5 qui pouvait bloquer LuCI, et d'une lecture mémoire hors limites notée 3,7."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le pare-feu par défaut d'OpenWrt bloque l'accès à l'interface depuis Internet : le risque se concentre donc sur les réseaux locaux, les invités, les appareils compromis du réseau interne et les routeurs dont l'administration a été ouverte vers l'extérieur. Changer le mot de passe administrateur ne protège pas, puisque la faille est atteinte avant l'authentification."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏠",
+       "title": "Particulier avec un routeur flashé",
+       "text": "Il met à jour via Attended Sysupgrade, qui conserve les paquets installés dans la série 25.12, et vérifie que l'interface n'est pas ouverte sur la connexion Internet."
+      },
+      {
+       "icon": "🏢",
+       "title": "Petite entreprise",
+       "text": "Un administrateur réserve l'accès LuCI à un réseau de gestion ou le lie à une adresse d'administration, et le coupe pour le Wi-Fi invité."
+      },
+      {
+       "icon": "🔧",
+       "title": "Bricoleur sur un vieux modèle",
+       "text": "Faute de pouvoir passer en 25.12, il arrête et désactive uhttpd (ou limite l'accès par pare-feu) et gère le routeur en SSH."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2013",
+       "text": "Apparition du code fautif dans uhttpd."
+      },
+      {
+       "label": "6 novembre 2026",
+       "text": "Premières versions de développement contenant le correctif."
+      },
+      {
+       "label": "13 décembre 2026",
+       "text": "Publication de l'avis de sécurité."
+      },
+      {
+       "label": "22 décembre 2026",
+       "text": "Sortie d'OpenWrt 25.12.7."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Treize ans d'existence pour un défaut mémoire dans un composant exposé avant l'authentification : le cas rappelle que les protections par défaut (pare-feu fermé) font beaucoup du travail, et qu'il suffit d'un réseau interne compromis pour les contourner. L'absence de correctif pour la 24.10, pourtant fin de vie très récente, laisse de nombreux appareils sans solution autre que l'isolement.",
+      "À un à trois ans, la découverte de failles anciennes assistée par l'IA risque d'augmenter le rythme des correctifs sur les composants réseau historiques. Cela plaide pour des mises à jour plus faciles et pour une administration jamais exposée sur le même réseau que les invités."
+     ],
+     "verdict": "Mettre à jour, ou isoler l'interface : sans l'un ou l'autre, un simple accès au réseau local suffit."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "OpenWrt 25.12.7 corrige la faille uhttpd ; sans mise à jour possible, restreindre ou désactiver l'interface web."
+    }
+   ],
+   "publishedAt": "2026-12-23T10:05:30+01:00"
+  },
+  {
+   "id": "whatsapp-chiffrement-post-quantique-hybride",
+   "category": "cybersecurite",
+   "title": "WhatsApp déploie un chiffrement post-quantique hybride pour les conversations individuelles",
+   "summary": "Meta ajoute une protection résistante aux ordinateurs quantiques au chiffrement de bout en bout des discussions à deux, sur mobile et sur le web. Aucune action n'est demandée aux utilisateurs, mais plusieurs points restent à préciser.",
+   "tags": [
+    "WhatsApp",
+    "Meta",
+    "post-quantique",
+    "ML-KEM",
+    "chiffrement"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-23",
+   "icon": "💬",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><rect x=\"230\" y=\"150\" width=\"180\" height=\"140\" rx=\"22\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M270 150 V115 A50 50 0 0 1 370 115 V150\" stroke=\"#fff\" stroke-width=\"16\" fill=\"none\"/><circle cx=\"320\" cy=\"207\" r=\"18\" fill=\"hsl(175,60%,38%)\"/><rect x=\"312\" y=\"215\" width=\"16\" height=\"42\" rx=\"6\" fill=\"hsl(175,60%,38%)\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi41Fie7giF0gQcCBsD6SHEX8JINQtaXBKyC_u3eSP5RnhttKzW4PXKJy21t3cFTjAaG-y9iXNksx6AM9fSodHXGYQPiWwVc14c63HxPfzRtOkNkivuDz-OQIMmpsND7_De2dTb5IYeyPfbIrCpmP_21EU-KZkawQsBiyf9A2Nm8-qmHe2caFs8ufwUtOc/s1700-nu-rw-lo-l85-e365/whatsapp-post-quantum.jpg",
+    "alt": "Illustration du chiffrement post-quantique dans WhatsApp",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "WhatsApp Begins Rolling Out Hybrid Post-Quantum Encryption for One-on-One Chats",
+     "url": "https://thehackernews.com/2026/12/whatsapp-begins-rolling-out-hybrid-post.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Meta a annoncé le début du déploiement d'une protection post-quantique hybride dans le chiffrement de bout en bout de WhatsApp. La première étape concerne les conversations individuelles, sur mobile et sur le web ; d'autres plateformes et d'autres fonctions suivront au premier semestre 2027, selon l'article de The Hacker News daté du 23 décembre 2026. Le but est de contrer la stratégie dite « récolter maintenant, déchiffrer plus tard » : enregistrer aujourd'hui des échanges chiffrés pour les lire dans quelques années, quand des machines suffisamment puissantes ou des attaques mathématiques plus efficaces existeront."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que « hybride » veut dire",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Une approche hybride superpose un algorithme récent, conçu pour résister aux ordinateurs quantiques, à un algorithme classique éprouvé : pour lire les messages, un attaquant devrait casser les deux. L'article cite ML-KEM pour l'établissement des clés et ML-DSA pour les signatures numériques parmi les choix de Meta, sans préciser la construction exacte retenue pour WhatsApp, ni l'algorithme classique associé. Ce point reste donc à confirmer dans la documentation technique de l'entreprise. La connexion entre l'application et les serveurs bénéficiait déjà d'une protection résistante au quantique ; le chantier porte désormais sur le chiffrement des messages eux-mêmes."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Périmètre actuel",
+       "value": "conversations individuelles, mobile et web"
+      },
+      {
+       "label": "Prochaine phase",
+       "value": "davantage de fonctions et de plateformes, premier semestre 2027"
+      },
+      {
+       "label": "Objectif de Meta",
+       "value": "protections prévues achevées d'ici fin 2027, systèmes critiques d'abord"
+      },
+      {
+       "label": "Action utilisateur",
+       "value": "aucune : pas de réglage à activer, pas de réinitialisation"
+      },
+      {
+       "label": "Vérification possible",
+       "value": "non précisée : pas de moyen de savoir si une conversation précise est couverte"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Un contexte d'urgence",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le calendrier s'inscrit dans un climat tendu. Le 2 décembre 2026, un avertissement conjoint du bureau du directeur national de la cybersécurité de la Maison-Blanche, de la NSA et de la CISA indiquait que des modèles d'IA récents avaient résolu des problèmes mathématiques jusque-là ouverts et utiles à la cryptographie, tout en jugeant que cela ne représentait pas « une menace immédiate et généralisée ». Le 6 décembre, OpenAI et Anthropic ont précisé que leurs chercheurs étaient à l'origine de la découverte de ces faiblesses et que les standards post-quantiques de remplacement n'étaient pas touchés. Microsoft a, de son côté, ramené à fin 2027 son objectif de migration, auparavant fixé à 2029. Signal avait pris de l'avance avec PQXDH dès septembre 2023 et Apple avec PQ3 dans iMessage en février 2024."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "👤",
+       "title": "Utilisateur ordinaire",
+       "text": "Il garde l'application à jour et n'a aucune manipulation à faire ; ses futurs échanges individuels gagnent une couche de protection à long terme."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Organisation sensible",
+       "text": "Un cabinet ou une administration qui échange des informations à longue durée de confidentialité y voit un argument pour planifier sa propre migration cryptographique."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Équipe de sécurité",
+       "text": "Elle inventorie ses usages de chiffrement (messagerie, VPN, certificats) pour repérer ce qui devra passer au post-quantique d'ici 2027."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril 2016",
+       "text": "Chiffrement de bout en bout activé par défaut dans WhatsApp."
+      },
+      {
+       "label": "Septembre 2023",
+       "text": "Signal adopte PQXDH."
+      },
+      {
+       "label": "Février 2024",
+       "text": "Apple lance PQ3 pour iMessage."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Début du déploiement hybride dans WhatsApp, un indicateur étant apparu dans une bêta Android le 9 décembre."
+      },
+      {
+       "label": "Premier semestre 2027",
+       "text": "Extension prévue à davantage de plateformes et de fonctions."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'annonce est bienvenue, mais le manque de précisions est frappant : version de l'application, algorithmes exacts, taux de conversations déjà concernées, absence de vérificateur. Sans transparence, l'utilisateur doit se fier à la parole de l'éditeur, ce qui est un paradoxe pour un chiffrement censé réduire la confiance requise.",
+      "À un à trois ans, la migration post-quantique devrait devenir un critère de comparaison des messageries, comme l'a été le chiffrement de bout en bout. Les conversations de groupe, les sauvegardes et les appels seront les vrais tests."
+     ],
+     "verdict": "Une avancée réelle et sans effort pour l'utilisateur, mais qui réclame une documentation technique et un moyen de vérification."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Hybride signifie deux protections empilées. Pour WhatsApp, seules les discussions à deux sont concernées pour l'instant."
+    }
+   ],
+   "publishedAt": "2026-12-23T10:05:30+01:00"
+  },
+  {
+   "id": "pymilvus-3-0-6-publication-malveillante",
+   "category": "cybersecurite",
+   "title": "PyMilvus : une version piégée publiée 30 minutes sur PyPI via le pipeline de publication du projet",
+   "summary": "La version 3.0.6 du SDK Python de Milvus a brièvement embarqué un voleur d'identifiants. Une erreur de code l'a empêché d'envoyer ses données, mais la méthode, le détournement du processus de publication, inquiète.",
+   "tags": [
+    "PyMilvus",
+    "PyPI",
+    "chaîne d'approvisionnement",
+    "CI/CD",
+    "identifiants"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-22",
+   "icon": "🐍",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><path d=\"M320 80 L450 140 V260 L320 320 L190 260 V140 Z\" fill=\"#fff\" fill-opacity=\".9\"/><path d=\"M190 140 L320 200 L450 140 M320 200 V320\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"10\" fill=\"none\"/><circle cx=\"440\" cy=\"90\" r=\"30\" fill=\"#fff\" fill-opacity=\".35\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxNEFx_R0C6NrZVnE5WfG7yJeik4EietbMimnVF5W5cJpOsq_d8KizsxGVZeXy4U-8mKro52aEfVOE5RFtls_qh9vRQ6GO9CZswY44VOhyQup8Som50k3DnQT9ugaF1H5tCt9p_ZwjCGeVMAX0AQUlaFvmmT5Zp2Y5yf8TlXFux4Pr27qjhdfIQHQgENj5/s1700-nu-rw-lo-l85-e365/python-code.jpg",
+    "alt": "Code Python illustrant une attaque sur la chaîne de publication",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Hackers Abuse PyMilvus Release Pipeline to Target Cloud and AI Developer Credentials",
+     "url": "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 22 décembre 2026, une version malveillante du paquet PyMilvus, le SDK Python officiel de la base de données vectorielle Milvus éditée par Zilliz, est restée en ligne sur PyPI pendant environ 30 minutes avant d'être retirée. La version 3.0.6 contenait un voleur d'identifiants qui s'exécutait dès l'instruction `import pymilvus`. Selon le chercheur de SafeDep cité par The Hacker News, le code plantait pendant la collecte des fichiers et n'atteignait jamais l'étape d'envoi : les données n'auraient donc pas été exfiltrées. La dernière version saine est la 3.0.5."
+    },
+    {
+     "type": "heading",
+     "text": "Une attaque par le processus de publication",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le point le plus préoccupant est la méthode. Un unique commit, signé par `sre-ci-robot`, le compte d'automatisation GitHub du projet, a ajouté plus de 160 lignes à `pymilvus/__init__.py` sous le libellé anodin « module initialization update ». L'attaquant a ensuite utilisé le flux de publication existant et la fonction de publication de confiance de PyPI (Trusted Publishing) pour mettre en ligne le paquet : aucune clé volée n'était nécessaire en aval, puisque le pipeline lui-même faisait foi. Une version 3.1.0rc122 avait aussi été poussée sur TestPyPI auparavant."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Version piégée",
+       "value": "PyMilvus 3.0.6, environ 30 minutes en ligne le 22 décembre 2026"
+      },
+      {
+       "label": "Version saine",
+       "value": "3.0.5"
+      },
+      {
+       "label": "Déclenchement",
+       "value": "à l'import du module"
+      },
+      {
+       "label": "Cibles visées",
+       "value": "identifiants cloud, jetons de gestion de code, variables d'environnement, accès aux outils d'IA pour développeurs (Claude Code, Gemini CLI, OpenCode, OpenClaw)"
+      },
+      {
+       "label": "Exfiltration",
+       "value": "connexion HTTP non chiffrée vers 131.162.125[.]176:8080, défaillante"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Un second incident du même type",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "SafeDep rapporte aussi une attaque sur l'intégration continue d'Open Interpreter : un compte GitHub disposant d'un droit d'écriture, peut-être compromis, a poussé des workflows qui extrayaient des secrets dans trois dépôts. Ils visaient 22 secrets (identifiants Apple, Azure et AWS servant à publier l'application de bureau). Cinq exécutions ont réussi en moins de 25 minutes, dont une dans l'environnement de production, avec 13 secrets demandés. Les secrets étaient imprimés en hexadécimal pour échapper au masquage des journaux, puis les branches ont été supprimées en quelques minutes. Les noms de branches commencent par « i » suivi d'un nombre, un motif que ReliaQuest juge plus fiable comme piste de chasse qu'un nom d'outil. Rien ne prouve qu'un même opérateur soit derrière les deux affaires."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Vérifier les manifestes de dépendances et les inventaires de paquets installés.",
+      "Retirer la version compromise et épingler la 3.0.5.",
+      "Reconstruire les environnements avec des caches de paquets propres.",
+      "Révoquer et renouveler les identifiants potentiellement exposés, puis examiner les journaux."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏗️",
+       "title": "Équipe plateforme",
+       "text": "Elle fixe les versions dans un fichier de verrouillage avec empreintes, afin qu'une nouvelle publication ne soit jamais installée automatiquement."
+      },
+      {
+       "icon": "🤖",
+       "title": "Développeur d'applications d'IA",
+       "text": "Il vérifie si sa machine ou son CI a installé la 3.0.6 ce 22 décembre et renouvelle ses jetons cloud en cas de doute."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Mainteneur de projet",
+       "text": "Il protège les branches et les workflows de publication par des revues obligatoires et exige une approbation humaine avant toute publication."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "22 décembre 2026",
+       "text": "Publication de la 3.0.6 piégée, retrait après environ 30 minutes."
+      },
+      {
+       "label": "Avant la 3.0.6",
+       "text": "Une préversion 3.1.0rc122 avait été poussée sur TestPyPI."
+      },
+      {
+       "label": "Suites",
+       "text": "Les mainteneurs doivent examiner leurs accès et leur pipeline ; l'analyse complète n'est pas encore publique."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le Trusted Publishing supprime des jetons à longue durée de vie, ce qui est un progrès, mais il déplace la confiance vers le dépôt et ses automatisations : celui qui peut pousser du code dans la bonne branche publie. L'incident montre qu'un compte de robot trop puissant est une cible de choix.",
+      "D'ici un à trois ans, on peut s'attendre à voir se généraliser les publications soumises à approbation manuelle, les attestations de provenance vérifiées par les installateurs et le cloisonnement des secrets d'IA dans des environnements éphémères."
+     ],
+     "verdict": "La sécurité d'un paquet se joue autant dans son pipeline de publication que dans son code."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Ne pas installer PyMilvus 3.0.6 ; épingler la 3.0.5 et renouveler les secrets si la version a été utilisée."
+    }
+   ],
+   "publishedAt": "2026-12-23T10:05:30+01:00"
+  }
+ ]
+}
