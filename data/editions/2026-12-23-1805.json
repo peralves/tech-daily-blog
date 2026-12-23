@@ -1,0 +1,604 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-23",
+ "generatedAt": "2026-12-23T18:05:25+01:00",
+ "title": "Grafana, MongoDB, DNSSEC et DarkSword : le point cybersécurité du soir",
+ "summary": "Quatre alertes à traiter avant les fêtes : deux failles critiques dans des outils d'administration (Grafana, MongoDB Ops Manager), une faiblesse de validation DNSSEC et une campagne d'exploitation visant les iPhone sous iOS 18 via des sites d'actualité piégés.",
+ "highlights": [
+  "Grafana : CVE-2026-142621, note 9,2, exécution de code possible par un simple lecteur",
+  "MongoDB Ops Manager : réinitialisation du mot de passe administrateur sans authentification, pas de correctif nommé",
+  "DNSSEC : de fausses réponses acceptées par BIND, Knot Resolver et PowerDNS, correctifs publiés depuis juillet",
+  "DarkSword : au moins 19 médias piégés, les iPhone sous iOS 26 épargnés"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "grafana-sql-expressions-cve-2026-142621",
+   "category": "cybersecurite",
+   "title": "Grafana corrige une faille critique dans les « expressions SQL » : un simple lecteur pourrait exécuter du code sur le serveur",
+   "summary": "Notée 9,2 sur 10, la faille CVE-2026-142621 touche une fonction activée par défaut dans Grafana 13.1.0. Voici qui est concerné, ce qu'on sait de l'exploitation et comment réduire le risque avant la mise à jour.",
+   "tags": [
+    "Grafana",
+    "CVE-2026-142621",
+    "supervision",
+    "exécution de code",
+    "correctif"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-23",
+   "icon": "📊",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><rect x=\"150\" y=\"90\" width=\"340\" height=\"190\" rx=\"18\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M185 240 L245 180 L295 215 L360 140 L450 195\" stroke=\"hsl(175,60%,35%)\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"450\" cy=\"195\" r=\"16\" fill=\"hsl(8,80%,55%)\"/><path d=\"M450 183 V207 M438 195 H462\" stroke=\"#fff\" stroke-width=\"5\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgEO8WRdCTZoeeenkxoAL7mi1mp_PdB4O58c0nYj-mCTm8omixTOP1rGVo_ttvQ_Fd_djlc-OowxNIu5uhRS20xHE52M_Gvf1iPmj83EOmg-8HyZhyMtqk9E0Mz_V7BLbqWTQ3j67q2TcRE6gGZ6yM3UWvzkoBD8imhgFnrijyJoEXFyH0N5QoldPArb_k/s1700-nu-rw-lo-l85-e365/grafana.jpg",
+    "alt": "Logo de Grafana illustrant la faille critique corrigée",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Grafana Patches Critical SQL Expressions Flaw That Could Let Viewers Execute Arbitrary Code",
+     "url": "https://thehackernews.com/2026/12/grafana-patches-critical-sql.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Grafana, l'outil de visualisation et de supervision présent dans un très grand nombre de systèmes d'information, a publié des correctifs pour une vulnérabilité critique référencée **CVE-2026-142621** et notée 9,2 sur 10. L'avis a été publié le 22 décembre 2026 et relayé le lendemain par The Hacker News. La faille se situe dans les « expressions SQL », une fonction qui permet d'exécuter des requêtes SQL, sur le serveur Grafana, à partir des résultats d'interrogation des sources de données. Selon l'avis, elle pourrait servir à exécuter du code arbitraire avec les droits du processus Grafana. Elle a été signalée par OpenAI, que Grafana Labs crédite pour la découverte."
+    },
+    {
+     "type": "heading",
+     "text": "Une condition de concurrence au cœur d'une fonction très répandue",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Il s'agit d'une *condition de concurrence* (« race condition ») : deux opérations qui devraient se dérouler dans un ordre précis se chevauchent, et le programme se retrouve dans un état que ses auteurs n'avaient pas prévu. Dans le pire cas, le serveur plante ; dans le cas visé par l'avis, un attaquant pourrait faire exécuter du code. À ce stade, l'avis public ne contient aucune démonstration d'exécution de code, et la CISA, l'agence américaine de cybersécurité, ne signale aucune exploitation connue. Elle estime par ailleurs que l'attaque ne serait pas automatisable. Ces éléments ne justifient pas de repousser la mise à jour : une démonstration publique peut apparaître quelques jours après un correctif."
+    },
+    {
+     "type": "heading",
+     "text": "Qui est exposé ?",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Grafana 13.1.0",
+       "value": "Fonction activée par défaut : version vulnérable en l'état"
+      },
+      {
+       "label": "Versions antérieures",
+       "value": "Vulnérables seulement si l'option `sqlExpressions` est activée"
+      },
+      {
+       "label": "Lignes 12.1, 12.2 et 12.3",
+       "value": "Aucun correctif : ces branches ne sont plus prises en charge"
+      },
+      {
+       "label": "Ligne 13.0",
+       "value": "Fin de prise en charge le 9 janvier 2027"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le profil de l'attaquant compte beaucoup. Il suffit d'un compte au rôle **Viewer** (lecteur), qui peut interroger directement les sources de données, ou d'un visiteur anonyme lorsque l'installation attribue ce rôle aux anonymes. En revanche, les liens de dashboards partagés à l'extérieur ne donnent pas ce droit de requête, d'après la documentation de Grafana. Sur l'édition Enterprise, les permissions sur les sources de données peuvent aussi limiter qui a le droit d'interroger : l'exposition réelle varie donc d'une installation à l'autre. L'article signale en outre que l'enregistrement CVE ne liste que certaines versions (12.1.10, 12.2.8, 12.3.6, 12.4.2 et 13.0.0) et paraît incomplet : l'absence d'une version dans cette liste ne vaut pas feu vert."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire dès maintenant ?",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Mettre à jour vers une version corrigée : des correctifs existent pour six lignes de versions, et leurs notes de publication citent la CVE.",
+      "À défaut, désactiver temporairement l'option `sqlExpressions` (section `[feature_toggles]` du fichier de configuration), après avoir vérifié quels tableaux de bord, alertes et règles d'enregistrement en dépendent.",
+      "Pour un Grafana géré par un prestataire, demander la confirmation du correctif : ni l'avis ni l'enregistrement CVE ne traitent des services hébergés.",
+      "Planifier la sortie des branches 12.x non maintenues, pour lesquelles aucun correctif ne viendra."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Équipe d'exploitation d'une PME",
+       "text": "Un Grafana interne ouvert à tous les salariés en lecture seule : le rôle Viewer suffit, la mise à jour devient prioritaire."
+      },
+      {
+       "icon": "🌐",
+       "title": "Tableau de bord public",
+       "text": "Une instance qui autorise l'accès anonyme en lecture est la configuration la plus exposée ; la désactivation de l'option est une parade immédiate."
+      },
+      {
+       "icon": "🧰",
+       "title": "Prestataire d'infogérance",
+       "text": "Il recense ses clients sur Grafana 13.1.0 et sur les branches 12.1 à 12.3 pour planifier des migrations avant la fin de prise en charge."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 novembre 2026",
+       "text": "Divulgation d'une autre faille, de gravité moyenne, qui provoque un plantage déclenché par un lecteur (CVE-2026-107509)."
+      },
+      {
+       "label": "22 décembre 2026",
+       "text": "Publication de l'avis pour CVE-2026-142621 et des versions corrigées."
+      },
+      {
+       "label": "9 janvier 2027",
+       "text": "Fin de prise en charge de la ligne 13.0, à anticiper dans les calendriers de mise à jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette faille rappelle qu'un outil de supervision est devenu une cible de choix : il détient des accès à de nombreuses bases et des secrets de connexion. Une exécution de code sur ce serveur peut donner un point d'appui vers le reste du système d'information. Le fait que la découverte soit créditée à OpenAI illustre aussi la place croissante de la recherche de vulnérabilités assistée par IA.",
+      "Dans un à trois ans, on peut s'attendre à voir davantage de failles trouvées de cette manière, donc davantage de correctifs à appliquer vite. Les équipes qui automatiseront l'inventaire et la mise à jour de leurs outils d'observabilité seront mieux placées que celles qui comptent sur des vérifications manuelles."
+     ],
+     "verdict": "Pas d'exploitation connue, mais une fonction activée par défaut et un correctif à appliquer sans attendre."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour Grafana, ou désactiver `sqlExpressions` en attendant. Aucune exploitation connue au 23 décembre 2026, d'après la source."
+    }
+   ],
+   "publishedAt": "2026-12-23T18:05:25+01:00"
+  },
+  {
+   "id": "mongodb-ops-manager-cve-2026-155101",
+   "category": "cybersecurite",
+   "title": "MongoDB Ops Manager : une faille critique permet de réinitialiser le mot de passe de l'administrateur sans être connecté",
+   "summary": "Notée 9,8 selon CVSS 3.1, CVE-2026-155101 exploite une différence de traitement des majuscules et minuscules Unicode dans la réinitialisation des mots de passe. Aucun correctif n'était nommé au 23 décembre.",
+   "tags": [
+    "MongoDB",
+    "Ops Manager",
+    "CVE-2026-155101",
+    "mot de passe",
+    "Unicode"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "sourceDate": "2026-12-23",
+   "icon": "🍃",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><ellipse cx=\"320\" cy=\"110\" rx=\"110\" ry=\"34\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M210 110 V240 C210 262 260 278 320 278 C380 278 430 262 430 240 V110\" fill=\"#fff\" fill-opacity=\".75\"/><circle cx=\"320\" cy=\"200\" r=\"30\" fill=\"hsl(160,60%,30%)\"/><rect x=\"306\" y=\"196\" width=\"28\" height=\"22\" rx=\"4\" fill=\"#fff\"/><path d=\"M312 196 v-8 a8 8 0 0 1 16 0 v8\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDAp3AjT6ltxu-JJd8fd0IeufuUEvDNng8oMM14ZygGock-WHHopgyFB_YQww1C_8wKDfr1XGsF6dqTWbplTSus_Cf2QzFegwAF7M5s6NddyuvSmig8M7jXZOuzJ9AslnqJRbkIzqoLD-RBAXCInUSh4250_A5PdU12LxgaRksieFkLUSDBsSSfS6snTU/s1700-nu-rw-lo-l85-e365/mongodb.jpg",
+    "alt": "Illustration associée à la faille de MongoDB Ops Manager",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords",
+     "url": "https://thehackernews.com/2026/12/critical-mongodb-ops-manager-flaw-lets.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "MongoDB a divulgué le 22 décembre 2026 une vulnérabilité critique, **CVE-2026-155101**, dans Ops Manager, la console qui sert à superviser, sauvegarder et administrer des déploiements MongoDB auto-hébergés. Elle est notée 9,3 selon CVSS 4.0 et 9,8 selon CVSS 3.1. Les vecteurs décrits par l'éditeur indiquent une attaque par le réseau, sans privilège ni action d'un utilisateur. Autrement dit, quelqu'un qui peut joindre la console peut, sans se connecter, définir le mot de passe d'un autre compte local, y compris celui du propriétaire global."
+    },
+    {
+     "type": "heading",
+     "text": "Une subtilité Unicode dans la réinitialisation du mot de passe",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "La cause est une incohérence dans la manière dont les majuscules et minuscules Unicode sont traitées par la fonction de réinitialisation des mots de passe. Ce type de défaut est classique : deux parties du code ne s'accordent pas sur l'égalité de deux identifiants, et l'attaquant en profite pour être pris pour quelqu'un d'autre. Le détail technique n'est pas publié, et le découvreur n'est pas nommé dans l'article."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les conséquences potentielles sont lourdes : contrôle administratif complet de la console, accès aux données de gestion de toutes les organisations et de tous les projets, et verrouillage du véritable propriétaire. Il faut toutefois préciser qu'il s'agit de comptes de la **console** Ops Manager, et non des identifiants des bases MongoDB elles-mêmes. Un attaquant maître de la console pourrait néanmoins modifier la configuration des déploiements qu'elle pilote."
+    },
+    {
+     "type": "heading",
+     "text": "État des correctifs et exposition",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Condition",
+       "value": "Installations qui autorisent l'inscription libre, ce que l'éditeur présente comme le réglage par défaut"
+      },
+      {
+       "label": "Versions citées",
+       "value": "Les versions stables 8.0.29 et 9.0.3 figurent dans les plages touchées"
+      },
+      {
+       "label": "Correctif",
+       "value": "Aucune version corrigée nommée au 23 décembre 2026 (alerte, enregistrement CVE, page de téléchargement)"
+      },
+      {
+       "label": "Exploitation",
+       "value": "Aucune exploitation connue selon la CISA, qui juge l'attaque automatisable"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'absence de version corrigée est le point le plus préoccupant. Un correctif réservé aux clients n'est pas exclu : les administrateurs doivent donc interroger l'éditeur pour obtenir une version réparée. En attendant, la source recommande de passer le paramètre `mms.user.invitationOnly` à `true` lorsque l'inscription ouverte n'est pas nécessaire. Cela réduit l'exposition sans constituer un correctif, et MongoDB n'a pas indiqué si cela bloque entièrement l'attaque."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Restreindre l'accès réseau à la console Ops Manager (VPN, liste d'adresses autorisées) plutôt que de l'exposer sur Internet.",
+      "Examiner les journaux d'audit : PASSWORD_RESET_EMAIL_SENT_AUDIT, PASSWORD_RESET_AUDIT et PASSWORD_UPDATED_AUDIT, rapprochés des connexions des propriétaires de comptes.",
+      "Prévoir un plan de changement des secrets stockés dans la console si un doute apparaît."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Entreprise avec Ops Manager interne",
+       "text": "L'équipe de données passe l'inscription en mode sur invitation et filtre l'accès à la console par réseau privé."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de sécurité",
+       "text": "Elle recherche dans les journaux d'audit toute réinitialisation de mot de passe sans courriel de demande associé."
+      },
+      {
+       "icon": "📞",
+       "title": "Responsable de l'exploitation",
+       "text": "Il contacte l'éditeur pour savoir si un correctif client existe et à quelle date une version publique est attendue."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "22 décembre 2026",
+       "text": "Divulgation de la faille par MongoDB."
+      },
+      {
+       "label": "23 décembre 2026",
+       "text": "Aucune version corrigée publique n'est nommée ; la CISA ne signale pas d'exploitation."
+      },
+      {
+       "label": "Prochains jours",
+       "text": "Publication attendue d'un correctif ou d'un contournement validé par l'éditeur : à vérifier sur ses pages officielles."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Réinitialiser le mot de passe d'un compte est l'une des fonctions les plus sensibles d'une application : c'est une porte dérobée légitime. Les erreurs de normalisation de texte, notamment avec Unicode, sont connues depuis des années ; qu'elles réapparaissent dans un produit d'administration montre que ces tests restent trop rares.",
+      "À un horizon de un à trois ans, la pression devrait pousser les éditeurs à tester systématiquement la comparaison d'identifiants avec des jeux de caractères exotiques. D'ici là, la prudence consiste à ne jamais exposer une console d'administration à Internet, quel que soit son niveau de correction."
+     ],
+     "verdict": "Une faille facile à automatiser, sans correctif public clair : l'isolement réseau de la console est la mesure la plus utile."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Passer `mms.user.invitationOnly` à `true`, restreindre l'accès réseau et surveiller les journaux d'audit en attendant un correctif confirmé par MongoDB."
+    }
+   ],
+   "publishedAt": "2026-12-23T18:05:25+01:00"
+  },
+  {
+   "id": "dnssec-synthese-agressive-bind-unbound-knot-powerdns",
+   "category": "cybersecurite",
+   "title": "DNSSEC : une faille de validation permettait de faire accepter de fausses réponses par BIND, Knot Resolver et PowerDNS Recursor",
+   "summary": "Des chercheurs ont montré qu'un attaquant disposant d'un simple domaine signé pouvait tromper des résolveurs DNS et obtenir des réponses falsifiées marquées comme authentifiées. Les correctifs datent de juillet 2026.",
+   "tags": [
+    "DNSSEC",
+    "BIND",
+    "Unbound",
+    "PowerDNS",
+    "Knot Resolver",
+    "DNS"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-23",
+   "icon": "🧭",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"320\" cy=\"180\" r=\"95\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-opacity=\".9\"/><ellipse cx=\"320\" cy=\"180\" rx=\"40\" ry=\"95\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-opacity=\".8\"/><path d=\"M225 180 H415\" stroke=\"#fff\" stroke-width=\"6\"/><circle cx=\"420\" cy=\"110\" r=\"26\" fill=\"hsl(8,80%,55%)\"/><path d=\"M410 100 L430 120 M430 100 L410 120\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKSCynIuNbXm-43phJhhIp1x-kJKrVoGSNt_cBiygzxv_7lkYzNb973NSjSIv6HBkVp0A03EjYpmtiGQmeyyBoMALYS4nttM1XGqFHudwQACBZfXQEfxN9AIrVfCT5Wv5h-Y8Oa1p4vgDsK8Ee8The2CFaTg97P98VB3xEAxUMPKGmoDyDgAzNbJolW2I/s1700-nu-rw-lo-l85-e365/dnssec.jpg",
+    "alt": "Illustration d'une attaque sur la validation DNSSEC",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "DNSSEC Flaw Let Attackers Trick Major DNS Resolvers Into Authenticating Forged Answers",
+     "url": "https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le DNS traduit les noms de domaine en adresses ; DNSSEC y ajoute des signatures cryptographiques pour que l'on puisse vérifier qu'une réponse n'a pas été falsifiée. Or des chercheurs de Palo Alto Networks (Unit 42), de l'université Purdue, de l'université du Texas à Dallas et de l'université de Californie à Irvine ont montré que la validation de plusieurs logiciels très répandus pouvait être trompée. Leur travail, présenté en novembre à DNS-OARC et relayé le 23 décembre 2026 par The Hacker News, concerne BIND, Knot Resolver et PowerDNS Recursor, ainsi que, selon certaines variantes, Unbound."
+    },
+    {
+     "type": "heading",
+     "text": "Le mécanisme : la « synthèse agressive » des réponses négatives",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour répondre plus vite et soulager les serveurs, les résolveurs peuvent réutiliser des preuves en cache attestant qu'un nom n'existe pas. On parle de *synthèse agressive*, activée par défaut dans les quatre produits. L'attaquant n'a besoin que d'un domaine signé DNSSEC à lui : une signature issue de sa zone enfant peut passer les contrôles du résolveur comme si elle couvrait un caractère générique (« wildcard ») de la zone parente. Le résolveur fabrique alors lui-même des réponses pour des noms inexistants de la zone parente, avec une adresse falsifiée et le drapeau « AD » (*Authenticated Data*), qui signale aux clients que la réponse est authentifiée."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f1f5f9\"/><g font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\"><rect x=\"20\" y=\"110\" width=\"130\" height=\"64\" rx=\"10\" fill=\"#fff\" stroke=\"#64748b\"/><text x=\"85\" y=\"138\">Utilisateur</text><text x=\"85\" y=\"158\" font-size=\"12\">demande un nom</text><rect x=\"255\" y=\"110\" width=\"130\" height=\"64\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"320\" y=\"138\">Résolveur</text><text x=\"320\" y=\"158\" font-size=\"12\">cache NSEC</text><rect x=\"490\" y=\"30\" width=\"130\" height=\"64\" rx=\"10\" fill=\"#fff\" stroke=\"#64748b\"/><text x=\"555\" y=\"58\">Zone de</text><text x=\"555\" y=\"78\">l'attaquant</text><rect x=\"490\" y=\"200\" width=\"130\" height=\"64\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"555\" y=\"228\">Réponse falsifiée</text><text x=\"555\" y=\"248\" font-size=\"12\">drapeau AD</text></g><g stroke=\"#334155\" stroke-width=\"2\" fill=\"none\"><path d=\"M150 142 H255\"/><path d=\"M385 130 L490 70\"/><path d=\"M385 160 L490 225\"/></g><text x=\"320\" y=\"285\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">Une signature de zone enfant est prise pour une preuve valable dans la zone parente</text></svg>",
+     "alt": "Schéma montrant un attaquant, un résolveur DNS avec cache NSEC et une réponse falsifiée marquée comme authentifiée",
+     "caption": "Principe simplifié de l'attaque : une preuve issue de la zone de l'attaquant est utilisée à tort pour la zone parente."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le tour de force est qu'il ne faut ni interception du trafic ni clé volée. L'attaque n'a fonctionné que contre des zones parentes utilisant NSEC, et non NSEC3, deux méthodes de preuve d'inexistence. Les tests ont montré que Technitium et Hickory DNS ne renvoyaient aucune réponse falsifiée, et qu'Unbound arrêtait l'attaque de base avec une erreur, une variante produisant toutefois une réponse falsifiée sans le drapeau AD."
+    },
+    {
+     "type": "heading",
+     "text": "Versions corrigées",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "BIND 9 (CVE-2026-11721)",
+       "value": "Corrigé dans 9.20.26, 9.21.24 et 9.20.26-S1"
+      },
+      {
+       "label": "Unbound (CVE-2026-44690)",
+       "value": "Corrigé dans 1.25.2, lorsque `aggressive-nsec` est activé"
+      },
+      {
+       "label": "PowerDNS Recursor (CVE-2026-52688)",
+       "value": "Corrigé dans 5.2.12, 5.3.9 et 5.4.4"
+      },
+      {
+       "label": "Knot Resolver",
+       "value": "Corrigé dans 5.7.7 et 6.4.1, sans CVE attribuée"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les quatre projets ont publié leurs correctifs le 22 juillet 2026, après un signalement en avril. Les mainteneurs de BIND et de PowerDNS ont évalué la faille à 7,5. L'ISC ne connaît ni contournement ni exploitation active, et les chercheurs n'ont rapporté aucune attaque. Un balayage au 1er mai 2026 avait toutefois relevé que 3 742 des 62 618 résolveurs ouverts validant DNSSEC (environ 6 %) utilisaient la fonction concernée. Autre point d'attention : le correctif de Knot Resolver n'ayant pas de CVE, une veille fondée sur ces identifiants ne le signalera pas, et les paquets Debian 12 de PowerDNS Recursor et d'Unbound étaient encore listés comme vulnérables."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🌍",
+       "title": "Fournisseur d'accès ou hébergeur",
+       "text": "Il vérifie la version de son résolveur récursif et applique la mise à jour, car ce sont ses clients qui reçoivent les fausses réponses."
+      },
+      {
+       "icon": "🏢",
+       "title": "Entreprise avec résolveur interne",
+       "text": "Elle inventorie ses serveurs BIND ou Unbound sous Debian 12 et contrôle que le correctif est bien présent."
+      },
+      {
+       "icon": "📚",
+       "title": "Équipe de sécurité",
+       "text": "Elle ajoute une veille par produit et non par CVE, pour ne pas manquer un correctif sans identifiant, comme celui de Knot Resolver."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril 2026",
+       "text": "Signalement de la faille aux quatre projets."
+      },
+      {
+       "label": "22 juillet 2026",
+       "text": "Publication des correctifs par tous les projets."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Présentation des résultats à DNS-OARC."
+      },
+      {
+       "label": "Prochaine étape",
+       "text": "Révision d'un brouillon IETF visant à préciser que les signatures n'authentifient que les noms de leur propre zone."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La leçon est inconfortable : une optimisation de performance, activée par défaut, a affaibli une protection d'authenticité. Les chercheurs ont trouvé le défaut en modélisant dix documents de spécification avec des outils de vérification formelle, ce qui en dit long sur la complexité de DNSSEC et sur l'intérêt de ces méthodes.",
+      "À un horizon de un à trois ans, on peut espérer que la clarification des normes ferme cette catégorie de défauts. En pratique, ce qui compte maintenant est la vitesse de déploiement des correctifs chez les opérateurs, car les résolveurs non mis à jour restent des cibles intéressantes."
+     ],
+     "verdict": "Un correctif existe depuis juillet ; le vrai sujet est désormais la mise à jour effective des résolveurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettre à jour BIND, Unbound, PowerDNS Recursor et Knot Resolver vers les versions indiquées. Aucune exploitation connue d'après la source."
+    }
+   ],
+   "publishedAt": "2026-12-23T18:05:25+01:00"
+  },
+  {
+   "id": "darksword-sites-d-information-iphone-ios-18",
+   "category": "cybersecurite",
+   "title": "DarkSword : des sites d'actualité piégés pour voler mots de passe, messages et portefeuilles crypto sur des iPhone sous iOS 18",
+   "summary": "Une chaîne d'exploitation iOS, réutilisée telle quelle par de nouveaux opérateurs, a été injectée dans au moins 19 médias dans neuf pays. Les iPhone à jour sous iOS 26 n'ont reçu aucun exploit.",
+   "tags": [
+    "iPhone",
+    "DarkSword",
+    "Coruna",
+    "iVerify",
+    "Kaspersky",
+    "iOS"
+   ],
+   "importance": 5,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-23",
+   "icon": "📱",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,32%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,52%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"90\" cy=\"70\" r=\"120\" fill=\"#fff\" fill-opacity=\".07\"/><circle cx=\"570\" cy=\"310\" r=\"150\" fill=\"#fff\" fill-opacity=\".07\"/><rect x=\"240\" y=\"60\" width=\"160\" height=\"250\" rx=\"26\" fill=\"#fff\" fill-opacity=\".92\"/><rect x=\"258\" y=\"92\" width=\"124\" height=\"186\" rx=\"10\" fill=\"hsl(175,50%,30%)\"/><path d=\"M285 150 L320 120 L355 150 V220 H285 Z\" fill=\"#fff\" fill-opacity=\".85\"/><circle cx=\"320\" cy=\"186\" r=\"14\" fill=\"hsl(8,80%,55%)\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhtjMgB804LMD9LuSIROkCFxhZGRnpEpfcoT_hcxV4OxoHV3TS3-VT3tzOBpNFTLuXN3Ae9eSnoBsf9FZinijGidlQIr7SvsdO8gGtXW2dZy-Id5pLRfzvODnt-jiRjFMuusfPQUR4fG_ey_H2jdGA2U3ueYpZWqbEhy6J79QMXSsFzTpsvRpJ4c5HcsCpr/s1700-nu-rw-lo-l85-e365/news-iphone.jpg",
+    "alt": "Illustration d'un iPhone visé par une campagne de piratage",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Hackers Deploy DarkSword on News Sites to Steal iPhone Passwords, Messages and Crypto Wallets",
+     "url": "https://thehackernews.com/2026/12/hackers-deploy-darksword-on-news-sites.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Visiter un site d'actualité suffisait, dans certains cas, à voir son iPhone compromis. Selon l'entreprise de sécurité iVerify, relayée le 23 décembre 2026 par The Hacker News, des pirates ont injecté dans au moins 19 médias de neuf pays une page invisible qui déclenche **DarkSword**, une chaîne d'exploitation visant iOS 18, éventuellement accompagnée de **Coruna**, qui vise d'anciennes versions. Les opérateurs n'ont pas reconstruit ces outils : ils ont réutilisé les chaînes d'origine et redirigé leurs rapports vers leur propre serveur."
+    },
+    {
+     "type": "heading",
+     "text": "Comment l'attaque se déroule",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Un visiteur qui utilise Chrome sur iPhone voit s'afficher une boîte de dialogue lui conseillant d'ouvrir la page dans Safari (« This page works best in Safari »). Dans Safari, un cadre invisible d'un pixel charge un aiguilleur qui choisit l'exploit en fonction de la version d'iOS. Des publicités malveillantes sont aussi soupçonnées de servir de vecteur ; VirusTotal recense quatre modes de diffusion : sites WordPress compromis, miroirs de sites de jeux d'argent (plus de 320 hôtes), pages « Verify » et sites routeurs."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"300\" rx=\"16\" fill=\"#f1f5f9\"/><g font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\"><rect x=\"15\" y=\"110\" width=\"120\" height=\"64\" rx=\"10\" fill=\"#fff\" stroke=\"#64748b\"/><text x=\"75\" y=\"138\">Site piégé</text><text x=\"75\" y=\"158\" font-size=\"12\">iframe invisible</text><rect x=\"175\" y=\"110\" width=\"120\" height=\"64\" rx=\"10\" fill=\"#fff\" stroke=\"#64748b\"/><text x=\"235\" y=\"138\">Aiguilleur</text><text x=\"235\" y=\"158\" font-size=\"12\">version d'iOS ?</text><rect x=\"345\" y=\"30\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"415\" y=\"55\">iOS 18.x</text><text x=\"415\" y=\"75\" font-size=\"12\">DarkSword</text><rect x=\"345\" y=\"120\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"415\" y=\"145\">iOS 13 à 17.2.1</text><text x=\"415\" y=\"165\" font-size=\"12\">Coruna (leurre)</text><rect x=\"345\" y=\"210\" width=\"140\" height=\"60\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"415\" y=\"235\">iOS 26 et plus</text><text x=\"415\" y=\"255\" font-size=\"12\">rien n'est servi</text><rect x=\"515\" y=\"110\" width=\"110\" height=\"64\" rx=\"10\" fill=\"#fff\" stroke=\"#64748b\"/><text x=\"570\" y=\"138\">Vol de</text><text x=\"570\" y=\"158\">données</text></g><g stroke=\"#334155\" stroke-width=\"2\" fill=\"none\"><path d=\"M135 142 H175\"/><path d=\"M295 130 L345 70\"/><path d=\"M295 142 H345\"/><path d=\"M295 156 L345 230\"/><path d=\"M485 60 L515 130\"/></g></svg>",
+     "alt": "Schéma montrant un site piégé, un aiguilleur qui choisit l'exploit selon la version d'iOS, puis le vol de données",
+     "caption": "Aiguillage selon la version d'iOS, d'après iVerify. Les iPhone sous iOS 26 et plus ne reçoivent aucun exploit."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "iOS 18.1.1, 18.4.0 à 18.6.2, 18.7.0 à 18.7.2",
+       "value": "DarkSword servi"
+      },
+      {
+       "label": "iOS 13.0 à 17.2.1",
+       "value": "Coruna : page leurre uniquement, aucun exploit récupéré"
+      },
+      {
+       "label": "iOS 26 et suivants",
+       "value": "Aucun exploit servi"
+      },
+      {
+       "label": "Médias touchés",
+       "value": "Neuf sites d'actualité aux Émirats arabes unis, en Turquie, en Argentine, au Venezuela, au Nigeria et en Géorgie, dont Khaleej Times"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce que le logiciel espion peut dérober",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le code malveillant en JavaScript vise notamment le trousseau iCloud, les messages (SMS, iMessage, WhatsApp, Telegram), le courrier, les notes, les contacts, l'historique des appels et de la localisation, les cookies de Safari, les mots de passe Wi-Fi enregistrés, des fichiers iCloud Drive, des photos masquées et plusieurs portefeuilles de crypto-actifs (OKX, Bitget, Solflare, Cake, Stack, Bitbill). Kaspersky décrit une campagne distincte qui cible d'autres portefeuilles, détourne des comptes Instagram et Telegram et installe un implant capable de collecter son, captures d'écran et presse-papiers, tout en effaçant les journaux de diagnostic d'iOS. iVerify évalue avec une confiance modérée qu'il s'agit d'un écosystème à but lucratif, principalement sinophone, dont les affiliés partagent un même kit."
+    },
+    {
+     "type": "heading",
+     "text": "Chronologie et mesures de protection",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "items": [
+      "Du 28 novembre au 10 décembre 2026 : des fichiers du réseau de diffusion de Khaleej Times contenaient le cadre invisible.",
+      "Du 2 au 7 décembre : les huit autres sites d'actualité sont observés pour la première fois ; au 11 décembre, tous sauf un avaient retiré le code injecté.",
+      "Utilisateurs : installer la dernière version d'iOS ; activer le mode Isolation (Lockdown Mode) pour les profils à risque.",
+      "Éditeurs de sites : rechercher « weifile » et « /channel/ » dans les modèles de pages, thèmes et extensions, retirer le code, changer les mots de passe, mettre à jour le CMS et les extensions, supprimer les comptes suspects."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📰",
+       "title": "Rédaction d'un média",
+       "text": "L'équipe technique audite les fichiers de pages et le réseau de diffusion de contenu à la recherche de scripts tiers inconnus."
+      },
+      {
+       "icon": "🧑‍💼",
+       "title": "Dirigeant en déplacement",
+       "text": "Il met à jour son iPhone vers iOS 26 et active le mode Isolation avant d'ouvrir des sites étrangers."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Responsable informatique",
+       "text": "Il impose la mise à jour d'iOS sur les téléphones professionnels via la gestion de flotte mobile."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Novembre 2026",
+       "text": "Attaque de chaîne d'approvisionnement via Optimizely sur dix marques de médias, citée par iVerify."
+      },
+      {
+       "label": "28 novembre – 11 décembre 2026",
+       "text": "Injection observée sur les sites d'actualité, puis nettoyage de la quasi-totalité d'entre eux."
+      },
+      {
+       "label": "Suite",
+       "text": "De nouveaux opérateurs réutiliseront probablement ces kits tant que des iPhone sous iOS 18 resteront non mis à jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'épisode confirme qu'une chaîne d'exploitation coûteuse, une fois divulguée, se recycle vite dans la cybercriminalité ordinaire. Le point rassurant est qu'iOS 26 n'a reçu aucun exploit : la mise à jour reste la défense la plus efficace, loin devant tout conseil de prudence de navigation.",
+      "À un horizon de un à trois ans, le défi sera moins technique que logistique : faire passer rapidement les appareils anciens ou négligés à une version à jour. Les médias, dont les sites sont des cibles faciles pour atteindre un large public, devront durcir la gestion de leurs scripts tiers."
+     ],
+     "verdict": "Les iPhone à jour sont épargnés ; ce sont les appareils restés sous iOS 18 qui portent le risque."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "iOS 26 et suivants : aucun exploit servi. Sous iOS 18, mettre à jour sans attendre ; mode Isolation conseillé aux profils exposés."
+    }
+   ],
+   "publishedAt": "2026-12-23T18:05:25+01:00"
+  }
+ ]
+}
