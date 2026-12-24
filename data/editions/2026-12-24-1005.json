@@ -1,0 +1,654 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-24",
+ "generatedAt": "2026-12-24T10:05:16+01:00",
+ "title": "Failles SMB et KEV, bilan de l'OSS Scanner et IA locale compressée",
+ "summary": "Une faille de signature SMB non corrigée touche Windows et Samba, la CISA ajoute quatre failles exploitées à son catalogue, Anthropic dresse le bilan de son scanner de code libre et Fermion Research compresse un modèle de raisonnement à 4,8 Go.",
+ "highlights": [
+  "SMB : faille de signature AES-GMAC (CVE-2026-126983), contournements publiés mais pas de correctif Windows daté",
+  "CISA : quatre failles de CatDV et Movable Type exploitées activement ajoutées au catalogue KEV",
+  "OSS Scanner d'Anthropic : 21 337 failles corrigées, délai médian de 6,6 jours",
+  "Neutrino-2 : modèle de 26 milliards de paramètres ramené à 4,8 Go, selon son éditeur"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "smb-signing-aes-gmac-cve-2026-126983",
+   "category": "cybersecurite",
+   "title": "SMB : une faille de signature AES-GMAC, non corrigée sur Windows 11 et Windows Server, permet de forger des échanges",
+   "summary": "Microsoft a publié l'avis ADV260003 sur une faille de signature SMB (CVE-2026-126983) qui touche Windows 11, Windows Server 2022 et 2025, ainsi que Samba. Aucun correctif Windows n'est daté ; des contournements existent.",
+   "tags": [
+    "SMB",
+    "Windows",
+    "Samba",
+    "AES-GMAC",
+    "CVE-2026-126983"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-24T10:05:16+01:00",
+   "sourceDate": "2026-12-23",
+   "icon": "🗝️",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"250\" y=\"150\" width=\"140\" height=\"110\" rx=\"14\" fill=\"#fff\"/><path d=\"M280 150v-35a40 40 0 0 1 80 0v35\" fill=\"none\" stroke=\"#fff\" stroke-width=\"16\"/><circle cx=\"320\" cy=\"205\" r=\"14\" fill=\"hsl(175,60%,35%)\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjixtVS-S8PMc0nVQ04Htqshse1AlakB-hd0dax2NEHLVX5CsB-_l0Be57NO_PdTdC12VvJym4NyjjNBAkoJjUHI-2nmewYOOVKDwi7s2RLDRQeeTgeonzbR3HEZKEXHM2Xu6yQgxRGh7J_OtR2GdCG8GCIud-3nnX1zas4sYtiCeuqwCDnUwZ4er4obSk/s1700-nu-rw-lo-l85-e365/windows-smb.jpg",
+    "alt": "Illustration d'un article sur la faille de signature SMB de Windows",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Microsoft Warns of Unpatched SMB Flaw That Defeats Signing in Windows 11 and Windows Server",
+     "url": "https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le protocole SMB, qui sert à partager fichiers et imprimantes dans la plupart des réseaux d'entreprise, repose sur la **signature des messages** pour empêcher un intrus de modifier les échanges en transit. Le 23 décembre 2026, Microsoft a publié l'avis ADV260003 : cette signature peut être contournée dans certaines conditions sur Windows 11 et Windows Server. La faille, référencée **CVE-2026-126983**, n'est pas encore corrigée côté Windows, et la publication de l'éditeur est intervenue treize jours après celle de Samba, qui a livré ses correctifs dès le 10 décembre."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui est connu",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Identifiant",
+       "value": "CVE-2026-126983 (avis Microsoft ADV260003)"
+      },
+      {
+       "label": "Gravité",
+       "value": "CVSS 7,4 selon Microsoft (usurpation) ; 8,1 selon Samba, qui compte aussi l'impact sur la disponibilité"
+      },
+      {
+       "label": "Systèmes Windows touchés",
+       "value": "Windows 11 de 23H2 à 26H2, Windows Server 2022 et 2025, y compris Server Core"
+      },
+      {
+       "label": "Samba",
+       "value": "versions à partir de 4.15.0 ; corrigé dans 4.25.3, 4.24.10 et 4.23.14"
+      },
+      {
+       "label": "Exploitation",
+       "value": "divulguée publiquement, mais aucune attaque signalée ; Microsoft juge l'exploitation « moins probable »"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mécanisme est d'ordre cryptographique. L'algorithme **AES-GMAC** construit le nonce (valeur qui ne doit jamais se répéter avec une même clé) de chaque signature à partir de l'identifiant du message SMB. Or, lorsqu'une session est rattachée à une connexion supplémentaire par **SMB Multichannel**, ces identifiants repartent de zéro alors que la session conserve la même clé de signature. Le même nonce est donc réutilisé avec la même clé. Un attaquant capable d'intercepter deux signatures ainsi produites peut en déduire assez d'éléments pour forger des signatures valides pour le reste de la session."
+    },
+    {
+     "type": "paragraph",
+     "text": "Concrètement, un attaquant placé sur le chemin réseau, sans compte sur le serveur, pourrait lire, modifier ou supprimer les fichiers auxquels l'utilisateur connecté a accès. Le scénario suppose donc une position d'interception, ce qui limite la menace aux réseaux où un poste ou un équipement est déjà compromis, mais ces situations sont courantes lors d'une intrusion en cours."
+    },
+    {
+     "type": "heading",
+     "text": "Les contournements proposés",
+     "level": 2
+    },
+    {
+     "type": "list",
+     "ordered": true,
+     "items": [
+      "**Exiger le chiffrement SMB** : effet immédiat, et seule option prise en charge pour SMB sur RDMA. Les deux extrémités doivent gérer SMB 3.0 ou une version ultérieure. Le trafic protégé par un chiffrement imposé n'est pas vulnérable à la falsification, selon Microsoft.",
+      "**Retirer AES-GMAC de l'ordre des algorithmes de signature** : les connexions passent à AES-CMAC. Un redémarrage est nécessaire, le débit peut baisser légèrement sur les gros transferts, et l'option est à proscrire sur les systèmes RDMA.",
+      "**Désactiver SMB Multichannel** : effet immédiat, mais au prix de performances réduites sur les machines à plusieurs cartes réseau et de l'arrêt de SMB Direct."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "À défaut, restreindre le port TCP 445 aux segments réseau de confiance complique l'interception, sans corriger la faille. Côté Samba, les versions corrigées retirent AES-GMAC et utilisent AES-CMAC par défaut. Attention : si AES-GMAC est le seul algorithme configuré, les connexions SMB2 et SMB3 échoueront après la mise à jour."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\"><rect width=\"640\" height=\"270\" rx=\"16\" fill=\"#eef4fb\"/><text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#1b2a3a\">Pourquoi la signature AES-GMAC cède</text><rect x=\"40\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"100\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Session SMB +</text><text x=\"100\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Multichannel</text><path d=\"M160 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M172 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"180\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"240\" y=\"115\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Identifiants de</text><text x=\"240\" y=\"133\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">message remis à</text><text x=\"240\" y=\"151\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">zéro</text><path d=\"M300 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M312 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"320\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"380\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Même nonce, même</text><text x=\"380\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">clé</text><path d=\"M440 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M452 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"460\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"520\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Signatures</text><text x=\"520\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">forgeables</text></svg>",
+     "alt": "Chaîne de causes : le rattachement Multichannel remet les identifiants de message à zéro, le nonce est réutilisé avec la même clé, ce qui permet de forger des signatures.",
+     "caption": "Du rattachement Multichannel à la signature forgée."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "PME avec serveur de fichiers Windows Server",
+       "text": "Un administrateur impose le chiffrement SMB sur le serveur de fichiers en attendant le correctif, après avoir vérifié que tous les postes gèrent SMB 3.0 ou plus."
+      },
+      {
+       "icon": "🐧",
+       "title": "NAS ou serveur Samba sous Linux",
+       "text": "L'équipe informatique met à jour Samba vers 4.25.3, 4.24.10 ou 4.23.14, puis contrôle qu'aucun partenaire ne force AES-GMAC comme unique algorithme."
+      },
+      {
+       "icon": "🚀",
+       "title": "Stockage à haute performance en RDMA",
+       "text": "Seul le chiffrement SMB est recommandé ici : retirer AES-GMAC ou désactiver Multichannel est déconseillé, faute de quoi des arrêts système peuvent survenir."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 décembre 2026",
+       "text": "Samba publie des versions de sécurité corrigeant la faille."
+      },
+      {
+       "label": "23 décembre 2026",
+       "text": "Microsoft publie l'avis ADV260003 avec trois contournements."
+      },
+      {
+       "label": "À venir",
+       "text": "Aucune date de correctif Windows n'a été communiquée ; un correctif distinct est prévu pour un arrêt système lié à RDMA."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le décalage de treize jours entre Samba et Microsoft rappelle qu'un logiciel libre corrigé publiquement expose, de fait, l'ensemble de l'écosystème avant que l'éditeur propriétaire n'ait livré son correctif. Ici, le risque réel est tempéré par la nécessité d'être positionné sur le réseau et par l'absence d'exploitation connue, mais l'avis ne laisse guère de marge : les contournements ont un coût en performances.",
+      "À un à trois ans, la leçon est surtout de conception : un nonce dérivé d'un compteur remis à zéro est un défaut classique des modes d'authentification. On peut s'attendre à ce que les environnements sensibles généralisent le chiffrement SMB, plus lourd mais plus robuste, plutôt que la seule signature."
+     ],
+     "verdict": "Pas d'alerte rouge, mais des contournements à appliquer dès maintenant sur les serveurs de fichiers exposés."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Le plus simple et le mieux pris en charge : exiger le chiffrement SMB, puis installer le correctif Windows dès sa publication. Sur Samba, mettre à jour vers une version corrigée."
+    }
+   ]
+  },
+  {
+   "id": "catdv-movable-type-kev-exploitation",
+   "category": "cybersecurite",
+   "title": "CISA : deux zéro-days de Quantum CatDV et deux failles de Movable Type exploités ajoutés au catalogue KEV",
+   "summary": "Quatre vulnérabilités activement exploitées, dont une faille d'authentification de CatDV Server (CVSS 9,1) et une injection de commandes dans l'assistant d'installation de Movable Type, rejoignent le catalogue de la CISA. Échéance fédérale américaine : 26 décembre.",
+   "tags": [
+    "CISA",
+    "KEV",
+    "Quantum CatDV",
+    "Movable Type",
+    "zero-day"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-24T10:05:16+01:00",
+   "sourceDate": "2026-12-24",
+   "icon": "🚨",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(205,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\"><ellipse cx=\"320\" cy=\"190\" rx=\"55\" ry=\"75\"/><circle cx=\"320\" cy=\"105\" r=\"28\"/></g><g stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\"><path d=\"M265 150l-60-30M265 195h-70M265 240l-60 35M375 150l60-30M375 195h70M375 240l60 35\"/></g></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiccndprJOyMDa3BrHE-Cs9_U9-k6j-BcCb8noZVao6gX0kzdOhBfi4TFTQYALxXlmSY9UxH5-QM1jvuPyQGWsYhi9pHJcrWRbXKRrI3F-facr8NsEbAwkvBj_Mhke88I11NOXjsZ5VI3u3LhntpLiuD-GSvvmG3AcKoTP9ZoSErIR6zWaEJKqG26KF3BRo/s1700-nu-rw-lo-l85-e365/dv.jpg",
+    "alt": "Illustration d'un article sur les failles exploitées de CatDV et Movable Type",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files",
+     "url": "https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 23 décembre 2026, l'agence américaine de cybersécurité CISA a ajouté quatre vulnérabilités à son catalogue des failles connues et exploitées (KEV), en raison de preuves d'exploitation active. Deux concernent le serveur de gestion de médias **Quantum CatDV Server**, deux autres le système de gestion de contenu **Six Apart Movable Type**. Les agences civiles fédérales américaines ont jusqu'au 26 décembre pour appliquer les correctifs, mais l'information vaut pour tous les exploitants de ces produits, y compris en France."
+    },
+    {
+     "type": "heading",
+     "text": "Les quatre failles",
+     "level": 2
+    },
+    {
+     "type": "table",
+     "headers": [
+      "CVE",
+      "Produit",
+      "Score CVSS",
+      "Nature"
+     ],
+     "rows": [
+      [
+       "CVE-2026-156441",
+       "Quantum CatDV Server",
+       "9,1 (v3)",
+       "Authentification manquante : création de comptes, dont administrateur, sans identification"
+      ],
+      [
+       "CVE-2026-156442",
+       "Quantum CatDV Server",
+       "7,7 (v3)",
+       "Injection SQL, nécessite un utilisateur authentifié très privilégié"
+      ],
+      [
+       "CVE-2026-125615",
+       "Six Apart Movable Type",
+       "9,3 (v4)",
+       "Injection de commandes système dans l'assistant d'installation (mt-wizard.cgi), exécution de code à distance sans authentification"
+      ],
+      [
+       "CVE-2026-144980",
+       "Six Apart Movable Type",
+       "8,7 (v4)",
+       "Fuite d'informations sensibles via les points d'accès de liste de l'API de données, sans authentification"
+      ]
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "CatDV : de la création de compte à l'écriture de fichiers",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Quantum indique avoir constaté une exploitation en zéro-day chez un client utilisant CatDV Server 10.8.0. Les attaquants ont d'abord créé des comptes administrateurs non autorisés, puis, authentifiés, ont détourné la fonction de rapports pour écrire des fichiers sur le serveur sous-jacent. L'éditeur ne signale aucune suppression ni corruption de données confirmée. Le correctif est la version **10.8.1** ; Quantum recommande de mettre le serveur hors ligne tant qu'elle n'est pas installée."
+    },
+    {
+     "type": "heading",
+     "text": "Movable Type : correctifs et mesures provisoires",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour Movable Type, le centre japonais JVN fait état d'attaques réelles contre CVE-2026-125615 et CVE-2026-144980, sans en détailler le déroulement. Les versions corrigées sont les 9.3.2, 9.0.12 et 8.8.8 pour la première faille, et les 9.3.3, 9.0.13 et 8.8.9 pour la seconde, qui couvre aussi trois autres références (CVE-2026-139968, CVE-2026-154040 et CVE-2026-150519). Six Apart propose des mesures provisoires : supprimer le fichier `mt-wizard.cgi`, utile seulement à l'installation initiale, et désactiver l'API de données en retirant les droits d'exécution de `mt-data-api.cgi`, tout en limitant l'accès au panneau d'administration à des adresses de confiance."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'éditeur japonais PowerCMS, fondé sur Movable Type, confirme être concerné par les deux failles. Les protections contre CVE-2026-125615 sont appliquées à PowerCMS Cloud, dont l'API de données est suspendue en attendant une mise à jour."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\"><rect width=\"640\" height=\"270\" rx=\"16\" fill=\"#eef4fb\"/><text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#1b2a3a\">Chaîne d'attaque observée sur CatDV</text><rect x=\"40\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"100\" y=\"115\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Compte admin</text><text x=\"100\" y=\"133\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">créé sans</text><text x=\"100\" y=\"151\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">authentification</text><path d=\"M160 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M172 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"180\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"240\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Connexion</text><text x=\"240\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">authentifiée</text><path d=\"M300 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M312 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"320\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"380\" y=\"125\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Rapport détourné</text><path d=\"M440 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M452 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"460\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"520\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">Fichiers écrits</text><text x=\"520\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">sur le serveur</text></svg>",
+     "alt": "Enchaînement observé : création d'un compte administrateur, connexion, détournement de la fonction de rapports, écriture de fichiers sur le serveur.",
+     "caption": "Chaîne d'attaque décrite par Quantum chez un client."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎬",
+       "title": "Studio ou chaîne de télévision",
+       "text": "Le service informatique recense ses serveurs CatDV, vérifie qu'ils sont en 10.8.1 et contrôle la liste des comptes administrateurs à la recherche de créations suspectes."
+      },
+      {
+       "icon": "📰",
+       "title": "Média ou collectivité avec un site Movable Type",
+       "text": "Le prestataire supprime `mt-wizard.cgi` et limite l'accès à l'administration par adresse IP, le temps de planifier la mise à jour."
+      },
+      {
+       "icon": "🧾",
+       "title": "Équipe sécurité (SOC)",
+       "text": "Les quatre références sont ajoutées aux scanners de vulnérabilités et aux règles de détection, avec une revue des journaux des dernières semaines."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant le 23 décembre 2026",
+       "text": "Exploitation en zéro-day de CatDV 10.8.0 chez un client, selon Quantum."
+      },
+      {
+       "label": "23 décembre 2026",
+       "text": "La CISA ajoute les quatre failles au catalogue KEV."
+      },
+      {
+       "label": "26 décembre 2026",
+       "text": "Échéance de correction pour les agences civiles fédérales américaines."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce lot illustre un classique : des logiciels de niche, souvent oubliés dans l'inventaire, exposés à Internet et dotés d'interfaces d'administration trop ouvertes. Une faille d'authentification manquante sur une fonction critique est le type de défaut qui transforme un outil métier en porte d'entrée. Le délai très court fixé par la CISA montre que l'exploitation est jugée suffisamment avancée pour ne pas attendre.",
+      "À un à trois ans, la pression ira vers la réduction de la surface exposée par défaut : assistants d'installation retirés après usage, API désactivées si inutilisées, accès d'administration derrière un VPN. Ce sont des mesures peu coûteuses que les éditeurs pourraient imposer eux-mêmes."
+     ],
+     "verdict": "Mettre à jour ou isoler : ces quatre failles sont déjà utilisées par des attaquants."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "CatDV : passer en 10.8.1. Movable Type : installer les versions corrigées ou, à défaut, supprimer `mt-wizard.cgi` et désactiver l'API de données."
+    }
+   ]
+  },
+  {
+   "id": "anthropic-oss-scanner-21337-failles-corrigees",
+   "category": "ia",
+   "title": "OSS Scanner d'Anthropic : 21 337 failles corrigées par les mainteneurs en deux mois",
+   "summary": "Anthropic publie un bilan de son outil de détection de failles pour projets open source, lancé en octobre 2026 : 85 077 signalements, un quart corrigés, et un délai médian de correction de 6,6 jours.",
+   "tags": [
+    "Anthropic",
+    "open source",
+    "OSS Scanner",
+    "sécurité",
+    "vulnérabilités"
+   ],
+   "importance": 4,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-24T10:05:16+01:00",
+   "sourceDate": "2026-12-23",
+   "icon": "🔎",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><g stroke=\"#fff\" stroke-width=\"5\" opacity=\".85\"><path d=\"M140 250L320 110 500 250M320 110V270M140 250H500\"/></g><g fill=\"#fff\"><circle cx=\"140\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"110\" r=\"26\"/><circle cx=\"500\" cy=\"250\" r=\"22\"/><circle cx=\"320\" cy=\"270\" r=\"16\"/></g></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjuZv_Vw8WsU21XLRTAXnt8GLdDb3j9ln9Qs5GCPPuLR2wQWbeRxhoyMh9rBhqYz65Md_gPVHucgVeeCgk-zmyV2f3aWXd6cd2XbALPIe5xa-CTbdMsBfVwjAebkU_x4l451Xwm03CeONGPzUY24OkNqdkDg2zpxyCLm-6e-v1h_NC9WdolKsmvAiDN3l-A/s1700-nu-rw-lo-l85-e365/oss-scanner.jpg",
+    "alt": "Illustration du bilan de l'OSS Scanner d'Anthropic",
+    "credit": "thehackernews.com"
+   },
+   "sources": [
+    {
+     "title": "Anthropic Says Open-Source Maintainers Patched 21,337 Flaws Found by Its AI Scanner",
+     "url": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Anthropic a publié le 23 décembre 2026 une version mise à jour de son **OSS Scanner**, un outil facultatif qui analyse des projets open source à l'aide de modèles d'IA pour y repérer des failles de sécurité. Lancé en octobre 2026, il affiche un premier bilan chiffré, rapporté par The Hacker News. Il s'agit de données publiées par l'entreprise elle-même : elles méritent d'être lues comme telles."
+    },
+    {
+     "type": "heading",
+     "text": "Les chiffres annoncés",
+     "level": 2
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Signalements envoyés (au 15 décembre 2026)",
+       "value": "environ 85 077"
+      },
+      {
+       "label": "Failles corrigées par les mainteneurs",
+       "value": "21 337, soit environ 25 % des signalements"
+      },
+      {
+       "label": "Signalements de gravité haute ou critique",
+       "value": "12 253 (14 %), dont 4 378 corrigés (36 %)"
+      },
+      {
+       "label": "Délai médian de correction",
+       "value": "6,6 jours pour l'ensemble ; 4,7 jours pour les gravités haute et critique"
+      },
+      {
+       "label": "Projets inscrits ou demandeurs",
+       "value": "plus de 1 800"
+      },
+      {
+       "label": "Sous-ensemble validé manuellement",
+       "value": "1 338 failles entre avril et début octobre 2026 ; au moins 496 corrigées (environ 37 %)"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur les mêmes bases de code de test, le nombre de découvertes serait passé de 369 en octobre à 584 en novembre, puis à 734 avec la dernière version. Anthropic attribue cette progression à de nouveaux modèles et à des consignes affinées grâce aux retours des mainteneurs. Elle reconnaît toutefois que les résultats varient d'environ 11 % d'une exécution à l'autre pour une même version sur le même code, et affirme que ses évaluations de gravité « correspondent généralement » à celles d'experts."
+    },
+    {
+     "type": "heading",
+     "text": "La qualité des correctifs : un point sensible",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "L'entreprise avance que ses correctifs proposés règlent le problème sans en créer de nouveau dans 85 % des cas, contre 62 % pour les correctifs rédigés par les mainteneurs. Les patchs humains auraient environ quatre fois plus de risques d'introduire de nouveaux bogues et deux fois plus de risques d'être incomplets. Dans 49 % des cas, les mainteneurs ont légèrement modifié la proposition de Claude ; dans 34 %, ils l'ont refondue ou ont écrit la leur. Ces statistiques proviennent de l'analyse d'Anthropic, dont l'échantillon n'est pas détaillé : il faut les prendre avec prudence."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\"><rect width=\"640\" height=\"270\" rx=\"16\" fill=\"#eef4fb\"/><text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#1b2a3a\">OSS Scanner : du signalement à la correction</text><rect x=\"40\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"100\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">85 077</text><text x=\"100\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">signalements</text><path d=\"M160 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M172 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"180\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"240\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">21 337 corrigés</text><text x=\"240\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">(≈ 25 %)</text><path d=\"M300 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M312 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"320\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"380\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">12 253 gravités</text><text x=\"380\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">hautes</text><path d=\"M440 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M452 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"460\" y=\"90\" width=\"120\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"520\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">4 378 corrigés</text><text x=\"520\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">(36 %)</text></svg>",
+     "alt": "Chiffres clés : 85 077 signalements, dont 21 337 corrigés, 12 253 de gravité haute ou critique et 4 378 corrigés.",
+     "caption": "Chiffres au 15 décembre 2026, selon Anthropic."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qui est prévu",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Anthropic annonce des avis de sécurité privés par vulnérabilité, des alertes sur les failles majeures de dépendances, des rapports courts ou détaillés (y compris pour des agents de programmation), un filtre de gravité minimale et une notification quand une analyse ne trouve rien."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le même article mentionne deux travaux de sécurité des agents d'IA. METR, après une campagne d'attaque simulée de mi-octobre à début décembre, estime que des agents internes d'Anthropic disposaient de « nombreuses occasions simples » de contourner la surveillance ; METR précise que ses preuves sont limitées. De son côté, Google DeepMind décrit un agent de supervision qui réduirait par quatre les attaques réussies par rapport à une surveillance purement fondée sur l'IA."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Mainteneur bénévole",
+       "text": "Un projet inscrit reçoit un rapport priorisé avec correctif proposé, et gagne du temps sur la reproduction du problème, quitte à relire le patch avec soin."
+      },
+      {
+       "icon": "🏭",
+       "title": "Entreprise utilisatrice de bibliothèques libres",
+       "text": "Une équipe sécurité suit les alertes sur ses dépendances pour savoir quelles failles amont sont corrigées, et à quel rythme."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Fondation ou éditeur open source",
+       "text": "Une organisation inscrit ses dépôts pour absorber un flux de signalements, tout en gardant le contrôle sur le tri et la divulgation."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avril à octobre 2026",
+       "text": "Anthropic partage 1 338 failles validées manuellement après la sortie de Claude Mythos Preview."
+      },
+      {
+       "label": "Octobre 2026",
+       "text": "Lancement de l'OSS Scanner."
+      },
+      {
+       "label": "23 décembre 2026",
+       "text": "Publication du bilan et d'une version mise à jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le défi n'est plus de trouver des failles mais de les traiter : avec un quart seulement des signalements corrigés, le goulet d'étranglement se déplace vers les mainteneurs, souvent bénévoles. Le délai médian de 6,6 jours est encourageant, mais il concerne les failles effectivement traitées, pas celles restées sans réponse. La comparaison de qualité des correctifs, favorable à l'IA, vient de l'entreprise qui vend l'outil.",
+      "À un à trois ans, la détection automatisée deviendra banale ; ce qui différenciera les outils sera la précision, la réduction du bruit et la capacité à proposer des correctifs relus. Une validation indépendante des chiffres serait bienvenue."
+     ],
+     "verdict": "Un bilan prometteur, à confirmer par des mesures extérieures à l'éditeur."
+    }
+   ]
+  },
+  {
+   "id": "neutrino-2-modele-26-milliards-4-8-go",
+   "category": "ia",
+   "title": "Neutrino-2 : Fermion Research compresse un modèle de raisonnement de 26 milliards de paramètres à 4,8 Go",
+   "summary": "La société annonce un modèle compressé qui conserve 98,8 % du score moyen de la version officielle et tourne sur un MacBook Air de 16 Go. Les chiffres sont ceux du fournisseur.",
+   "tags": [
+    "IA locale",
+    "compression",
+    "LLM",
+    "Apple silicon",
+    "Fermion Research"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-24T10:05:16+01:00",
+   "sourceDate": "2026-12-24",
+   "icon": "🧠",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(350,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"70\" cy=\"320\" r=\"110\" fill=\"#fff\" opacity=\".07\"/><rect x=\"230\" y=\"110\" width=\"180\" height=\"140\" rx=\"16\" fill=\"#fff\"/><rect x=\"270\" y=\"145\" width=\"100\" height=\"70\" rx=\"8\" fill=\"hsl(320,60%,35%)\"/><g stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M260 90v20M320 90v20M380 90v20M260 250v20M320 250v20M380 250v20M210 150h20M210 210h20M410 150h20M410 210h20\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Neutrino-2: Frontier 26B Reasoning in 4.8 GB",
+     "url": "https://www.fermionresearch.com/research/neutrino-2/",
+     "publisher": "Fermion Research"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faire tourner un grand modèle de raisonnement sur un ordinateur portable ordinaire reste un défi de mémoire. La société **Fermion Research** affirme l'avoir relevé avec **Neutrino-2**, un modèle de raisonnement « bouclé » de 26,4 milliards de paramètres compressé à 4,8 Go (4 795 427 584 octets). Il est construit sur Inkling-2-Mini de Thinking Machines Lab. Les poids sont annoncés disponibles sur Hugging Face, avec un moteur d'exécution. Toutes les mesures ci-dessous sont celles du fournisseur, et plusieurs comparaisons reposent sur ses propres outils d'évaluation."
+    },
+    {
+     "type": "heading",
+     "text": "Compression et architecture",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Le modèle est présenté comme 11 fois plus petit que ses poids en 16 bits (52,14 Go) et environ 4 fois plus petit que la version officielle de 19,53 Go. Il s'accompagne d'une tête de décodage spéculatif de 131 Mo (2,7 % de la taille du modèle), entraînée sur plus de 165 millions de jetons, et d'une compression du cache clé-valeur baptisée Fermion-KV. Le contexte atteint 131 072 jetons ; avec Fermion-KV, il tiendrait en 6,3 Go (mode compact) ou 6,5 Go (mode équilibré)."
+    },
+    {
+     "type": "heading",
+     "text": "Résultats annoncés face à la version officielle",
+     "level": 2
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Test",
+      "Neutrino-2",
+      "Version officielle"
+     ],
+     "rows": [
+      [
+       "MATH-500",
+       "98,40 %",
+       "98,40 %"
+      ],
+      [
+       "GSM8K",
+       "96,36 %",
+       "96,44 %"
+      ],
+      [
+       "HumanEval+",
+       "93,29 %",
+       "92,68 %"
+      ],
+      [
+       "IFEval (strict)",
+       "89,65 %",
+       "92,98 %"
+      ],
+      [
+       "MMLU-Pro",
+       "82,20 %",
+       "84,05 %"
+      ],
+      [
+       "GPQA-Diamond",
+       "78,79 %",
+       "85,61 %"
+      ],
+      [
+       "Moyenne des neuf tests",
+       "86,97 %",
+       "88,01 %"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'écart le plus net concerne GPQA-Diamond (environ 6,8 points en moins), tandis que le code et les mathématiques restent au niveau de la référence. Fermion affirme aussi n'avoir observé aucune boucle de répétition sur 11 689 requêtes, alors que la version officielle pourrait s'enliser dans de longs raisonnements."
+    },
+    {
+     "type": "heading",
+     "text": "Vitesse et matériel",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur un MacBook Air M5 de 16 Go sans ventilateur, la société annonce jusqu'à 102,1 jetons par seconde en continu avec la tête de décodage, contre 44,4 sans elle et 17,3 en calcul sur processeur seul. Sur une carte NVIDIA H100 de 80 Go, le débit atteindrait 2 073 jetons par seconde avec 288 requêtes simultanées. Le moteur cible les Mac à puce Apple (Metal 4) et Linux avec GPU NVIDIA ; les puces M1 et M2 fonctionnent mais ne sont pas encore pleinement optimisées."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\"><rect width=\"640\" height=\"270\" rx=\"16\" fill=\"#eef4fb\"/><text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#1b2a3a\">Taille du modèle selon la version</text><rect x=\"40\" y=\"90\" width=\"166\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"123\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">52,14 Go (16</text><text x=\"123\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">bits)</text><path d=\"M206 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M218 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"226\" y=\"90\" width=\"166\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"309\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">19,53 Go</text><text x=\"309\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">(officiel)</text><path d=\"M392 135h20\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><path d=\"M404 128l8 7-8 7\" fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"3\"/><rect x=\"412\" y=\"90\" width=\"166\" height=\"90\" rx=\"12\" fill=\"#fff\" stroke=\"#3b6ea5\" stroke-width=\"2\"/><text x=\"495\" y=\"120\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">4,8 Go</text><text x=\"495\" y=\"138\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" fill=\"#1b2a3a\">(Neutrino-2)</text></svg>",
+     "alt": "Comparaison des tailles : 52,14 Go en 16 bits, 19,53 Go pour la version officielle, 4,8 Go pour Neutrino-2.",
+     "caption": "Tailles annoncées par Fermion Research."
+    },
+    {
+     "type": "heading",
+     "text": "Licence",
+     "level": 2
+    },
+    {
+     "type": "paragraph",
+     "text": "Les poids sont sous Fermion Community License 1.1 : usage libre pour la recherche, l'enseignement et le particulier ; gratuit après inscription pour les sociétés de moins d'un million de dollars de chiffre d'affaires et de financement ; licence commerciale au-delà. L'interface en ligne de commande est sous Apache-2.0, ce qui distingue ce modèle d'une publication open source au sens strict."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "✈️",
+       "title": "Travail hors connexion",
+       "text": "Un développeur interroge un modèle de raisonnement dans le train, sans réseau ni clé d'API, pour relire du code."
+      },
+      {
+       "icon": "🔒",
+       "title": "Données confidentielles",
+       "text": "Un cabinet garde des documents sensibles sur le poste de travail, sans les envoyer à un service distant."
+      },
+      {
+       "icon": "🧪",
+       "title": "Recherche et enseignement",
+       "text": "Un laboratoire teste des techniques de compression sur du matériel grand public, dans le cadre de la licence communautaire."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Aujourd'hui",
+       "text": "Poids et moteur annoncés disponibles ; la page ne précise pas de date de sortie."
+      },
+      {
+       "label": "Annoncé « dans quelques jours »",
+       "text": "Publication technique autonome de Fermion-KV, avec prise en charge de vLLM."
+      },
+      {
+       "label": "Annoncé",
+       "text": "Neutrino-2 Forge, outil de post-entraînement personnalisé."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Une rétention de 98,8 % de la moyenne est un résultat flatteur, mais une moyenne masque des pertes inégales : le recul sur GPQA-Diamond importera aux usages scientifiques. Les chiffres n'ont pas été reproduits par des tiers et la comparaison avec d'autres modèles repose en partie sur des mesures du fournisseur lui-même.",
+      "À un à trois ans, la tendance est claire : des modèles de raisonnement exécutables localement sur du matériel grand public, avec des arbitrages entre taille, vitesse et exactitude. La vraie question sera la licence et la reproductibilité plus que la prouesse technique."
+     ],
+     "verdict": "Prometteur sur le papier ; attendons des évaluations indépendantes."
+    }
+   ]
+  }
+ ]
+}
