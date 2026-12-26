@@ -1,0 +1,1060 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-26",
+ "generatedAt": "2026-12-26T18:06:55+01:00",
+ "title": "Nexi, wolfSSL et BLINDINGCAN : fuite de cartes, correctifs sans CVE et Lazarus réécrit",
+ "summary": "Édition tech du 26 décembre : une fuite chez le prestataire de paiement Nexi, trois contournements de certificats clients dans wolfSSL, la porte dérobée BLINDINGCAN de Lazarus réécrite, le bilan Cloudflare Radar 2026, le moteur Infire, les volumes EBS adaptatifs, un bloqueur DNS sur ESP8266 et DOOM caché dans un GIF.",
+ "highlights": [
+  "Nexi : données de cartes liées à environ 42 000 transactions dérobées, dont quelques CVV",
+  "wolfSSL : trois contournements du mTLS corrigés, sans CVE à suivre",
+  "Cloudflare Radar 2026 : environ 60 % des requêtes HTML viennent de robots, 73 % de connexions humaines en post-quantique",
+  "AWS EBS : volumes adaptatifs facturés à l'usage et volumes multi-AZ",
+  "Un bloqueur de publicités DNS tient sur un microcontrôleur à quelques euros"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "nexi-fuite-donnees-cartes-42000-transactions",
+   "category": "cybersecurite",
+   "icon": "💳",
+   "title": "Nexi : des données de cartes liées à environ 42 000 transactions dérobées, dont des CVV dans quelques cas",
+   "summary": "Le groupe italien de paiement Nexi a détecté le 10 décembre 2026 un accès non autorisé à ses systèmes. Des données de transactions, parfois des CVV, ont été dérobées pour un nombre qu'il juge très limité de clients.",
+   "tags": [
+    "Nexi",
+    "fuite de données",
+    "cartes bancaires",
+    "CVV",
+    "paiement"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-26",
+   "sources": [
+    {
+     "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+     "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><rect x=\"200\" y=\"100\" width=\"240\" height=\"150\" rx=\"16\"/><rect x=\"200\" y=\"130\" width=\"240\" height=\"30\" fill=\"hsl(175,55%,35%)\"/><rect x=\"224\" y=\"195\" width=\"90\" height=\"14\" rx=\"6\" fill=\"hsl(175,55%,35%)\"/><circle cx=\"400\" cy=\"205\" r=\"14\" fill=\"hsl(175,55%,35%)\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le groupe italien de services de paiement **Nexi** a reconnu une intrusion dans ses systèmes : des attaquants ont pu collecter des données de transactions par carte pour ce que l'entreprise décrit comme un nombre « limité » de clients. L'incident a été détecté le **10 décembre 2026** ; Nexi a publié une première communication, puis un point complémentaire le 25 décembre, relayés le 26 décembre par la presse spécialisée."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Détection** : accès non autorisé repéré le 10 décembre 2026.",
+      "**Données concernées** : détails de cartes liés à environ **42 000 transactions** ; dans un petit nombre de cas, le code de vérification (CVV) a également été exposé ; dans un nombre encore plus restreint de cas, des coordonnées de clients.",
+      "**Ampleur relative** : selon Nexi, cela représente environ 0,0001 % des quelque 42 milliards de transactions que le groupe traite chaque année.",
+      "**Mesures annoncées** : renforcement de la surveillance antifraude, information des clients concernés, des réseaux de paiement et des autorités, dont l'autorité italienne de protection des données."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les sources consultées ne précisent ni l'identité des attaquants, ni la méthode d'accès initial, ni la durée pendant laquelle ils ont été présents avant d'être détectés. Ces éléments sont pourtant déterminants pour mesurer la portée réelle d'un tel incident : un accès bref et ciblé n'a pas les mêmes conséquences qu'une présence prolongée dans l'infrastructure."
+    },
+    {
+     "type": "heading",
+     "text": "Pourquoi le CVV change la donne"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le CVV, ce code à trois chiffres imprimé au dos de la carte, sert à valider les achats en ligne lorsque la carte n'est pas physiquement présente. Associé au numéro de carte et à la date d'expiration, il permet théoriquement de tenter des paiements frauduleux sur des sites qui n'exigent pas d'authentification renforcée. Nexi affirme que la connaissance de ces seules données ne suffit pas à finaliser les opérations protégées par une authentification forte, par exemple par notification sur application mobile ou par biométrie."
+    },
+    {
+     "type": "paragraph",
+     "text": "Cette position est cohérente avec le cadre européen de la directive sur les services de paiement (DSP2), qui impose l'authentification forte du client pour la plupart des paiements en ligne. Elle ne signifie pas pour autant que le risque disparaît : certaines transactions bénéficient d'exemptions (petits montants, abonnements récurrents, commerçants hors Union européenne), et les fraudeurs exploitent précisément ces interstices."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Chaîne d'une fuite de données de paiement</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">1. Intrusion</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Accès non autorisé</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">aux systèmes</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">2. Collecte</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Données de</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">transactions</text><text x=\"243.0\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">copiées</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">3. Détection</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Repérée le 10</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">décembre 2026</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">4. Réponse</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Surveillance,</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">alertes aux</text><text x=\"523.0\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">banques</text></svg>",
+     "alt": "Schéma en quatre étapes de la fuite de données chez Nexi",
+     "caption": "Les quatre étapes de l'incident, d'après les communications de Nexi (certaines étapes techniques restent inconnues)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Titulaire de carte",
+       "text": "Il consulte régulièrement ses relevés, active les notifications de paiement de sa banque et signale sans attendre toute opération qu'il ne reconnaît pas."
+      },
+      {
+       "icon": "🛒",
+       "title": "Commerçant en ligne",
+       "text": "Il vérifie que l'authentification forte (3-D Secure) est bien activée sur son site et surveille la hausse des contestations de paiement."
+      },
+      {
+       "icon": "🏦",
+       "title": "Établissement émetteur",
+       "text": "Il peut renouveler de façon préventive les cartes concernées et renforcer les règles de détection de fraude sur les paiements sans authentification."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "10 décembre 2026",
+       "text": "Nexi détecte l'accès non autorisé."
+      },
+      {
+       "label": "Semaine suivante",
+       "text": "Première déclaration publique de l'entreprise."
+      },
+      {
+       "label": "25 décembre 2026",
+       "text": "Point complémentaire précisant l'ampleur : environ 42 000 transactions."
+      },
+      {
+       "label": "À venir",
+       "text": "Les conclusions des enquêtes des autorités et des réseaux de paiement ne sont pas connues à ce stade."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La communication de Nexi est mesurée et chiffrée, ce qui est plutôt rare, mais l'absence de détail sur le vecteur d'attaque empêche d'en tirer des leçons. Le rapprochement avec 42 milliards de transactions annuelles minimise l'ampleur en pourcentage ; pour les personnes touchées, la proportion ne change rien.",
+      "À un horizon d'un à trois ans, la pression devrait s'accroître pour que les prestataires de paiement réduisent ce qu'ils conservent et en protègent mieux l'accès : moins de données stockées signifie moins de données volables. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Un incident limité en volume, mais révélateur : même un acteur majeur du paiement peut être pris en défaut."
+    }
+   ]
+  },
+  {
+   "id": "wolfssl-trois-contournements-certificat-client",
+   "category": "cybersecurite",
+   "icon": "🔑",
+   "title": "wolfSSL : trois contournements de l'authentification par certificat client, corrigés mais sans CVE",
+   "summary": "Un chercheur a montré trois façons de contourner la vérification des certificats clients (mTLS) dans la bibliothèque wolfSSL. Les correctifs existent dans les versions 5.9.4 et 5.9.6, mais aucun identifiant CVE n'a été attribué.",
+   "tags": [
+    "wolfSSL",
+    "mTLS",
+    "TLS",
+    "certificats",
+    "CVE"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-25",
+   "sources": [
+    {
+     "title": "Researcher Finds 3 wolfSSL Client Certificate Bypasses, All Patched With No CVEs to Track",
+     "url": "https://thehackernews.com/2026/12/researcher-finds-3-wolfssl-client.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><rect x=\"245\" y=\"160\" width=\"150\" height=\"110\" rx=\"16\"/><path d=\"M275 160v-35a45 45 0 0 1 90 0v35\" stroke=\"#fff\" stroke-width=\"16\" fill=\"none\"/><circle cx=\"320\" cy=\"212\" r=\"14\" fill=\"hsl(175,55%,35%)\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**wolfSSL** est une bibliothèque TLS compacte, très répandue dans les équipements embarqués et sur certains serveurs, où elle remplace parfois OpenSSL. Le chercheur Abhinav Agarwal a publié sur la liste de diffusion oss-security trois failles qui permettent de contourner l'authentification par certificat client, ce que l'on appelle le TLS mutuel (mTLS). Elles sont corrigées, mais l'absence de CVE complique leur suivi par les équipes de sécurité."
+    },
+    {
+     "type": "heading",
+     "text": "Les trois contournements"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Autorité de certification restée de confiance** : après une connexion refusée, une autorité (CA) envoyée par le client restait considérée comme fiable jusqu'au remplacement du processus de travail du serveur. Les tests montrent qu'une requête suivante pouvait être acceptée et journalisée comme vérifiée avec la version 5.9.4 ; avec la 5.9.6, elle est rejetée.",
+      "**Chaîne du serveur utilisée comme émetteur client** : des certificats de la propre chaîne du serveur étaient acceptés comme émetteurs légitimes de certificats clients. Un certificat client émis dans ce cadre passait en 5.9.2 et échoue en 5.9.4.",
+      "**Identité non prouvée à la reprise de session TLS 1.3** : une session reprise acceptait l'identité du client sans preuve de possession de la clé privée correspondante. En 5.9.2, une requête réussissait sous l'identité d'un autre utilisateur ; en 5.9.4, la reprise échoue."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Versions touchées et corrigées"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Défaut",
+      "Versions touchées",
+      "Premier correctif"
+     ],
+     "rows": [
+      [
+       "CA client restée de confiance",
+       "4.2.0 à 5.9.4",
+       "5.9.6"
+      ],
+      [
+       "Chaîne du serveur acceptée comme émetteur client",
+       "3.11.0 à 5.9.2",
+       "5.9.4"
+      ],
+      [
+       "Identité non prouvée à la reprise TLS 1.3",
+       "5.2.0 à 5.9.2",
+       "5.9.4"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les essais ont été menés avec nginx 1.28.1 compilé avec wolfSSL et l'option `ssl_verify_client` activée, ce qui n'est pas le réglage par défaut. L'exposition dépend donc de l'intégration : un simple numéro de version de nginx ne permet pas de conclure. Aucune exploitation dans la nature n'était signalée au moment de la publication, et ces résultats proviennent d'une seule intégration testée, sans confirmation indépendante."
+    },
+    {
+     "type": "heading",
+     "text": "Le problème de l'absence de CVE"
+    },
+    {
+     "type": "paragraph",
+     "text": "Aucune des trois failles n'a reçu d'identifiant CVE dédié. Les identifiants proches cités dans l'article correspondent à d'autres défauts. Or de nombreux outils d'inventaire et de gestion des vulnérabilités s'appuient sur ces identifiants : un correctif sans CVE peut passer sous le radar. Le chercheur propose pour chacune une gravité de 9,1 sur 10, mais aucune notation officielle de l'éditeur n'a été trouvée. Par ailleurs, le correctif du premier défaut ne figure pas dans les notes de version de la 5.9.6, de sorte que les tests du chercheur sont la seule preuve de sa présence."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Que faire côté exploitation</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">1. Inventorier</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Services mTLS</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">utilisant wolfSSL</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">2. Mettre à jour</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Version 5.9.6 ou</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">supérieure</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">3. Reconstruire</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Images et binaires</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">statiques</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">4. Redémarrer</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Éliminer les</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">anciens processus</text></svg>",
+     "alt": "Quatre étapes de remédiation pour wolfSSL",
+     "caption": "Marche à suivre pour les équipes concernées, d'après les recommandations de l'article."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Fabricant d'objets connectés",
+       "text": "Il vérifie la version de wolfSSL embarquée dans son micrologiciel et planifie une mise à jour des appareils qui s'authentifient par certificat."
+      },
+      {
+       "icon": "☁️",
+       "title": "Équipe d'exploitation",
+       "text": "Elle recense les reverse proxies utilisant wolfSSL, reconstruit les images de conteneurs et redémarre les services pour purger les anciens processus."
+      },
+      {
+       "icon": "🧪",
+       "title": "Équipe de sécurité",
+       "text": "Elle ajoute une vérification manuelle des notes de version de wolfSSL, puisque ces failles n'apparaîtront pas dans les flux de CVE."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Versions 3.11.0 à 5.9.2",
+       "text": "Période d'exposition au défaut sur la chaîne du serveur."
+      },
+      {
+       "label": "wolfSSL 5.9.4",
+       "text": "Corrige deux des trois défauts."
+      },
+      {
+       "label": "wolfSSL 5.9.6",
+       "text": "Corrige le défaut de CA client persistante."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Divulgation publique sur oss-security, sans CVE."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le cas illustre une faiblesse structurelle : la gestion des vulnérabilités repose sur des identifiants que les éditeurs sont libres d'attribuer ou non. Un correctif discret protège ceux qui lisent les notes de version, pas ceux qui s'en remettent à leurs scanners.",
+      "À un horizon d'un à trois ans, on peut attendre une pression des clients industriels pour obtenir des avis de sécurité systématiques, y compris pour les corrections jugées mineures par l'éditeur. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Mettre à jour vers wolfSSL 5.9.6 et ne pas attendre un CVE pour le faire."
+    }
+   ]
+  },
+  {
+   "id": "lazarus-blindingcan-reecrit-mots-de-passe-navigateurs",
+   "category": "cybersecurite",
+   "icon": "🕵️",
+   "title": "Lazarus : une version réécrite de la porte dérobée BLINDINGCAN vole les mots de passe de Chrome et Edge",
+   "summary": "Gen Digital décrit une nouvelle génération de BLINDINGCAN, observée en novembre 2026 au Japon : chiffrement renforcé, chargement latéral de DLL et outils pour déchiffrer les données des navigateurs.",
+   "tags": [
+    "Lazarus",
+    "BLINDINGCAN",
+    "Corée du Nord",
+    "DLL sideloading",
+    "Chrome"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-25",
+   "sources": [
+    {
+     "title": "Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords",
+     "url": "https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><rect x=\"210\" y=\"170\" width=\"40\" height=\"90\" rx=\"6\"/><rect x=\"270\" y=\"130\" width=\"40\" height=\"130\" rx=\"6\"/><rect x=\"330\" y=\"95\" width=\"40\" height=\"165\" rx=\"6\"/><rect x=\"390\" y=\"150\" width=\"40\" height=\"110\" rx=\"6\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le groupe **Lazarus**, rattaché à la Corée du Nord, continue de moderniser son outillage. Le chercheur Alexandru-Cristian Bardaș, de Gen Digital, décrit une version réécrite de **BLINDINGCAN**, un cheval de Troie d'accès à distance déjà associé à l'opération « Dream Job » depuis 2020 et documenté par la CISA en août 2020. La nouvelle variante a été observée en novembre 2026 sur une machine au Japon."
+    },
+    {
+     "type": "heading",
+     "text": "Un cœur réécrit, des commandes inchangées"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les commandes proposées à l'opérateur et le format des réponses restent identiques aux versions précédentes, mais le code a été réécrit. Il s'appuie désormais sur **X25519** pour l'échange de clés, **ChaCha20** pour le chiffrement, **LZMA** pour la compression, **libcurl** pour le transport et des appels système indirects pour échapper à la détection."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Étape 1, le chargeur** : il s'exécute dans `svchost.exe` en tant que service persistant et dialogue en HTTPS avec le serveur de commande et de contrôle. Après un échange initial, il génère une paire de clés X25519, envoie sa clé publique chiffrée avec une clé ChaCha20 codée en dur, puis dérive un secret partagé qui remplace cette clé.",
+      "**Étape 2, le module principal (« Core »)** : une DLL 64 bits chargée en mémoire, avec gestion de fichiers et de processus, injection, persistance et hébergement de modules complémentaires.",
+      "**Persistance** : en service du groupe netsvcs ou en paquet de sécurité LSA chargé par `lsass.exe` au démarrage suivant."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Chargement latéral de DLL et vol de données de navigateur"
+    },
+    {
+     "type": "paragraph",
+     "text": "Trois points d'appui ont été relevés sur le disque, dans des dossiers imitant des logiciels légitimes (dont un nommé d'après OpenAI et un autre d'après LINE). Chacun associe un exécutable légitime à une DLL malveillante. Les chargeurs déchiffrent ensuite une charge utile nommée `dotnet.dll`. Une analyse mémoire a révélé **ChromElevator**, un outil public qui s'attaque au chiffrement lié à l'application de Chromium. D'autres modules enregistrent les frappes, capturent le presse-papiers et récupèrent la clé de chiffrement de Chrome ou Edge, ce qui permet de déchiffrer cookies et mots de passe enregistrés hors du navigateur."
+    },
+    {
+     "type": "paragraph",
+     "text": "Gen Digital a retrouvé les chargeurs sur une seconde machine japonaise à la mi-décembre 2026 et un chargeur mandataire aux Philippines daté du 2 septembre 2026, présenté comme la plus ancienne observation de cet outillage. Les charges chiffrées elles-mêmes n'ont pas été récupérées, et le lien avec ChromElevator n'est confirmé que pour l'un des trois chargeurs."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Chaîne d'infection BLINDINGCAN (variante 2026)</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Chargeur</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Service dans</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">svchost.exe</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Échange de clés</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">X25519 puis</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">ChaCha20</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Core</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">DLL 64 bits en</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">mémoire</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Vol de données</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Clés Chrome et</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Edge</text></svg>",
+     "alt": "Schéma de la chaîne d'infection de BLINDINGCAN",
+     "caption": "Les grandes étapes de la variante décrite par Gen Digital."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧰",
+       "title": "Équipe de détection",
+       "text": "Elle ajoute des règles sur la création de dossiers dans `%LOCALAPPDATA%` portant des noms de logiciels connus et contenant un exécutable avec une DLL inhabituelle."
+      },
+      {
+       "icon": "👤",
+       "title": "Utilisateur de navigateur",
+       "text": "Il évite d'enregistrer des mots de passe sensibles dans le navigateur et privilégie un gestionnaire de mots de passe dédié."
+      },
+      {
+       "icon": "🏢",
+       "title": "Entreprise exposée à des offres d'emploi piégées",
+       "text": "Elle sensibilise ses équipes de recrutement et ses cadres aux fausses propositions d'emploi, vecteur historique de l'opération Dream Job."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Août 2020",
+       "text": "La CISA documente BLINDINGCAN."
+      },
+      {
+       "label": "2 septembre 2026",
+       "text": "Plus ancienne observation de l'outillage réécrit, aux Philippines."
+      },
+      {
+       "label": "Novembre 2026",
+       "text": "Variante observée au Japon."
+      },
+      {
+       "label": "Mi-décembre 2026",
+       "text": "Chargeurs retrouvés sur une seconde machine japonaise."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Réécrire un outil sans toucher à l'interface de l'opérateur est une stratégie rentable : l'équipe d'attaque garde ses habitudes, tandis que les signatures de détection existantes deviennent obsolètes. Le recours à des outils publics comme ChromElevator brouille aussi l'attribution.",
+      "À un horizon d'un à trois ans, la protection des secrets stockés dans les navigateurs restera un champ de bataille : tant que le chiffrement lié à l'application sera contourné, les identifiants enregistrés resteront une cible. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Un outil ancien repeint à neuf : la détection doit viser les comportements plus que les signatures."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-radar-2026-robots-depassent-humains",
+   "category": "web",
+   "icon": "🤖",
+   "title": "Cloudflare Radar 2026 : les robots pèsent environ 60 % des requêtes HTML, le chiffrement post-quantique atteint 73 %",
+   "summary": "Le bilan annuel de Cloudflare montre une croissance du trafic automatisé bien plus rapide que celle du trafic humain, Claude en tête des requêtes d'agents d'IA et près des trois quarts des connexions humaines en cryptographie post-quantique.",
+   "tags": [
+    "Cloudflare",
+    "Radar",
+    "bots",
+    "post-quantique",
+    "IA"
+   ],
+   "importance": 4,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-26",
+   "sources": [
+    {
+     "title": "Cloudflare Radar 2026: Bots Outnumber Humans, Claude Tops Agentic Requests, and PQ-TLS Reaches 73%",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-radar-2026/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><circle cx=\"320\" cy=\"180\" r=\"105\"/><g stroke=\"hsl(210,55%,35%)\" stroke-width=\"7\" fill=\"none\"><ellipse cx=\"320\" cy=\"180\" rx=\"45\" ry=\"105\"/><path d=\"M215 180h210M232 125h176M232 235h176\"/></g></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Chaque fin d'année, Cloudflare publie un bilan tiré de la télémétrie de son réseau, l'un des plus étendus d'Internet. L'édition 2026, résumée par InfoQ le 26 décembre, confirme un basculement : le trafic automatisé progresse bien plus vite que le trafic humain. Précision importante : ces chiffres décrivent le réseau de Cloudflare, pas un recensement exhaustif du Web."
+    },
+    {
+     "type": "heading",
+     "text": "Robots contre humains"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Les robots représentent environ **60 %** de l'ensemble des requêtes HTML sur le réseau en 2026.",
+      "Sur un échantillon de sites au trafic stable, les requêtes automatisées ont augmenté de **94 %** entre janvier et novembre, contre **27 %** pour les requêtes humaines, tous contenus confondus."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Qui sont ces robots ?"
+    },
+    {
+     "type": "paragraph",
+     "text": "Parmi les robots dits « vérifiés » (qui s'identifient), les crawlers de moteurs de recherche, hors Googlebot, ont à peu près triplé pour atteindre environ **19 %** en novembre. Les robots d'entraînement de modèles d'IA ont culminé à **25,5 %** en août avant de revenir autour de **18 %** en novembre. La part de Google dans le trafic des robots qui s'identifient est passée de **37 %** à **26 %**, à mesure que ceux d'OpenAI et d'Apple progressaient. Les agents d'IA qui consultent une page en temps réel pour répondre à une question restent la plus petite catégorie, à **1 %** en novembre."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"190\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Part des catégories de robots vérifiés, novembre 2026 (%)</text><text x=\"30\" y=\"74\" font-size=\"12\" fill=\"#1a2233\">Moteurs de recherche (hors Googlebot)</text><rect x=\"260\" y=\"56\" width=\"300\" height=\"24\" rx=\"5\" fill=\"#3b6fd4\"/><text x=\"566\" y=\"73\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">19 %</text><text x=\"30\" y=\"114\" font-size=\"12\" fill=\"#1a2233\">Entraînement d'IA</text><rect x=\"260\" y=\"96\" width=\"284\" height=\"24\" rx=\"5\" fill=\"#3b6fd4\"/><text x=\"550\" y=\"113\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">18 %</text><text x=\"30\" y=\"154\" font-size=\"12\" fill=\"#1a2233\">Agents d'IA en temps réel</text><rect x=\"260\" y=\"136\" width=\"15\" height=\"24\" rx=\"5\" fill=\"#3b6fd4\"/><text x=\"281\" y=\"153\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">1 %</text></svg>",
+     "alt": "Barres des parts de trois catégories de robots",
+     "caption": "Parts relevées en novembre 2026 par Cloudflare ; fenêtres de mesure à ne pas mélanger avec les autres indicateurs."
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans cette petite tranche d'agents en temps réel, **Claude**, d'Anthropic, a dépassé ChatGPT d'OpenAI en septembre et conclut l'année en tête, avec environ **50 %** des requêtes d'agents en moyenne au quatrième trimestre. OpenAI garde en revanche la plus large empreinte sur le reste de la télémétrie, par exemple sur AI Gateway."
+    },
+    {
+     "type": "heading",
+     "text": "Sécurité et infrastructure"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Connexions HTTPS humaines en cryptographie post-quantique",
+       "value": "73 % (environ 60 % en début d'année)"
+      },
+      {
+       "label": "Routes IPv4 couvertes par des ROA",
+       "value": "70 %"
+      },
+      {
+       "label": "Déploiements ASPA",
+       "value": "environ 50 fois plus qu'en début d'année"
+      },
+      {
+       "label": "Pannes recensées dues à l'électricité, à la guerre ou aux coupures décidées par un État",
+       "value": "102 sur 137"
+      },
+      {
+       "label": "Starlink",
+       "value": "parmi les cinq premiers fournisseurs dans 114 pays, premier dans 14"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article rappelle que les périodes de mesure diffèrent selon les indicateurs : janvier à novembre pour les robots, quatrième trimestre pour la part des agents d'IA. Les comparer sans précaution fausserait la lecture."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📈",
+       "title": "Éditeur de site",
+       "text": "Il examine ses journaux pour distinguer lecteurs et robots, et décide quels crawlers autoriser dans son fichier robots.txt ou via un pare-feu applicatif."
+      },
+      {
+       "icon": "🔐",
+       "title": "Équipe d'infrastructure",
+       "text": "Elle vérifie que ses serveurs prennent en charge les échanges de clés hybrides post-quantiques, désormais utilisés par la majorité des navigateurs."
+      },
+      {
+       "icon": "🌍",
+       "title": "Opérateur réseau",
+       "text": "Il contrôle l'état de ses signatures de routage (ROA) pour réduire le risque de détournement de routes."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Janvier 2026",
+       "text": "Environ 60 % des connexions humaines en post-quantique."
+      },
+      {
+       "label": "Août 2026",
+       "text": "Pic des robots d'entraînement d'IA à 25,5 %."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "Claude dépasse ChatGPT parmi les agents en temps réel."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Publication du bilan Radar 2026 : 73 % en post-quantique."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Quand la majorité des requêtes viennent de machines, les statistiques de fréquentation, la publicité et les modèles économiques fondés sur la visite humaine perdent de leur sens. Les éditeurs se retrouvent à financer l'hébergement du trafic de robots qui, parfois, ne renvoient aucun lecteur.",
+      "À un horizon d'un à trois ans, on peut s'attendre à un Web à deux vitesses, avec des accès négociés ou payants pour les robots et une authentification plus systématique. C'est une analyse, non un fait établi ; les chiffres de Cloudflare ne couvrent que son propre réseau."
+     ],
+     "verdict": "Le Web devient d'abord un terrain pour machines : les éditeurs doivent s'y adapter."
+    }
+   ]
+  },
+  {
+   "id": "cloudflare-infire-moteur-inference-rust-open-source",
+   "category": "ia",
+   "icon": "🦀",
+   "title": "Cloudflare publie Infire, son moteur d'inférence en Rust, tout en reconnaissant qu'il a pris du retard",
+   "summary": "Cloudflare ouvre le code d'Infire, utilisé pour Workers AI : architecture séparant préremplissage et décodage, gains annoncés face à SGLang, mais l'entreprise ne le retient plus pour les nouveaux modèles.",
+   "tags": [
+    "Cloudflare",
+    "inférence",
+    "Rust",
+    "Workers AI",
+    "GPU"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-26",
+   "sources": [
+    {
+     "title": "Cloudflare Infire is a Rust Inference Engine Designed for More Efficient GPU Utilization",
+     "url": "https://www.infoq.com/news/2026/12/cloudflare-infire-rust-inference/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><rect x=\"245\" y=\"105\" width=\"150\" height=\"150\" rx=\"18\"/><rect x=\"280\" y=\"140\" width=\"80\" height=\"80\" rx=\"8\" fill=\"hsl(320,55%,35%)\"/><g stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><path d=\"M270 80v25M320 80v25M370 80v25M270 255v25M320 255v25M370 255v25M220 140h25M220 180h25M220 220h25M395 140h25M395 180h25M395 220h25\"/></g></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**Cloudflare** a publié le code d'**Infire**, le moteur d'inférence écrit en Rust qui fait tourner les modèles de sa plateforme Workers AI. L'objectif affiché est d'utiliser mieux les GPU pour réduire les coûts et augmenter le débit sans dégrader la latence. Particularité de l'annonce : Cloudflare le diffuse comme **implémentation de référence**, et non comme un système à adopter pour de nouveaux déploiements."
+    },
+    {
+     "type": "heading",
+     "text": "Une architecture désagrégée"
+    },
+    {
+     "type": "paragraph",
+     "text": "Cloudflare a constaté que faire tourner sur un même GPU les deux phases de l'inférence provoque des conflits de ressources. Infire sépare donc ces phases sur des machines distinctes :"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Un routeur** reçoit les requêtes et coordonne l'exécution.",
+      "**Un serveur de préremplissage** traite l'invite et construit le cache clé-valeur (KV).",
+      "**Un serveur de décodage** reçoit ce cache et produit les jetons de sortie."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les deux types de serveurs reposent sur des configurations matérielles différentes, adaptées à leurs besoins : calcul intensif d'un côté, bande passante mémoire de l'autre. Le cache KV circule directement d'un GPU à l'autre par **RDMA**, grâce au moteur de transfert de Mooncake, sans passer par la mémoire du processeur. Les requêtes sont en outre entrelacées pour que plusieurs étages du pipeline GPU travaillent simultanément."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Inférence désagrégée d'Infire</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Routeur</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Reçoit et</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">coordonne</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Préremplissage</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Invite vers cache</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">KV</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Transfert RDMA</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">GPU vers GPU</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Décodage</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Génère les jetons</text></svg>",
+     "alt": "Les quatre composants du chemin d'une requête dans Infire",
+     "caption": "Schéma simplifié de l'architecture désagrégée décrite par Cloudflare."
+    },
+    {
+     "type": "heading",
+     "text": "Performances annoncées"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les essais internes de Cloudflare, réalisés avec le modèle Kimi K2.7 Code sur une machine à huit GPU NVIDIA H200, donnent jusqu'à environ **44 %** de préremplissage plus rapide et jusqu'à environ **14 %** de décodage plus rapide que **SGLang 0.5.18**, avec un délai avant le premier jeton plus faible. Ce sont des mesures du constructeur, non reproduites de façon indépendante, et l'article ne propose aucune comparaison avec vLLM."
+    },
+    {
+     "type": "paragraph",
+     "text": "Infire a démarré avec Llama 3.1-8B, puis a reçu Llama 4 et Kimi K2.5 et K2.7 Code. Il ne prend pas en charge les architectures les plus récentes, et lui manquent des fonctions de service avancées. Cloudflare indique aussi avoir guidé des agents de codage pour régler les noyaux GPU, en alternant modifications et mesures, tout en soulignant que cela n'a pas changé les arbitrages de fond : des humains restent nécessaires pour formuler, relire, tester, déployer et surveiller."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏗️",
+       "title": "Équipe plateforme IA",
+       "text": "Elle étudie le code pour comprendre comment séparer préremplissage et décodage avant de décider d'une architecture comparable."
+      },
+      {
+       "icon": "🎓",
+       "title": "Chercheur en systèmes",
+       "text": "Il s'appuie sur l'implémentation de référence pour reproduire les mesures et tester d'autres stratégies d'ordonnancement."
+      },
+      {
+       "icon": "💶",
+       "title": "Responsable de coûts cloud",
+       "text": "Il utilise le retour d'expérience de Cloudflare pour évaluer le gain réel d'un moteur spécialisé face à SGLang ou vLLM, déjà maintenus par des communautés actives."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Lancement",
+       "text": "Infire démarre avec Llama 3.1-8B sur Workers AI."
+      },
+      {
+       "label": "Évolutions",
+       "text": "Prise en charge de Llama 4, puis de Kimi K2.5 et K2.7 Code."
+      },
+      {
+       "label": "26 décembre 2026",
+       "text": "Code publié dans l'organisation cloudflareresearch sur GitHub, comme référence."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Pas de nouveaux modèles prévus sur Infire, d'après Cloudflare."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Il est rare qu'une entreprise publie un projet en admettant qu'il a été dépassé par des moteurs ouverts largement adoptés. Cela rappelle qu'un moteur d'inférence est un chantier permanent : ordonnancement, mémoire, nouvelles architectures de modèles, tout évolue en quelques mois.",
+      "À un horizon d'un à trois ans, la tendance semble aller vers la mutualisation autour de quelques moteurs communautaires, les écarts de performance se jouant sur l'ordonnancement et la gestion du cache plutôt que sur le langage. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Un enseignement utile, davantage qu'un produit à adopter."
+    }
+   ]
+  },
+  {
+   "id": "aws-ebs-volumes-adaptatifs-multi-az",
+   "category": "devops",
+   "icon": "💾",
+   "title": "AWS EBS : volumes adaptatifs facturés à l'usage réel et volumes répliqués sur deux zones de disponibilité",
+   "summary": "AWS introduit des volumes EBS « adaptatifs » (gp3a et io2a) facturés sur les données réellement stockées, ainsi que des volumes multi-AZ à réplication synchrone. Les économies annoncées vont jusqu'à 50 %, avec des conditions à vérifier.",
+   "tags": [
+    "AWS",
+    "EBS",
+    "stockage",
+    "FinOps",
+    "multi-AZ"
+   ],
+   "importance": 3,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-26",
+   "sources": [
+    {
+     "title": "AWS Introduces Usage-Based EBS Storage and Multi-AZ Volumes",
+     "url": "https://www.infoq.com/news/2026/12/aws-ebs-adaptive-volumes/",
+     "publisher": "InfoQ"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><path d=\"M240 250a55 55 0 0 1-5-110 75 75 0 0 1 143 12 50 50 0 0 1 0 98z\"/><path d=\"M285 205h70M320 175v60\" stroke=\"hsl(160,55%,35%)\" stroke-width=\"10\" stroke-linecap=\"round\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Jusqu'ici, un volume **Amazon EBS** se facturait sur la capacité provisionnée, qu'elle soit remplie ou non. AWS change ce principe avec deux nouveautés présentées autour de re:Invent : des **volumes adaptatifs**, facturés selon la quantité de données réellement stockée, et des **volumes multi-AZ**, répliqués de manière synchrone sur deux zones de disponibilité."
+    },
+    {
+     "type": "heading",
+     "text": "Volumes adaptatifs : gp3a et io2a"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Facturation** : le stockage est facturé sur les données effectivement présentes, et non sur la taille provisionnée.",
+      "**Performances** : les caractéristiques restent celles des volumes gp3 et io2 correspondants.",
+      "**Économies annoncées par AWS** : jusqu'à 50 % pour gp3a au-delà de 250 Go par rapport à gp3, et jusqu'à 25 % pour io2a par rapport à io2.",
+      "**Supervision** : une nouvelle métrique CloudWatch, `VolumeConsumedBytes`, indique la consommation réelle."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Un commentateur sur Reddit estime que le gp3a devient intéressant vers 250 Go pour des disques vides et nettement compétitif à partir de 500 Go (28 % de remise à IOPS identiques). Il s'agit d'une estimation d'utilisateur, non d'une grille tarifaire d'AWS. Le spécialiste Corey Quinn juge pour sa part qu'AWS explique « remarquablement mal » le coût des volumes adaptatifs."
+    },
+    {
+     "type": "heading",
+     "text": "TRIM : un détail qui conditionne les économies"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour que l'espace libéré soit restitué et cesse d'être facturé, le système d'exploitation doit signaler les blocs inutilisés, c'est la commande **TRIM**. Elle est activée par défaut sur les nouveaux volumes ; les volumes existants demandent un détachement puis un rattachement unique. Sous Linux, un passage périodique de `fstrim` reste utile. Selon l'ingénieur AWS Marc Olson, TRIM est désormais disponible pour tous les volumes, ce qui profite aussi aux économies sur les instantanés."
+    },
+    {
+     "type": "heading",
+     "text": "Volumes multi-AZ"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les volumes multi-AZ répliquent les données de façon synchrone entre deux zones de disponibilité. AWS annonce une perte de données nulle lors d'un basculement. Ils ne sont disponibles que pour gp3 et io2 et ne sont pas compatibles avec les volumes adaptatifs. D'après un commentateur cité, ils conviennent aux bases de données sous licence, aux applications anciennes et aux charges qui exigent un objectif de point de reprise nul sans cluster de base de données."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Quel volume EBS choisir ?</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Données variables</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Adaptatif gp3a ou</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">io2a</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Capacité pleine</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">gp3 ou io2</text><text x=\"243.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">classiques</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Zéro perte à la panne</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Multi-AZ gp3 ou</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">io2</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Les deux besoins</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Non compatibles</text></svg>",
+     "alt": "Aide au choix entre volumes EBS",
+     "caption": "Synthèse des compatibilités annoncées : le multi-AZ et l'adaptatif ne se combinent pas."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'article ne précise ni les régions disponibles, ni les quotas, ni la grille complète des prix, ni le tarif du multi-AZ : ces informations sont à vérifier dans la documentation d'AWS avant toute décision."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📦",
+       "title": "Équipe de données",
+       "text": "Elle migre un volume de 1 To rempli à 30 % vers gp3a pour ne payer que les données réellement présentes, après vérification du tarif exact."
+      },
+      {
+       "icon": "🏦",
+       "title": "Éditeur d'application ancienne",
+       "text": "Elle utilise un volume multi-AZ pour obtenir une réplication synchrone sans refondre une application qui ne gère pas la haute disponibilité."
+      },
+      {
+       "icon": "📊",
+       "title": "Équipe FinOps",
+       "text": "Elle suit `VolumeConsumedBytes` pour comparer capacité provisionnée et usage réel avant de basculer ses volumes."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Avant 2026",
+       "text": "Facturation EBS sur la capacité provisionnée."
+      },
+      {
+       "label": "Décembre 2026",
+       "text": "Annonce des volumes adaptatifs et multi-AZ."
+      },
+      {
+       "label": "À venir",
+       "text": "Détails de disponibilité régionale et de tarification à confirmer par AWS."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La facturation à l'usage réel rapproche EBS du modèle de S3 et simplifie le dimensionnement : plus besoin de sur-provisionner par prudence. Le bénéfice dépend toutefois d'une discipline sur TRIM et d'une lecture attentive de la grille tarifaire, aujourd'hui jugée peu claire.",
+      "À un horizon d'un à trois ans, on peut s'attendre à voir cette logique d'élasticité s'étendre à d'autres services de stockage, au bénéfice des équipes qui suivent finement leurs coûts. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Une bonne idée, à valider chiffres en main avant de migrer."
+    }
+   ]
+  },
+  {
+   "id": "esp8266-bloqueur-dns-publicites-hachages",
+   "category": "electronique",
+   "icon": "📡",
+   "title": "Un bloqueur de publicités façon Pi-hole sur un simple ESP8266, grâce à une liste de hachages triés",
+   "summary": "Un projet libre fait tenir environ 140 000 domaines bloqués dans 0,7 Mo de mémoire flash d'un microcontrôleur Espressif. La recherche prend environ 10 ms et ne consomme que 50 ko de RAM.",
+   "tags": [
+    "ESP32-C3",
+    "ESP8266",
+    "DNS",
+    "Pi-hole",
+    "microcontrôleur"
+   ],
+   "importance": 2,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-25",
+   "sources": [
+    {
+     "title": "ESP8266 DNS Blocker Makes A Hash Of Ads",
+     "url": "https://hackaday.com/2026/12/25/esp8266-dns-blocker-makes-a-hash-of-ads/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(70,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><g stroke=\"#fff\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M215 150a150 150 0 0 1 210 0M250 188a100 100 0 0 1 140 0M283 226a50 50 0 0 1 74 0\"/></g><circle cx=\"320\" cy=\"260\" r=\"14\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un bloqueur de publicités au niveau du DNS, comme **Pi-hole**, nécessite d'ordinaire un mini-ordinateur de type Raspberry Pi. Le développeur M-Abozaid a montré qu'un microcontrôleur Espressif à quelques euros peut faire le même travail. Son projet, d'abord publié pour l'ESP32-C3 et que Hackaday présente le 25 décembre 2026, fonctionne aussi sur l'ESP8266."
+    },
+    {
+     "type": "heading",
+     "text": "L'astuce : ne jamais comparer de chaînes"
+    },
+    {
+     "type": "paragraph",
+     "text": "Plutôt que de stocker les noms de domaine, la liste de blocage est convertie en **empreintes (hachages) de 40 bits**, triées puis stockées dans la mémoire flash de la puce. Lorsqu'une requête DNS arrive, le microcontrôleur calcule l'empreinte du domaine demandé et la cherche par **recherche dichotomique** dans le tableau trié, sans jamais charger la liste en RAM."
+    },
+    {
+     "type": "paragraph",
+     "text": "Concrètement, ce choix a un coût : le hachage étant à sens unique, la liste stockée ne permet plus de retrouver les noms de domaine, et la mise à jour demande de régénérer le tableau trié à partir d'une liste publique avant de le reprogrammer dans la puce. En contrepartie, la structure est compacte, rapide et très économe en énergie, ce qui convient à un petit boîtier branché en permanence derrière la box. Pour un foyer, l'intérêt n'est pas seulement financier : un tel appareil se configure en quelques minutes, sans système d'exploitation à maintenir."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Domaines bloqués",
+       "value": "environ 140 000"
+      },
+      {
+       "label": "Stockage en flash",
+       "value": "environ 0,7 Mo"
+      },
+      {
+       "label": "RAM utilisée pour la recherche",
+       "value": "environ 50 ko"
+      },
+      {
+       "label": "Délai d'une recherche",
+       "value": "environ 10 ms"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ces puces n'ont pas de PSRAM, d'où l'intérêt de garder la liste en flash. Un délai de 10 ms passe inaperçu sur un réseau domestique. Le dépôt du projet est disponible sur GitHub."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Du blocage de domaine à la réponse DNS</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Requête</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Un appareil</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">demande un domaine</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Empreinte</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Hachage de 40 bits</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Recherche</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Dichotomie en</text><text x=\"383.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">flash</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Réponse</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Bloquée ou</text><text x=\"523.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">transmise</text></svg>",
+     "alt": "Étapes de traitement d'une requête DNS par le microcontrôleur",
+     "caption": "Principe de fonctionnement décrit par Hackaday."
+    },
+    {
+     "type": "heading",
+     "text": "Limites à connaître"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Le projet vise un usage domestique, pas de grands réseaux d'entreprise.",
+      "Si le bloqueur est l'unique serveur DNS du foyer, une panne ou un redémarrage raté peut couper la résolution de noms pour tout le réseau ; l'article ne dit pas comment le projet gère ce cas.",
+      "Des lecteurs estiment que 140 000 domaines peuvent être insuffisants face à des listes très complètes, qui pourraient dépasser 500 000 entrées ; ce sont des avis de commentateurs, non des mesures.",
+      "Un autre commentateur évoque un projet voisin ajoutant un filtre de Bloom en RAM devant la table de hachages pour accélérer les recherches ; il n'a pas été vérifié ici."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏠",
+       "title": "Foyer bricoleur",
+       "text": "Il installe le bloqueur sur une carte ESP à quelques euros, en conservant un second serveur DNS de secours dans sa configuration."
+      },
+      {
+       "icon": "🎓",
+       "title": "Atelier d'électronique",
+       "text": "Il s'en sert pour illustrer en cours la recherche dichotomique et le compromis entre mémoire et vitesse."
+      },
+      {
+       "icon": "🛠️",
+       "title": "Auteur de projets embarqués",
+       "text": "Il reprend l'idée des empreintes triées pour embarquer d'autres grandes listes (filtres, listes d'autorisation) dans une mémoire flash réduite."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Origine",
+       "text": "Le projet est d'abord publié pour l'ESP32-C3."
+      },
+      {
+       "label": "25 décembre 2026",
+       "text": "Hackaday présente son fonctionnement et son extension à l'ESP8266."
+      },
+      {
+       "label": "Ensuite",
+       "text": "Des variantes avec filtre de Bloom sont déjà évoquées par la communauté."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le projet rappelle que l'optimisation par la structure de données prime souvent sur la puissance brute. Les 40 bits d'empreinte acceptent un risque de collision infime, qui pourrait bloquer un domaine légitime par erreur : un compromis assumé pour gagner de la place.",
+      "À un horizon d'un à trois ans, on peut imaginer ce type de filtrage intégré à des routeurs bon marché et à des objets connectés, tout en gardant en tête qu'un bloqueur par liste n'est pas un outil de sécurité complet. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Une démonstration élégante, à réserver à un usage domestique avec une solution de repli."
+    }
+   ]
+  },
+  {
+   "id": "dope-os-doom-cache-dans-un-gif",
+   "category": "dev",
+   "icon": "🎮",
+   "title": "Dope OS : DOOM et une machine virtuelle Linux cachés dans un GIF et un PNG de 4 Mo",
+   "summary": "Un développeur a fabriqué des fichiers qui sont à la fois des images valides, des archives ZIP, des pages HTML exécutables et des images DMG, contenant DOOM et un petit système. Une prouesse de bricolage, avec une vérification d'intégrité contestée.",
+   "tags": [
+    "DOOM",
+    "polyglotte",
+    "GIF",
+    "HTML",
+    "bidouille"
+   ],
+   "importance": 2,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-26T18:06:55+01:00",
+   "sourceDate": "2026-12-26",
+   "sources": [
+    {
+     "title": "Hiding DOOM Inside A .GIF Of DOOM Is Pretty Dope",
+     "url": "https://hackaday.com/2026/12/26/hiding-doom-inside-a-gif-of-doom-is-pretty-dope/",
+     "publisher": "Hackaday"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".94\"><rect x=\"205\" y=\"130\" width=\"230\" height=\"130\" rx=\"40\"/><g stroke=\"hsl(265,55%,35%)\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M250 175v40M230 195h40\"/></g><circle cx=\"375\" cy=\"180\" r=\"12\" fill=\"hsl(265,55%,35%)\"/><circle cx=\"405\" cy=\"210\" r=\"12\" fill=\"hsl(265,55%,35%)\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Faire tourner **DOOM** sur n'importe quel appareil est un sport communautaire. Le développeur **ProgrammingAllar** vient d'y ajouter une variante inattendue : cacher le jeu et toute une machine virtuelle Linux, baptisée « Dope OS », dans deux fichiers image, un GIF et un PNG. L'ensemble pèse environ 4 Mo. Hackaday en rend compte le 26 décembre 2026, après une annonce sur le forum r/itrunsdoom."
+    },
+    {
+     "type": "heading",
+     "text": "Le principe : un fichier, plusieurs formats"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les fichiers restent des images valides que l'on peut afficher normalement. Mais, en manipulant les en-têtes, l'auteur en fait des fichiers **polyglottes**, c'est-à-dire lisibles dans plusieurs formats à la fois. Les systèmes d'exploitation refusent d'exécuter une image, alors que les navigateurs acceptent d'ouvrir une page HTML."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet se range dans la catégorie des démonstrations techniques : il ne rend aucun service concret, mais il explore les limites des formats. Un GIF commence par une signature courte et tolère des données arbitraires à certains endroits, tandis qu'un fichier ZIP se lit à partir de sa fin et qu'une page HTML ignore tout ce qu'elle ne comprend pas. En alignant ces règles de lecture, il devient possible d'empiler plusieurs formats dans un même fichier sans que l'un ne gêne l'autre. Cette indulgence des analyseurs est précisément ce qui fait la fortune des fichiers polyglottes."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Renommé en `.html`** : le fichier s'ouvre dans un navigateur et lance le système caché.",
+      "**Renommé en `.zip`** : il se décompresse comme une archive valide, dont un dossier `/bin` accessible depuis le shell de Dope OS.",
+      "**Renommé en `.dmg`** : il se monte sous macOS."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Ce genre de tour de force s'inscrit dans une tradition ancienne : des fichiers valides sous plusieurs formats ou des charges dissimulées dans des images. Le système vérifie sa propre empreinte SHA-256, imprimée dans l'image pour que chacun puisse s'assurer d'avoir une copie authentique."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f3f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1a2233\">Un même fichier, quatre usages</text><rect x=\"40\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"103.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Image</text><text x=\"103.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">GIF ou PNG</text><text x=\"103.0\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">affichable</text><path d=\"M167 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"180\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"243.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Page web</text><text x=\"243.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Renommé en .html</text><path d=\"M307 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"320\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"383.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Archive</text><text x=\"383.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Renommé en .zip</text><path d=\"M447 119h12\" stroke=\"#4a5a80\" stroke-width=\"3\"/><rect x=\"460\" y=\"64\" width=\"126\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#8a97b2\" stroke-width=\"2\"/><text x=\"523.0\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1a2233\">Disque macOS</text><text x=\"523.0\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#3a4560\">Renommé en .dmg</text></svg>",
+     "alt": "Les quatre lectures possibles d'un fichier polyglotte",
+     "caption": "Principe des fichiers de Dope OS, d'après Hackaday."
+    },
+    {
+     "type": "heading",
+     "text": "Une vérification d'intégrité discutable"
+    },
+    {
+     "type": "paragraph",
+     "text": "Un commentateur de l'article affirme que l'empreinte imprimée ne contient que 48 bits du condensat SHA-256, une longueur qu'il juge insuffisante pour résister à une attaque par recherche de préimage. C'est une affirmation de lecteur, non établie par l'article, mais elle rappelle qu'une empreinte tronquée protège moins bien contre la falsification. L'article ne mentionne pas de dépôt de code public."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎓",
+       "title": "Enseignant en sécurité",
+       "text": "Il utilise un fichier polyglotte comme exemple pour expliquer pourquoi l'extension d'un fichier ne dit rien de sa nature."
+      },
+      {
+       "icon": "🛡️",
+       "title": "Analyste de sécurité",
+       "text": "Il l'ajoute à ses cas de test pour vérifier que ses outils de détection examinent le contenu et non seulement l'extension."
+      },
+      {
+       "icon": "🎮",
+       "title": "Bidouilleur",
+       "text": "Il s'inspire de la technique pour livrer une démonstration dans un seul fichier à partager, sans installation."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Ancien",
+       "text": "Les fichiers polyglottes existent depuis des décennies, notamment pour tester des analyseurs de formats."
+      },
+      {
+       "label": "26 décembre 2026",
+       "text": "Hackaday présente Dope OS, annoncé sur r/itrunsdoom."
+      },
+      {
+       "label": "Ensuite",
+       "text": "La communauté pourrait publier le code et proposer d'autres jeux ou systèmes."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Au-delà du clin d'œil, le projet montre à quel point les formats de fichiers ont des zones grises exploitables. Les mêmes techniques servent à contourner des filtres de messagerie ou de téléchargement : une démonstration ludique pour les uns, un vecteur d'attaque pour d'autres.",
+      "À un horizon d'un à trois ans, les outils de défense devraient examiner davantage le contenu réel des fichiers plutôt que leur nom ou leur type annoncé. C'est une analyse, non un fait établi."
+     ],
+     "verdict": "Un jeu de bidouilleur qui rappelle une leçon de sécurité : ne jamais se fier à l'extension."
+    }
+   ]
+  }
+ ]
+}
