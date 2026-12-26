@@ -1,0 +1,312 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-26",
+ "generatedAt": "2026-12-26T10:04:45+01:00",
+ "title": "Kubernetes 1.38 : la version de fin d'année et ses durcissements d'isolation",
+ "summary": "La version 1.38 de Kubernetes, publiée le 16 décembre 2026, fait passer 12 évolutions en stable. Deux billets récents détaillent aussi deux durcissements alpha pour isoler les charges non fiables.",
+ "highlights": [
+  "Kubernetes 1.38 : 69 évolutions dont 12 stables (ressources par Pod, kuberc, WatchList)",
+  "Les « Pods dynamiques » en alpha ciblent les agents d'IA",
+  "Limite de PID par Pod : un plafond adapté à chaque charge, sous celui du nœud",
+  "Profils seccomp tirés d'un registre OCI, épinglés par condensat"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "kubernetes-1-38-lotus-of-the-heart",
+   "category": "devops",
+   "icon": "☸️",
+   "title": "Kubernetes 1.38 : 69 évolutions, ressources au niveau du Pod stables et premiers « Pods dynamiques »",
+   "summary": "La version 1.38 de Kubernetes, publiée le 16 décembre 2026, fait passer 12 fonctionnalités en stable, dont les ressources par Pod, le redimensionnement à chaud, le streaming de listes et kuberc.",
+   "tags": [
+    "Kubernetes",
+    "kubectl",
+    "DRA",
+    "ordonnancement",
+    "release"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-16",
+   "sources": [
+    {
+     "title": "Kubernetes v1.38: The Lotus of the Heart",
+     "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+     "publisher": "kubernetes.io"
+    },
+    {
+     "title": "Last Week in Kubernetes Development, semaine du 13 décembre 2026",
+     "url": "https://buttondown.com/LastWeekInKubernetes/archive/lwkd-week-ending-december-13-2026/",
+     "publisher": "LWKD"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" opacity=\".92\"><circle cx=\"320\" cy=\"180\" r=\"84\"/><circle cx=\"320\" cy=\"180\" r=\"22\" fill=\"#fff\"/></g><g stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M320 96v-40M320 264v40M236 180h-40M404 180h40M261 121l-28-28M379 239l28 28M379 121l28-28M261 239l-28 28\"/></g></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 16 décembre 2026, l'équipe de publication de Kubernetes a livré la version **1.38**, baptisée « The Lotus of the Heart ». Cette dernière version de l'année rassemble **69 évolutions** : **12** passent en stable, **28** en bêta et **29** font leurs débuts en alpha. Elle confirme une tendance nette : l'orchestrateur de conteneurs se préoccupe désormais autant des charges de travail d'intelligence artificielle et des économies de ressources que de la simple orchestration de services web."
+    },
+    {
+     "type": "heading",
+     "text": "Les fonctionnalités qui passent en stable"
+    },
+    {
+     "type": "paragraph",
+     "text": "La première nouveauté marquante concerne les **ressources au niveau du Pod** (`spec.resources`). Au lieu de déclarer des requêtes et des limites pour chaque conteneur, on peut désormais définir un budget partagé de processeur, de mémoire et de pages énormes pour l'ensemble du Pod. Le **redimensionnement à chaud** de ces valeurs, sans recréer le Pod, passe lui aussi en stable. Les deux fonctions sont activées par défaut sur les nœuds Linux ; les équipes qui utilisent `LimitedSwap` doivent lire la note de changement avant de mettre à jour."
+    },
+    {
+     "type": "paragraph",
+     "text": "Autre graduation : les **appareils partitionnables** de l'allocation dynamique de ressources (DRA). Un pilote peut annoncer plusieurs manières de découper un GPU, et l'ordonnanceur garantit que deux partitions incompatibles ne sont jamais attribuées en même temps. Une charge qui n'a besoin que d'une fraction d'accélérateur n'immobilise donc plus la carte entière."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Streaming de listes pour les informers** (KEP 3157) : au lieu de paginer depuis etcd, les clients ouvrent un watch alimenté par le cache de l'API server. Lors d'un test à 5 000 nœuds avec compression, la latence au 99e centile d'une liste de Pods est passée d'environ 60 secondes à environ 30 secondes.",
+      "**WebSockets pour kubectl** : `exec`, `attach`, `cp` et `port-forward` essaient d'abord une connexion WebSocket et reviennent à SPDY, déprécié depuis 2015, si nécessaire. Les variables d'environnement permettant de s'y soustraire sont supprimées.",
+      "**kuberc** : ce fichier optionnel sépare les préférences personnelles (alias, valeurs par défaut des options, politique des greffons d'identification) du fichier kubeconfig. Les fichiers stables utilisent la version d'API `kubectl.config.k8s.io/v1` ; les anciennes versions `v1alpha1` et `v1beta1` restent lues, mais sont dépréciées."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Bêta et alpha : l'IA en filigrane"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'**ordonnancement sensible aux charges** (workload-aware scheduling) progresse en bêta : ordonnancement topologique, API `CompositePodGroup` et intégration aux Jobs, avec un champ `spec.scheduling` directement dans le Job. Il reste optionnel dans cette version. Il répond à un besoin concret des entraînements distribués, où un groupe de Pods doit démarrer ensemble ou dans le même domaine réseau."
+    },
+    {
+     "type": "paragraph",
+     "text": "En alpha, deux fonctions autour des **Pods dynamiques** permettent d'ajouter ou de retirer des conteneurs dans un Pod en cours d'exécution, via le sous-ressource `pods/dynamic` (portes `DynamicContainers` et `DynamicNodeLocalEphemeralVolumes`). L'objectif avoué : réutiliser un même Pod pour des tâches courtes d'agents d'IA plutôt que d'en créer un par tâche. Une reprise d'élection de leader (`LeaderElectionRecovery`) évite aussi qu'un contrôleur ne quitte brutalement lorsque le renouvellement du bail échoue brièvement."
+    },
+    {
+     "type": "callout",
+     "title": "Point d'attention avant la mise à jour",
+     "text": "Les adresses IP mal formées (zéros en tête comme `05.06.07.08`, ou forme `::ffff:`) deviennent invalides pour toute valeur nouvelle ou modifiée. Recherchez-les dans les manifestes, charts Helm et contrôleurs tiers : un Pod dont le gabarit en contient ne pourra plus être recréé."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Niveau",
+      "Nombre d'évolutions",
+      "Exemples"
+     ],
+     "rows": [
+      [
+       "Stable",
+       "12",
+       "Ressources par Pod, DRA partitionnable, WatchList, kuberc"
+      ],
+      [
+       "Bêta",
+       "28",
+       "Ordonnancement sensible aux charges, sondes h2c"
+      ],
+      [
+       "Alpha",
+       "29",
+       "Pods dynamiques, reprise d'élection de leader"
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"16\" fill=\"#f4f8f6\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#1b3a2f\">Kubernetes 1.38 : 69 évolutions</text><rect x=\"40\" y=\"130\" width=\"120\" height=\"40\" rx=\"8\" fill=\"#2e7d5b\"/><rect x=\"40\" y=\"130\" width=\"120\" height=\"40\" rx=\"8\" fill=\"none\"/><text x=\"100\" y=\"155\" text-anchor=\"middle\" font-size=\"15\" fill=\"#fff\">Stable : 12</text><rect x=\"190\" y=\"90\" width=\"230\" height=\"80\" rx=\"8\" fill=\"#3b9c78\"/><text x=\"305\" y=\"136\" text-anchor=\"middle\" font-size=\"15\" fill=\"#fff\">Bêta : 28</text><rect x=\"450\" y=\"60\" width=\"160\" height=\"110\" rx=\"8\" fill=\"#7cc6a6\"/><text x=\"530\" y=\"120\" text-anchor=\"middle\" font-size=\"15\" fill=\"#10241c\">Alpha : 29</text><text x=\"320\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b4a3f\">Hauteur et largeur proportionnelles au nombre d'évolutions</text></svg>",
+     "alt": "Répartition des 69 évolutions de Kubernetes 1.38 entre stable (12), bêta (28) et alpha (29).",
+     "caption": "Répartition des évolutions de Kubernetes 1.38 par niveau de maturité (source : annonce officielle)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧠",
+       "title": "Plateforme d'entraînement",
+       "text": "Une équipe d'IA s'appuie sur le DRA partitionnable pour découper des GPU entre plusieurs expériences, et sur l'ordonnancement par groupes pour lancer un entraînement distribué uniquement quand tous ses Pods peuvent démarrer."
+      },
+      {
+       "icon": "📈",
+       "title": "Application à charge variable",
+       "text": "Un service dont la consommation évolue ajuste le processeur et la mémoire du Pod entier à chaud, sans redémarrage ni interruption de service."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Administrateur au quotidien",
+       "text": "Il range ses alias et ses options par défaut dans kuberc au lieu de les mélanger aux identifiants du kubeconfig, et limite les greffons d'identification que kubectl peut exécuter."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "v1.27",
+       "text": "Premières versions alpha du streaming de listes (WatchList)."
+      },
+      {
+       "label": "v1.33 – v1.34",
+       "text": "kuberc entre en alpha puis en bêta."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Version 1.38 : 12 évolutions stables, dont kuberc, WatchList et les ressources par Pod."
+      },
+      {
+       "label": "Prochaine étape",
+       "text": "La version 1.39 est déjà en préparation : les candidatures à l'équipe de publication fermaient le 20 décembre selon la veille communautaire LWKD."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette version est moins spectaculaire qu'utile : le gain le plus tangible pour la plupart des équipes viendra du streaming de listes et de la fin de SPDY, deux changements qui réduisent la pression sur l'API server sans rien demander aux utilisateurs. Les ressources par Pod, longtemps attendues, simplifient enfin les Pods à plusieurs conteneurs. Le risque réside dans le détail : la validation plus stricte des adresses IP peut bloquer des déploiements existants au moment de les recréer.",
+      "À un horizon d'un à trois ans, l'alpha « Pods dynamiques » dit où va le projet : traiter les agents d'IA comme des citoyens de première classe, avec des Pods qui vivent longtemps et changent de contenu. Reste à voir si l'isolation de sécurité suivra ce rythme ; c'est une analyse de notre part, non une annonce du projet."
+     ],
+     "verdict": "Une version de consolidation solide, avec un clin d'œil appuyé aux charges d'IA."
+    }
+   ],
+   "publishedAt": "2026-12-26T10:04:45+01:00"
+  },
+  {
+   "id": "kubernetes-1-38-limites-pids-seccomp-oci",
+   "category": "cybersecurite",
+   "icon": "🛡️",
+   "title": "Kubernetes 1.38 : limites de PID par Pod et profils seccomp depuis un registre OCI, deux durcissements en alpha",
+   "summary": "Deux nouveautés alpha de Kubernetes 1.38 visent l'isolation des charges non fiables : une limite de processus propre à chaque Pod et des profils seccomp distribués comme des images.",
+   "tags": [
+    "Kubernetes",
+    "seccomp",
+    "cgroup",
+    "isolation",
+    "conteneurs"
+   ],
+   "importance": 3,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-23",
+   "sources": [
+    {
+     "title": "Kubernetes v1.38: Per-Pod PID Limits in Alpha",
+     "url": "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/",
+     "publisher": "kubernetes.io"
+    },
+    {
+     "title": "Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)",
+     "url": "https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/",
+     "publisher": "kubernetes.io"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"120\" fill=\"#fff\" opacity=\".08\"/><circle cx=\"100\" cy=\"320\" r=\"150\" fill=\"#fff\" opacity=\".07\"/><g fill=\"#fff\" opacity=\".92\"><path d=\"M320 80l90 32v66c0 52-38 86-90 106-52-20-90-54-90-106v-66z\"/></g><path d=\"M278 188l28 28 56-64\" fill=\"none\" stroke=\"hsl(175,60%,28%)\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Isoler un agent d'IA ou un exécuteur d'intégration continue qui lance du code soumis par des tiers reste un casse-tête dans un cluster partagé. Deux billets publiés sur le blog officiel de Kubernetes les 22 et 23 décembre 2026 présentent des briques alpha de la version 1.38 qui s'attaquent à ce problème : une **limite de processus par Pod** et des **profils seccomp distribués par registre OCI**. Aucune des deux n'est activée par défaut."
+    },
+    {
+     "type": "heading",
+     "text": "Une limite de PID propre à chaque Pod"
+    },
+    {
+     "type": "paragraph",
+     "text": "Depuis Kubernetes 1.14, l'administrateur plafonne le nombre de processus par Pod avec le paramètre `podPidsLimit` du kubelet. Le plafond vaut cependant pour tous les Pods d'un nœud : le relever pour un agent de supervision relâche aussi la contrainte sur une charge non fiable, et le baisser risque d'affamer les composants d'infrastructure."
+    },
+    {
+     "type": "paragraph",
+     "text": "La porte `PerPodPIDLimit` permet de fixer `spec.resources.limits.pids` directement dans le Pod. Le kubelet applique **la plus basse** des deux valeurs : un Pod peut donc se restreindre davantage, jamais dépasser le plafond du nœud. Avec un nœud à 4 096 et une limite de 512, le cgroup reçoit `pids.max = 512` ; avec 8 192, la valeur est ramenée à 4 096 et un événement d'avertissement `PIDLimitCapped` est émis."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Valeur entière comprise entre **128 et 16 384**.",
+      "Ressource à **limite seule** : `requests.pids` et les limites par conteneur sont rejetées.",
+      "Linux avec **cgroup v2** exigé ; les nœuds Windows et cgroup v1 refusent ces Pods.",
+      "Limitations de l'alpha : pas de prise en charge de `LimitRange`, valeur effective absente du statut, et une désactivation de la porte fait échouer les Pods concernés au redémarrage du kubelet."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Des profils seccomp tirés d'un registre"
+    },
+    {
+     "type": "paragraph",
+     "text": "Un profil seccomp restreint les appels système qu'un conteneur peut effectuer. Jusqu'ici, le type `Localhost` imposait de déposer le fichier sur chaque nœud : image de nœud, DaemonSet privilégié ou Security Profiles Operator. Avec la porte `SecurityProfileOCI` (KEP 6061), le Pod référence un profil publié comme artefact OCI : `type: OCI` et `oci.ref` pointant vers `registre/profil@sha256:…`. La référence **doit être épinglée par condensat** ; les étiquettes sont refusées."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le kubelet demande au runtime de récupérer le profil avec le nouvel appel CRI `PullSecurityProfile`, en réutilisant les identifiants des images. Le runtime fusionne ensuite le profil avec un profil de base **par intersection** : un profil du registre peut resserrer, jamais élargir. CRI-O le prend en charge à partir de la version 1.38 ; la prise en charge de containerd est en cours."
+    },
+    {
+     "type": "callout",
+     "title": "Précautions de l'alpha",
+     "text": "Les conteneurs privilégiés ne peuvent pas utiliser `type: OCI`, et les espaces de noms en politique baseline ou restricted le rejettent. Ne liez jamais un tel Pod à un nœud dont le kubelet est antérieur à 1.38 (par `nodeName`) : il exécuterait les conteneurs sans profil seccomp."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"240\" rx=\"16\" fill=\"#f3f8f8\"/><rect x=\"24\" y=\"80\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#1d7f78\"/><text x=\"99\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" fill=\"#fff\">Registre OCI</text><text x=\"99\" y=\"132\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fff\">profil @sha256</text><rect x=\"245\" y=\"80\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#2a9d8f\"/><text x=\"320\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" fill=\"#fff\">kubelet</text><text x=\"320\" y=\"132\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fff\">PullSecurityProfile</text><rect x=\"466\" y=\"80\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#1d7f78\"/><text x=\"541\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" fill=\"#fff\">Runtime</text><text x=\"541\" y=\"132\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fff\">fusion par intersection</text><path d=\"M174 115h71M395 115h71\" stroke=\"#17504c\" stroke-width=\"3\" fill=\"none\"/><path d=\"M236 109l10 6-10 6zM457 109l10 6-10 6z\" fill=\"#17504c\"/><text x=\"320\" y=\"200\" text-anchor=\"middle\" font-size=\"13\" fill=\"#17504c\">Le profil obtenu est au plus aussi permissif que la base</text></svg>",
+     "alt": "Schéma : le registre OCI fournit un profil au kubelet, qui le transmet au runtime pour fusion avec le profil de base.",
+     "caption": "Parcours d'un profil seccomp distribué par registre OCI dans Kubernetes 1.38."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🤖",
+       "title": "Bac à sable d'agent d'IA",
+       "text": "Un agent qui exécute du code généré est plafonné à 256 processus : une bombe de processus reste cantonnée à son cgroup et n'affecte ni le nœud ni les Pods voisins."
+      },
+      {
+       "icon": "🏢",
+       "title": "Cluster multi-locataires",
+       "text": "Une équipe plateforme attribue des budgets de PID différents selon la confiance accordée à chaque locataire, sous le plafond global du nœud."
+      },
+      {
+       "icon": "🔏",
+       "title": "Profil versionné avec l'application",
+       "text": "Une équipe publie son profil seccomp dans le même registre que ses images, le signe et le met à jour avec la même chaîne de livraison, sans toucher aux nœuds."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Kubernetes 1.14",
+       "text": "Apparition de la limitation de PID au niveau du nœud."
+      },
+      {
+       "label": "22 et 23 décembre 2026",
+       "text": "Publication des billets sur les deux fonctions alpha de la version 1.38."
+      },
+      {
+       "label": "Version 1.39",
+       "text": "Cible de la bêta pour les limites de PID : activation par défaut, `LimitRange`, état enregistré dans le statut."
+      },
+      {
+       "label": "Version 1.41 au plus tôt",
+       "text": "Bêta possible pour les profils OCI, qui prévoient aussi AppArmor."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ces deux fonctions répondent à un besoin réel et bien délimité : contenir du code peu fiable sans sacrifier les composants d'infrastructure. La limite de PID est simple et peu coûteuse à adopter ; les profils OCI déplacent surtout un problème de logistique (distribuer des fichiers sur les nœuds) vers des outils que les équipes maîtrisent déjà. Les limites de l'alpha sont bien documentées, mais la dépendance au runtime et l'impossibilité de les employer sous les politiques de sécurité restrictives en freineront l'usage immédiat.",
+      "À un horizon de un à trois ans, on peut raisonnablement s'attendre à voir ces mécanismes intégrés aux plateformes d'agents d'IA comme garde-fous par défaut. Ce pronostic est une opinion, pas une annonce du projet."
+     ],
+     "verdict": "Des garde-fous bienvenus, à tester hors production en attendant la bêta."
+    }
+   ],
+   "publishedAt": "2026-12-26T10:04:45+01:00"
+  }
+ ]
+}
