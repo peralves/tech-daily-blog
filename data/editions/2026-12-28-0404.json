@@ -1,0 +1,405 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-28",
+ "generatedAt": "2026-12-28T03:04:56+00:00",
+ "title": "Tech : faille critique dans Adminer, bilan Asahi Linux et poids de Nvidia dans l'EUV",
+ "summary": "Une faille critique corrigée dans Adminer, un bilan d'étape pour Linux sur Mac Apple Silicon et une estimation de la part de Nvidia dans la capacité EUV mondiale.",
+ "highlights": [
+  "Adminer 6.3.4 corrige une exécution de code avant authentification",
+  "Asahi Linux publie son rapport sur Linux 7.4",
+  "Nvidia utiliserait 6 à 9 % de la capacité EUV mondiale en 2026"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "adminer-6-3-4-faille-rce-avant-authentification-image-docker",
+   "category": "cybersecurite",
+   "icon": "🐘",
+   "title": "Adminer : une faille critique d'exécution de code avant authentification corrigée en 6.3.4, l'image Docker officielle toujours vulnérable",
+   "summary": "Adminer 6.3.4 corrige une faille notée 9,8 sur 10 permettant d'exécuter du code sans identifiants via la page de connexion. Au moment de la publication, l'étiquette Docker « latest » pointait encore vers la version 6.3.2 vulnérable.",
+   "tags": [
+    "Adminer",
+    "PHP",
+    "RCE",
+    "Docker",
+    "PostgreSQL"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-25",
+   "sources": [
+    {
+     "title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version (The Hacker News)",
+     "url": "https://thehackernews.com/2026/12/adminer-fixes-critical-pre-auth-rce.html",
+     "publisher": "thehackernews.com"
+    }
+   ],
+   "publishedAt": "2026-12-28T03:04:55+00:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"100\" cy=\"310\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M80 260 Q200 160 320 220 T560 132\"/><path d=\"M80 300 Q220 240 340 280 T560 230\" stroke-opacity=\".3\"/></g><g fill=\"#fff\"><circle cx=\"357\" cy=\"180\" r=\"92\" fill-opacity=\".18\"/><circle cx=\"357\" cy=\"180\" r=\"62\" fill-opacity=\".22\"/><rect x=\"70\" y=\"60\" width=\"90\" height=\"10\" rx=\"5\" fill-opacity=\".5\"/><rect x=\"70\" y=\"80\" width=\"56\" height=\"10\" rx=\"5\" fill-opacity=\".3\"/></g><text x=\"357\" y=\"214\" font-size=\"96\" text-anchor=\"middle\">🐘</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Adminer, l'outil web d'administration de bases de données très répandu dans les hébergements PHP, vient de corriger une faille critique d'exécution de code à distance **avant authentification**. Le correctif, publié dans la version 6.3.4, a été annoncé le 25 décembre 2026. Le défaut est noté 9,8 sur 10 par le mainteneur et un code de démonstration est déjà public. Autre point sensible : l'image Docker officielle restait, au moment de la publication, sur une version vulnérable."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Identifiant** : avis GHSA-ppcf-545x-q33p ; aucun numéro CVE n'avait été attribué à la publication.",
+      "**Versions touchées** : toutes les versions jusqu'à la 6.3.3 ; la branche 5.x est aussi concernée, sans correctif listé au moment de la publication.",
+      "**Version corrigée** : 6.3.4.",
+      "**Signalement** : par un chercheur crédité sous le pseudonyme « thecasual »."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mécanisme est instructif. Adminer ouvre une connexion vers le serveur de base de données **désigné par le visiteur** avant même de vérifier le mot de passe. Un mot de passe robuste ne protège donc pas. Dans le code PostgreSQL, un octet nul glissé dans le nom de base fait tronquer par PHP la chaîne de connexion et supprime un guillemet fermant : le nom d'utilisateur est alors interprété comme des options de connexion. L'une d'elles pousse OpenSSL à charger un fichier comme bibliothèque, que l'attaquant envoie dans la même requête. Un premier correctif, en 6.3.1, ajoutait un contrôle de l'octet nul au pilote `pgsql` mais pas à sa variante PDO."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f4f6fa\" stroke=\"#c9d1de\"/><rect x=\"20\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(175,45%,88%)\" stroke=\"hsl(175,45%,35%)\"/><text x=\"86.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">1. Requête</text><text x=\"86.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">page de connexion</text><text x=\"86.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">octet nul %00</text><path d=\"M156 130 L172 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M166 123 L173 130 L166 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"176\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(175,45%,88%)\" stroke=\"hsl(175,45%,35%)\"/><text x=\"242.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">2. Troncature</text><text x=\"242.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">chaîne PHP coupée</text><text x=\"242.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">options injectées</text><path d=\"M312 130 L328 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M322 123 L329 130 L322 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"332\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(175,45%,88%)\" stroke=\"hsl(175,45%,35%)\"/><text x=\"398.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">3. OpenSSL</text><text x=\"398.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">charge un fichier</text><text x=\"398.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">comme bibliothèque</text><path d=\"M468 130 L484 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M478 123 L485 130 L478 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"488\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(175,45%,88%)\" stroke=\"hsl(175,45%,35%)\"/><text x=\"554.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">4. Exécution</text><text x=\"554.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">code lancé avec</text><text x=\"554.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">le compte web</text></svg>",
+     "alt": "Schéma en quatre étapes de l'attaque contre Adminer, de la requête piégée à l'exécution de code.",
+     "caption": "Enchaînement simplifié décrit dans l'avis de sécurité : aucune authentification n'est nécessaire."
+    },
+    {
+     "type": "heading",
+     "text": "Des conditions à réunir, mais pas rares"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'exploitation suppose que le pilote `pdo_pgsql` soit présent (cela dépend de l'installation de PHP, pas de la base utilisée), que le serveur web puisse joindre une machine contrôlée par l'attaquant, que le répertoire temporaire autorise l'exécution de programmes et qu'OpenSSL 3.x avec moteurs soit en place. Ces conditions sont courantes sur des serveurs mutualisés ou des conteneurs standard. L'attaque a été démontrée sur les images 6.3.3, 6.3.2, 5.4.2 et 5.0.6, ainsi que sous Debian 13 avec Apache et nginx. Le code s'exécute avec le compte du serveur web, non avec les droits administrateur ; dans Docker, ce compte possède le répertoire web, ce qui permettrait de modifier Adminer pour capter les identifiants saisis. Aucune évasion vers l'hôte n'a été montrée et aucune attaque réelle n'avait été signalée publiquement."
+    },
+    {
+     "type": "heading",
+     "text": "Le piège de l'image Docker"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les deux images officielles 6.x embarquent le pilote vulnérable. Peu après 15 h 30 UTC le jour de la publication, l'étiquette `latest` pointait encore vers la 6.2... soit la version 6.3.2. Pour mémoire, Docker Hub affiche plus de 100 millions de téléchargements, un chiffre qui ne dit rien du nombre d'instances réellement en service. Un simple `docker pull` ne suffit donc pas : il faut vérifier la version à l'intérieur du conteneur."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Agence web",
+       "text": "Une agence qui laisse Adminer installé sur les sites de ses clients dresse l'inventaire des copies, y compris celles renommées, et les remplace par la 6.3.4."
+      },
+      {
+       "icon": "🐳",
+       "title": "Équipe DevOps",
+       "text": "Une équipe qui lance Adminer en conteneur pour dépanner une base de préproduction recrée le conteneur et contrôle la version affichée, au lieu de se fier à l'étiquette `latest`."
+      },
+      {
+       "icon": "🔍",
+       "title": "Analyste de sécurité",
+       "text": "Un responsable de la sécurité cherche dans les journaux d'accès la présence de `%00` dans le paramètre `db` associé à `sslkey` dans le nom d'utilisateur, signe possible de sondage."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Juillet 2026",
+       "text": "Découverte d'une exécution de code non authentifiée dans le pilote Microsoft SQL Server d'Adminer."
+      },
+      {
+       "label": "Septembre 2026",
+       "text": "Deux failles SSRF avant authentification sont trouvées dans les pilotes Elasticsearch et ClickHouse."
+      },
+      {
+       "label": "25 décembre 2026",
+       "text": "Publication de la version 6.3.4 et de l'avis GHSA-ppcf-545x-q33p ; l'image Docker `latest` reste sur la 6.3.2."
+      },
+      {
+       "label": "À venir",
+       "text": "Aucun correctif pour la branche 5.x n'était listé ; l'attribution d'un identifiant CVE reste à suivre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Adminer concentre un risque classique : un outil puissant, simple à déposer sur un serveur, souvent oublié après un dépannage. Quand il est exposé sur Internet sans filtrage réseau, chaque faille avant authentification devient une porte d'entrée directe vers les bases de données. La succession des failles de 2026 montre que le code de connexion, qui doit parler à de nombreux pilotes, est une surface d'attaque durablement fragile.",
+      "À un an ou deux, la bonne réponse n'est pas seulement de corriger plus vite : c'est de ne plus exposer ce type d'outil. Accès par VPN, liste d'adresses autorisées ou simple retrait en production devraient devenir la norme, d'autant que le décalage entre correctif et image officielle rappelle que la chaîne de livraison conteneur compte autant que le code."
+     ],
+     "verdict": "Mettre à jour vers la 6.3.4 et surtout ne plus laisser Adminer accessible depuis Internet."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Version corrigée : 6.3.4. Vérifiez la version réellement exécutée dans vos conteneurs, restreignez l'accès à la page de connexion et, si elle a été exposée, comparez les fichiers déployés à des copies saines et renouvelez les identifiants de base de données."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4_uLFVbjp6P29XsMAVt0_R4fy1GGIyRG9a9A2hFbsKmWBT2NnxnsK8z_hpKmHVKEHUpy09oy04-sEbEl1Tp1ZhZ4GBCow-MRTiLsZUMuv4N__gfyuV7LkE1CzkHgOhvJqAtM64n65GGNxcxbVIlNJPhT-bv3OrrUGJ9U1x04ZqehnwFjHUPrhv9AJARY/s1600/adminer.jpg",
+    "alt": "Illustration de la source : Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version (The Hacker News)",
+    "credit": "thehackernews.com"
+   }
+  },
+  {
+   "id": "asahi-linux-rapport-linux-7-4-audio-m3-m5",
+   "category": "dev",
+   "icon": "🍎",
+   "title": "Asahi Linux : rapport sur Linux 7.4, audio jusqu'à 192 kHz, virtualisation sur M3 et premiers pas du M5",
+   "summary": "Le projet publie son bilan de fin d'année : audio haute fréquence, nouveau pilote vidéo MSR, correctifs de virtualisation pour le M3 et premiers arbres de périphériques pour la famille M5.",
+   "tags": [
+    "Asahi Linux",
+    "Apple Silicon",
+    "Linux 7.4",
+    "pilotes"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-27",
+   "sources": [
+    {
+     "title": "Progress Report: Linux 7.4 (Asahi Linux)",
+     "url": "https://asahilinux.org/2026/12/progress-report-7-4/",
+     "publisher": "asahilinux.org"
+    }
+   ],
+   "publishedAt": "2026-12-28T03:04:55+00:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"100\" cy=\"310\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M80 260 Q200 170 320 220 T560 144\"/><path d=\"M80 300 Q220 240 340 280 T560 230\" stroke-opacity=\".3\"/></g><g fill=\"#fff\"><circle cx=\"414\" cy=\"180\" r=\"92\" fill-opacity=\".18\"/><circle cx=\"414\" cy=\"180\" r=\"62\" fill-opacity=\".22\"/><rect x=\"70\" y=\"60\" width=\"90\" height=\"10\" rx=\"5\" fill-opacity=\".5\"/><rect x=\"70\" y=\"80\" width=\"56\" height=\"10\" rx=\"5\" fill-opacity=\".3\"/></g><text x=\"414\" y=\"214\" font-size=\"96\" text-anchor=\"middle\">🍎</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le projet Asahi Linux, qui fait tourner Linux sur les Mac à processeur Apple Silicon, a publié le 27 décembre 2026 son rapport d'avancement consacré à Linux 7.4. Il dresse aussi le bilan d'une année marquée par la prise en charge des puces M3, le décodage vidéo matériel et de nombreux réglages de confort sur les portables. Un rapport de ce genre est précieux : il montre ce qui est déjà livré aux utilisateurs et ce qui attend encore l'acceptation dans le noyau officiel."
+    },
+    {
+     "type": "heading",
+     "text": "Intégration dans le noyau en amont"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**M5** : de premiers arbres de périphériques (DeviceTrees) ont été soumis ; ils suffisent à démarrer jusqu'à un tampon d'image.",
+      "**M3** : des données de points de fonctionnement du processeur ont été envoyées, nécessaires à l'ordonnancement tenant compte de l'énergie et au réglage de la fréquence.",
+      "**En discussion** : le pilote AVD (vidéo), le pilote macaudio et la prise en charge USB du M3 sont encore examinés sur les listes de diffusion."
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Audio, vidéo, trackpad"
+    },
+    {
+     "type": "paragraph",
+     "text": "Côté son, les haut-parleurs utilisent surtout des amplificateurs TI TAS2764, sauf le MacBook Air M1 et le MacBook Pro 13 pouces M1 qui emploient des TAS2770 ; les prises casque reposent sur des composants Cirrus Logic CS42L42. La lecture sur haut-parleurs monte désormais jusqu'à 96 kHz et la prise casque jusqu'à 192 kHz, alors que la fréquence restait auparavant verrouillée à 48 kHz. À 96 kHz, le démon `speakersafetyd` plantait sur certains M1 : la cause était un bogue du pilote TAS2770, où l'émission et la réception utilisaient le même front d'horloge sur les plateformes à BCLK inversé. Le correctif est intégré à Linux 7.4 et livré en aval depuis la version 7.3.7."
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour la vidéo, un bloc matériel nommé MSR, dédié à la mise à l'échelle, à la rotation et aux conversions d'espace colorimétrique, cohabite avec AVD. Un pilote V4L2 a été écrit à partir de travaux de rétro-ingénierie, avec une prise en charge dans l'enveloppe VAAPI : ce travail décharge le processeur graphique au profit de matériel à fonction fixe. Sur le trackpad, la détection de la paume a été améliorée dans `hid-magicmouse`, et un pilote HID pour le Taptic Engine ouvre la voie à des réglages de force et de texture du retour haptique, une fois que libinput suivra."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f4f6fa\" stroke=\"#c9d1de\"/><rect x=\"20\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(265,45%,88%)\" stroke=\"hsl(265,45%,35%)\"/><text x=\"86.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Rétro-ingénierie</text><text x=\"86.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">matériel Apple</text><text x=\"86.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">non documenté</text><path d=\"M156 130 L172 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M166 123 L173 130 L166 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"176\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(265,45%,88%)\" stroke=\"hsl(265,45%,35%)\"/><text x=\"242.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Pilotes Asahi</text><text x=\"242.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">livrés aux</text><text x=\"242.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">utilisateurs (aval)</text><path d=\"M312 130 L328 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M322 123 L329 130 L322 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"332\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(265,45%,88%)\" stroke=\"hsl(265,45%,35%)\"/><text x=\"398.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Soumission</text><text x=\"398.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">listes de diffusion</text><text x=\"398.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">du noyau</text><path d=\"M468 130 L484 130\" stroke=\"#2b3647\" stroke-width=\"3\"/><path d=\"M478 123 L485 130 L478 137\" fill=\"none\" stroke=\"#2b3647\" stroke-width=\"3\"/><rect x=\"488\" y=\"70\" width=\"132\" height=\"120\" rx=\"10\" fill=\"hsl(265,45%,88%)\" stroke=\"hsl(265,45%,35%)\"/><text x=\"554.0\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Linux 7.x</text><text x=\"554.0\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">intégration</text><text x=\"554.0\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3647\">en amont</text></svg>",
+     "alt": "Chemin d'un pilote Asahi : de la rétro-ingénierie à l'intégration dans le noyau.",
+     "caption": "Un pilote est d'abord livré en aval aux utilisateurs d'Asahi, puis proposé au noyau officiel."
+    },
+    {
+     "type": "heading",
+     "text": "Virtualisation sur M3"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le contrôleur d'interruptions et l'unité de mesure de performances d'Apple ne respectent pas la spécification d'Arm. Des contournements existaient déjà pour les M1 et M2 ; des correctifs ajoutent le M3, ce qui permet des machines virtuelles accélérées par le matériel sur ces appareils. Ils figurent aussi dans le noyau en aval."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🎧",
+       "title": "Production audio",
+       "text": "Un musicien sous Asahi peut enfin lire des fichiers à 96 ou 192 kHz sans repasser par un convertisseur externe."
+      },
+      {
+       "icon": "🖥️",
+       "title": "Développeur sur portable",
+       "text": "Un développeur profite du 120 Hz sur MacBook Pro et d'une autonomie améliorée pour travailler sous Linux toute une journée."
+      },
+      {
+       "icon": "🧪",
+       "title": "Laboratoire de virtualisation",
+       "text": "Une équipe teste des machines virtuelles accélérées sur un Mac M3 sans passer par macOS."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2026",
+       "text": "Prise en charge des puces M3, décodage vidéo matériel, DisplayPort et Thunderbolt expérimentaux, 120 Hz sur MacBook Pro, capteur de lumière."
+      },
+      {
+       "label": "27 décembre 2026",
+       "text": "Rapport d'avancement sur Linux 7.4 : audio haute fréquence, pilote MSR, début d'intégration du M5."
+      },
+      {
+       "label": "40C3",
+       "text": "Une conférence est annoncée sur la virtualisation du SPTM d'Apple avec m1n1, obstacle à l'étude des puces M4 et suivantes."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le rapport confirme une trajectoire patiente : chaque progrès tient à de la rétro-ingénierie minutieuse, puis à une longue revue en amont. Les puces récentes restent le point dur, car Apple verrouille davantage la couche bas niveau, et le SPTM cité pour le M4 en est l'illustration.",
+      "D'ici un à trois ans, on peut raisonnablement attendre une expérience proche du quotidien sur M1 à M3, alors que le retard sur les générations suivantes dépendra autant des obstacles techniques que de la disponibilité de contributeurs bénévoles."
+     ],
+     "verdict": "Un projet qui avance vite sur les anciennes puces, mais dont le rythme dépendra des verrous posés par Apple."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Beaucoup de ces pilotes sont déjà livrés en aval ; leur arrivée dans le noyau officiel prendra encore du temps. Vérifiez la prise en charge de votre modèle avant d'installer."
+    }
+   ],
+   "cover": {
+    "url": "https://asahilinux.org/img/AsahiLinux_logomark_256px.png",
+    "alt": "Illustration de la source : Progress Report: Linux 7.4 (Asahi Linux)",
+    "credit": "asahilinux.org"
+   }
+  },
+  {
+   "id": "nvidia-puces-ia-6-9-pour-cent-capacite-euv-mondiale",
+   "category": "electronique",
+   "icon": "🔬",
+   "title": "Nvidia : ses puces d'IA utiliseraient 6 à 9 % de la capacité mondiale de lithographie EUV en 2026, contre 1 % en 2023",
+   "summary": "Selon une estimation d'Epoch AI, la part de Nvidia dans la capacité EUV mondiale a été multipliée par plus de six depuis 2023. La mémoire HBM en représente près de 58 %.",
+   "tags": [
+    "Nvidia",
+    "EUV",
+    "HBM",
+    "Epoch AI",
+    "semi-conducteurs"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-22",
+   "sources": [
+    {
+     "title": "Nvidia's AI chips use 6–9% of world EUV capacity (Epoch AI)",
+     "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+     "publisher": "epoch.ai"
+    }
+   ],
+   "publishedAt": "2026-12-28T03:04:55+00:00",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(30,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(70,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"540\" cy=\"70\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"100\" cy=\"310\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M80 260 Q200 180 320 220 T560 156\"/><path d=\"M80 300 Q220 240 340 280 T560 230\" stroke-opacity=\".3\"/></g><g fill=\"#fff\"><circle cx=\"351\" cy=\"180\" r=\"92\" fill-opacity=\".18\"/><circle cx=\"351\" cy=\"180\" r=\"62\" fill-opacity=\".22\"/><rect x=\"70\" y=\"60\" width=\"90\" height=\"10\" rx=\"5\" fill-opacity=\".5\"/><rect x=\"70\" y=\"80\" width=\"56\" height=\"10\" rx=\"5\" fill-opacity=\".3\"/></g><text x=\"351\" y=\"214\" font-size=\"96\" text-anchor=\"middle\">🔬</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les puces d'IA de Nvidia consomment une part croissante de la capacité mondiale de lithographie par ultraviolet extrême (EUV), la technique qui permet de graver les composants les plus fins. D'après une estimation publiée le 22 décembre 2026 par l'institut Epoch AI, cette part atteint **6 à 9 % en 2026**, contre environ 1 % en 2023. Il s'agit d'une modélisation, non d'un chiffre communiqué par les industriels."
+    },
+    {
+     "type": "heading",
+     "text": "Les chiffres de l'estimation"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Expositions EUV** : environ 0,73 million en 2023, environ 12,6 millions en 2026.",
+      "**Croissance** : +72 % entre 2025 et 2026, alors que la capacité mondiale progresse de 24 à 25 %.",
+      "**Mémoire HBM** : environ 58 % des expositions de 2026 et environ 60 % de la hausse depuis 2023.",
+      "**Projection** : 6,3 à 11,0 % pour le premier semestre 2027.",
+      "**Rythme** : la croissance ralentit, de plus de 4 fois en 2024 à environ 1,7 fois en 2026."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Une exposition correspond au passage d'une plaquette dans un scanner EUV. Epoch multiplie le nombre d'expositions par puce par les ventes estimées, en supposant qu'elles ont lieu deux trimestres avant la vente. La capacité mondiale résulte du parc de scanners, d'après les livraisons d'ASML, multiplié par les expositions possibles par machine. Le résultat vient d'une simulation de Monte-Carlo de 20 000 tirages ; les fourchettes correspondent aux 5e et 95e centiles."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"260\" rx=\"14\" fill=\"#f4f6fa\" stroke=\"#c9d1de\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2430\">Part estimée de la capacité EUV mondiale utilisée par Nvidia</text><line x1=\"70\" y1=\"215\" x2=\"590\" y2=\"215\" stroke=\"#2b3647\" stroke-width=\"2\"/><rect x=\"130\" y=\"196\" width=\"70\" height=\"19\" fill=\"#d98a3d\"/><text x=\"165\" y=\"188\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2430\">≈ 1 %</text><text x=\"165\" y=\"236\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3647\">2023</text><rect x=\"290\" y=\"92\" width=\"70\" height=\"123\" fill=\"#d98a3d\"/><text x=\"325\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2430\">6 à 9 %</text><text x=\"325\" y=\"236\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3647\">2026</text><rect x=\"450\" y=\"75\" width=\"70\" height=\"140\" fill=\"#d98a3d\" fill-opacity=\".55\" stroke=\"#d98a3d\" stroke-dasharray=\"5 4\"/><text x=\"485\" y=\"67\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1b2430\">6,3 à 11 %</text><text x=\"485\" y=\"236\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2b3647\">1er sem. 2027 (proj.)</text></svg>",
+     "alt": "Histogramme : environ 1 % en 2023, 6 à 9 % en 2026 et 6,3 à 11 % projetés au premier semestre 2027.",
+     "caption": "Estimations d'Epoch AI ; les hauteurs sont indicatives, seules les valeurs écrites font foi."
+    },
+    {
+     "type": "heading",
+     "text": "Les limites de l'étude"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'analyse ne couvre que les puces d'IA phares de Nvidia : ni les autres concepteurs, ni les processeurs hôtes, ni les puces réseau, ni les versions destinées à la Chine. La part réellement disponible pour Nvidia est plus élevée que le chiffre mondial, car seuls TSMC, SK hynix et Samsung utilisent des scanners EUV pour ses puces ; les auteurs ne l'ont pas chiffrée. Les rendements, la répartition entre fabricants de HBM et le nombre de couches EUV ne sont pas publics. Micron n'emploie que la lithographie DUV pour sa HBM, si bien que le partage des fournisseurs pèse beaucoup. Enfin, plus de la moitié du total 2026 dépend de ventes projetées en 2027, fondées sur une croissance de chiffre d'affaires d'environ 75 % et sur des hausses de prix."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Fabricant de semi-conducteurs",
+       "text": "Un industriel qui planifie ses commandes de scanners utilise ce type d'estimation pour anticiper la concurrence sur la capacité EUV."
+      },
+      {
+       "icon": "📊",
+       "title": "Analyste sectoriel",
+       "text": "Un analyste compare la part de Nvidia à celle des mobiles et des processeurs pour comprendre qui capte la capacité."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Décideur public",
+       "text": "Un responsable de politique industrielle mesure la dépendance de l'IA à quelques fonderies et fabricants de mémoire."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2023",
+       "text": "Environ 1 % de la capacité EUV mondiale."
+      },
+      {
+       "label": "2026",
+       "text": "Estimation de 6 à 9 %, dont la mémoire HBM représente plus de la moitié."
+      },
+      {
+       "label": "1er semestre 2027",
+       "text": "Projection de 6,3 à 11,0 %, avec une croissance qui ralentit."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Ce chiffre rappelle que la course à l'IA est aussi une course à la capacité industrielle. L'élément le plus frappant est le poids de la mémoire HBM : le goulot ne se situe pas seulement dans les processeurs, mais dans les empilements de mémoire qui les accompagnent.",
+      "L'incertitude reste grande : l'estimation repose sur des ventes futures et sur des paramètres non publics. D'ici un à deux ans, la part de l'IA dans l'EUV devrait rester élevée, mais la croissance en pourcentage tend à ralentir, ce qui est une projection et non un fait."
+     ],
+     "verdict": "Une estimation utile pour situer l'ordre de grandeur, à manier avec prudence."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "6 à 9 % de la capacité EUV mondiale en 2026 selon Epoch AI (publication du 22 décembre 2026) : une estimation par simulation, pas une donnée officielle."
+    }
+   ],
+   "cover": {
+    "url": "https://epoch.ai/assets/images/data-insights/nvidia-euv-capacity-share/t-nvidia-euv-capacity-share.png",
+    "alt": "Illustration de la source : Nvidia's AI chips use 6–9% of world EUV capacity (Epoch AI)",
+    "credit": "epoch.ai"
+   }
+  }
+ ]
+}
