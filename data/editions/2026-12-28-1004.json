@@ -1,0 +1,603 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-28",
+ "generatedAt": "2026-12-28T10:05:49+01:00",
+ "title": "Tech : intrusion chez Mistral AI, failles critiques d'ActiveMQ et de Vim, Kubernetes 1.38",
+ "summary": "Édition consacrée à la sécurité des outils du quotidien des développeurs, avec une intrusion dans les bacs à sable d'un assistant d'IA, deux failles à corriger rapidement et la version 1.38 de Kubernetes.",
+ "highlights": [
+  "Mistral AI : des bacs à sable de Vibe ont été atteints début novembre, le périmètre exact des données reste inconnu",
+  "Apache ActiveMQ : CVE-2026-149118, exécution de code sans authentification, corrigée en 5.19.13 et 6.4.1",
+  "Vim : CVE-2026-160591, des commandes exécutées à l'ouverture d'un fichier, correctif 9.2.1608 à 9.2.1611",
+  "Kubernetes 1.38 : redimensionnement de Pod à chaud et partage de GPU stables"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "mistral-vibe-intrusion-bacs-a-sable-novembre",
+   "category": "cybersecurite",
+   "icon": "🕵️",
+   "title": "Mistral AI : une intrusion dans des bacs à sable Vibe, avec des données clients possiblement exposées",
+   "summary": "Un intrus a accédé début novembre à un nombre limité de bacs à sable de Vibe, l'assistant de Mistral AI. L'entreprise ne peut pas confirmer quelles données ont été copiées ; les clients doivent renouveler leurs secrets.",
+   "tags": [
+    "Mistral AI",
+    "fuite de données",
+    "agents IA",
+    "GitHub"
+   ],
+   "importance": 5,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-28",
+   "sources": [
+    {
+     "title": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved",
+     "url": "https://thehackernews.com/2026/12/intruder-breached-mistral-ais-vibe.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"#fff\" fill-opacity=\".85\"><rect x=\"150\" y=\"110\" width=\"110\" height=\"14\" rx=\"7\"/><rect x=\"150\" y=\"140\" width=\"190\" height=\"14\" rx=\"7\" fill-opacity=\".5\"/><rect x=\"150\" y=\"170\" width=\"150\" height=\"14\" rx=\"7\" fill-opacity=\".5\"/><rect x=\"150\" y=\"200\" width=\"230\" height=\"14\" rx=\"7\" fill-opacity=\".35\"/></g><circle cx=\"470\" cy=\"190\" r=\"70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" stroke-opacity=\".7\"/><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">🕵️</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Mistral AI, entreprise française d'intelligence artificielle, a informé ses clients qu'une personne non identifiée avait accédé, début novembre 2026, à un nombre limité de **bacs à sable** de Vibe, son assistant. Le courriel d'information a été envoyé la semaine précédant la publication de l'article de The Hacker News, le 28 décembre 2026. Le point le plus délicat tient en une phrase de l'entreprise : elle « ne peut pas confirmer » quelles données se trouvaient dans chaque bac à sable ni lesquelles ont été copiées."
+    },
+    {
+     "type": "heading",
+     "text": "Ce qu'est Vibe et ce qui était à portée de l'intrus"
+    },
+    {
+     "type": "paragraph",
+     "text": "Vibe est l'assistant de Mistral. Il s'appuie sur des bacs à sable, c'est-à-dire des espaces de travail temporaires hébergés dans le nuage, où l'assistant exécute des tâches de programmation (Vibe Code) ou de bureautique (Vibe Work). Selon la documentation de Mistral, chaque session reçoit un environnement isolé, supprimé à la fin de la session, sans accès à l'ordinateur de l'utilisateur."
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon la tâche, un bac à sable touché pouvait contenir trois types d'éléments : du code source issu de dépôts GitHub connectés, des fichiers téléversés dans Vibe, et le contenu ou l'historique des sessions. Seuls les bacs à sable créés les 3 et 4 novembre et actifs pendant l'attaque étaient atteignables. Mistral affirme que rien de ce qui a été partagé avec Vibe après le 4 novembre n'est concerné."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Période concernée",
+       "value": "bacs à sable créés les 3 et 4 novembre 2026"
+      },
+      {
+       "label": "Réaction annoncée",
+       "value": "accès contenu en quelques heures, identifiants révoqués, bacs à sable fermés"
+      },
+      {
+       "label": "Enquête",
+       "value": "« indépendante », menée avec « les autorités compétentes », non nommées"
+      },
+      {
+       "label": "Avis public",
+       "value": "aucun avis publié sur la page de sécurité ni le centre de confiance de Mistral à la date de l'article"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Le risque lié à GitHub"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les bacs à sable de programmation embarquent un jeton GitHub qui permet à l'agent de cloner des dépôts choisis, de lire les fichiers, d'y proposer des modifications et d'ouvrir des demandes de fusion. Sa portée est limitée au plus étroit des droits de l'utilisateur et de ceux accordés à l'application GitHub de Mistral, et il ne contourne pas les protections de branche. Un point mérite l'attention : la lecture d'une copie clonée ne crée aucune nouvelle entrée dans les journaux de GitHub. Un historique propre ne prouve donc pas l'absence d'exposition."
+    },
+    {
+     "type": "paragraph",
+     "text": "Les journaux eux-mêmes ont une durée de vie courte : GitHub conserve les événements Git, comme les clonages et les envois, pendant sept jours seulement, de sorte que les traces des 3 et 4 novembre avaient probablement disparu à la mi-novembre. Les autres événements d'audit d'une organisation sont conservés 180 jours dans l'interface web, et le journal de sécurité personnel couvre les 90 derniers jours."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que Mistral n'a pas dit"
+    },
+    {
+     "type": "list",
+     "items": [
+      "la date à laquelle l'intrusion a été détectée ;",
+      "la manière dont l'intrus est entré, l'entreprise évoquant seulement des « identifiants système » sans préciser lesquels ;",
+      "le nombre de clients touchés ;",
+      "la présence éventuelle, dans les bacs à sable, de secrets de clients ou de jetons GitHub exploitables."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "À la date de l'article, aucune preuve publique d'un jeton volé utilisé, ni d'un dépôt modifié, n'avait été signalée."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💻",
+       "title": "Équipe de développement",
+       "text": "Une équipe qui a confié un dépôt à Vibe Code les 3 et 4 novembre recense les tâches lancées ces jours-là, puis renouvelle les clés d'API et les jetons que le code ou l'environnement contenait."
+      },
+      {
+       "icon": "🗂️",
+       "title": "Service juridique ou RH",
+       "text": "Une entreprise qui a téléversé des documents dans Vibe Work évalue leur sensibilité et décide s'il faut informer sa direction, voire son délégué à la protection des données."
+      },
+      {
+       "icon": "📜",
+       "title": "Responsable sécurité",
+       "text": "Le responsable exporte dès maintenant les journaux GitHub encore disponibles et audite les droits accordés à l'application de Mistral, en retirant les dépôts devenus inutiles."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "3 et 4 novembre 2026",
+       "text": "Période pendant laquelle les bacs à sable atteints ont été créés et actifs."
+      },
+      {
+       "label": "Semaine précédant le 28 décembre 2026",
+       "text": "Envoi du courriel d'information aux clients concernés."
+      },
+      {
+       "label": "28 décembre 2026",
+       "text": "Publication de l'article ; aucun avis de sécurité public chez Mistral, selon cette source."
+      },
+      {
+       "label": "À venir",
+       "text": "Une communication plus détaillée de Mistral sur la cause et le périmètre n'est pas annoncée à ce jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'incident illustre un défaut structurel des agents de programmation : pour être utiles, ils reçoivent des droits d'accès (dépôts, fichiers, jetons) qui font de leur environnement d'exécution une cible attractive. Isoler et détruire les sessions réduit le risque, mais pas si l'attaquant arrive pendant que la session est active. Le silence sur le périmètre exact laisse chaque client faire sa propre estimation du pire cas, ce qui est coûteux.",
+      "À un horizon d'un à trois ans, les fournisseurs d'agents seront probablement jugés sur la transparence de leurs incidents autant que sur la qualité de leurs modèles : journaux d'accès côté fournisseur, jetons à durée de vie très courte et avis de sécurité publiés rapidement deviendront des critères d'achat. Cette lecture est une opinion, pas un fait établi."
+     ],
+     "verdict": "Une intrusion limitée en apparence, mais dont l'ampleur réelle reste inconnue : mieux vaut supposer l'exposition et renouveler les secrets."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Si votre organisation a utilisé Vibe les 3 et 4 novembre 2026 : listez les tâches concernées, renouvelez les secrets touchés, auditez l'application GitHub de Mistral et exportez vos journaux avant leur expiration."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjtW8O3HgmtWeY1ndp7d5OYijfB9pWGkghbf_AaklfBARbOzm1NX2FterhcEOM4aOqK_4j77UA5tEst36jpAsQH2uXOM4QrsXyOMTBa_7J875os3ieuK-sX6InddyJYPz_YsyT_MOibgAN6Yz-2BPqOfyYppwiBGniO8LMNtSAG46_PwnYvBmtv3Ij0WLQ/s1700-nu-rw-lo-l85-e365/mistral.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur l'intrusion chez Mistral AI",
+    "credit": "thehackernews.com"
+   },
+   "publishedAt": "2026-12-28T10:05:49+01:00"
+  },
+  {
+   "id": "activemq-cve-2026-149118-rce-websocket",
+   "category": "cybersecurite",
+   "icon": "📨",
+   "title": "Apache ActiveMQ : une faille critique permet d'exécuter du code sans authentification via WebSocket",
+   "summary": "La faille CVE-2026-149118 touche ActiveMQ Classic 5.14.0 à 5.19.12 et 6.0.0 à 6.4.0 lorsque le connecteur WebSocket est joignable. Les versions 5.19.13 et 6.4.1 la corrigent.",
+   "tags": [
+    "Apache ActiveMQ",
+    "CVE-2026-149118",
+    "exécution de code",
+    "correctif"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-28",
+   "sources": [
+    {
+     "title": "Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled",
+     "url": "https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-opacity=\".7\"><path d=\"M120 250 L240 140 L360 210 L520 90\"/></g><g fill=\"#fff\"><circle cx=\"120\" cy=\"250\" r=\"12\"/><circle cx=\"240\" cy=\"140\" r=\"12\"/><circle cx=\"360\" cy=\"210\" r=\"12\"/><circle cx=\"520\" cy=\"90\" r=\"12\"/></g><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">📨</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le projet Apache a publié des correctifs pour **CVE-2026-149118**, une faille qu'il qualifie de critique dans ActiveMQ Classic, un courtier de messages très répandu dans les systèmes d'entreprise. Elle permet à un attaquant, sans identifiant, d'exécuter du code sur le serveur. Aucune note CVSS n'était encore associée à la fiche CVE au moment de la publication de The Hacker News, le 28 décembre 2026."
+    },
+    {
+     "type": "heading",
+     "text": "Versions et conditions d'exposition"
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions touchées",
+       "value": "5.14.0 à 5.19.12 et 6.0.0 à 6.4.0"
+      },
+      {
+       "label": "Versions corrigées",
+       "value": "5.19.13 et 6.4.1"
+      },
+      {
+       "label": "Condition",
+       "value": "un connecteur WS ou WSS activé et joignable par l'attaquant"
+      },
+      {
+       "label": "Découverte",
+       "value": "attribuée au chercheur Kimheng Lim (pseudonyme « scarface »)"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le mécanisme est le suivant : une demande de connexion forgée amène le courtier à charger une configuration contrôlée par l'attaquant. Cette opération intervient avant la vérification de l'identité du client, si bien que mots de passe et règles d'accès ne protègent pas. Le code s'exécute ensuite avec les droits du processus du courtier."
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet précise que le transport WebSocket est désactivé dans la configuration standard. Mais l'historique des fichiers par défaut complique le diagnostic : les versions 5.19.6 et 6.2.5 activaient le connecteur sur le port 61614, sur toutes les interfaces ; il a été commenté dans les versions 5.19.7 et 6.2.6 et reste désactivé dans les versions 5.19.12 et 6.4.0. Les administrateurs qui ont conservé d'anciens fichiers de configuration au fil des mises à jour peuvent donc l'avoir encore actif : le numéro de version seul ne dit pas si un courtier est exposé."
+    },
+    {
+     "type": "heading",
+     "text": "Que faire"
+    },
+    {
+     "type": "list",
+     "items": [
+      "mettre à jour vers **5.19.13** ou **6.4.1** ;",
+      "en attendant, désactiver tout connecteur WS ou WSS inutile, ou restreindre les clients qui peuvent l'atteindre ;",
+      "vérifier dans les fichiers de configuration réellement chargés (et non dans ceux d'origine) la présence d'une ligne de transport WebSocket ;",
+      "rappel : l'avis du projet ne mentionne pas d'autre contournement."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "The Hacker News n'a trouvé aucun signalement d'exploitation, et la faille ne figurait pas au catalogue des vulnérabilités exploitées de la CISA à la date de l'article. Un précédent existe pourtant : une autre faille d'ActiveMQ, CVE-2026-34197, avait été ajoutée à ce catalogue le 17 avril, en raison d'attaques en cours. Le projet a aussi corrigé CVE-2026-149146 (gravité « importante »), qui permet à un abonné authentifié de recevoir des messages de rubriques qu'il n'est pas autorisé à lire, via des abonnements durables avec caractères génériques."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏭",
+       "title": "Équipe d'exploitation",
+       "text": "Un administrateur recherche sur son parc les courtiers ActiveMQ, relève la version et la présence du port 61614, puis planifie la montée vers 6.4.1 en priorité pour les machines joignables depuis Internet."
+      },
+      {
+       "icon": "🧱",
+       "title": "Pare-feu et segmentation",
+       "text": "En attendant la mise à jour, une équipe réseau bloque l'accès au port WebSocket depuis tout ce qui n'est pas un client applicatif identifié."
+      },
+      {
+       "icon": "🔎",
+       "title": "Équipe de détection",
+       "text": "Un centre opérationnel de sécurité surveille les connexions WebSocket inhabituelles et les processus enfants lancés par le courtier, signes possibles d'une tentative d'exploitation."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "17 avril 2026",
+       "text": "CVE-2026-34197, autre faille d'ActiveMQ, ajoutée au catalogue de la CISA pour exploitation active."
+      },
+      {
+       "label": "5.19.6 et 6.2.5",
+       "text": "Configurations par défaut avec connecteur WebSocket activé sur toutes les interfaces."
+      },
+      {
+       "label": "5.19.7 et 6.2.6",
+       "text": "Connecteur commenté par défaut."
+      },
+      {
+       "label": "Fin décembre 2026",
+       "text": "Correctifs 5.19.13 et 6.4.1 publiés pour CVE-2026-149118."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette faille rappelle qu'un courtier de messages est souvent installé une fois puis oublié, alors qu'il se trouve au cœur des échanges entre applications. Le cas est aggravé par l'héritage des configurations : une valeur par défaut corrigée dans une version n'améliore rien pour ceux qui reprennent leurs anciens fichiers. C'est une source classique d'angles morts.",
+      "Dans les un à trois prochaines années, la pression ira vers des fichiers de configuration plus déclaratifs, versionnés et audités automatiquement, afin de savoir ce qui est réellement exposé. Cette projection est une opinion, non un fait."
+     ],
+     "verdict": "Mettre à jour reste la seule vraie parade ; en attendant, fermer le port WebSocket."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Versions corrigées : 5.19.13 et 6.4.1. Vérifiez la configuration chargée, pas seulement la version, et n'exposez jamais un courtier de messages directement sur Internet."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mer-0He-iARnEp2YtRHZN9ESmCxTyeaVte-p0r8NKElnDC0FqTJmHAgxKCadvtMOIfKMKMeR_Q3ST8YQoGHPGhiW06QMxSyV6tjVdm-Qk5teh0aBi1TVgX74bp0FXD0_Qop1qlCnK_-PmOZkEwVSZ62NLu215v2j-MKesia5B-zMJWkxwCGaeTADTB0/s1700-nu-rw-lo-l85-e365/activemq.jpg",
+    "alt": "Illustration de l'article sur la faille d'Apache ActiveMQ",
+    "credit": "thehackernews.com"
+   },
+   "publishedAt": "2026-12-28T10:05:49+01:00"
+  },
+  {
+   "id": "vim-cve-2026-160591-modeline-codes-terminal",
+   "category": "cybersecurite",
+   "icon": "📝",
+   "title": "Vim : ouvrir un simple fichier texte peut exécuter des commandes, malgré le mode strict des modelines",
+   "summary": "La faille CVE-2026-160591 (CVSS 8,5) touche Vim avant le correctif 9.2.1608 dans un terminal Unix : un fichier forgé détourne les réponses du terminal. Le correctif 9.2.1611 regroupe six corrections.",
+   "tags": [
+    "Vim",
+    "modeline",
+    "CVE-2026-160591",
+    "Linux"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-28",
+   "sources": [
+    {
+     "title": "Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks",
+     "url": "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><circle cx=\"320\" cy=\"180\" r=\"95\" fill=\"#fff\" fill-opacity=\".18\"/><circle cx=\"320\" cy=\"180\" r=\"62\" fill=\"#fff\" fill-opacity=\".22\"/><path d=\"M80 290 Q200 220 320 270 T560 230\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".6\" stroke-width=\"6\" stroke-linecap=\"round\"/><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">📝</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les modelines sont des lignes placées dans un fichier pour régler l'éditeur Vim lors de son ouverture. Elles sont lues par défaut pour tous les utilisateurs, sauf root, et un réglage nommé `modelinestrict`, activé par défaut, limite les options autorisées à une liste. Une nouvelle faille, **CVE-2026-160591** (CVSS 8,5, gravité élevée), montre que cette barrière a un trou : le projet Vim a publié son avertissement le 27 décembre 2026, et The Hacker News l'a relayé le 28."
+    },
+    {
+     "type": "heading",
+     "text": "Comment fonctionne l'attaque"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les codes de touches du terminal n'étaient pas vérifiés par rapport à la liste d'options autorisées, alors que la documentation de Vim indique qu'ils ne peuvent pas être définis depuis une modeline. Un fichier forgé peut donc redéfinir la façon dont Vim interprète les réponses du terminal. Au démarrage, Vim interroge le terminal sur la position du curseur ; sa réponse est alors traitée comme des frappes de clavier qui lancent une commande choisie par l'attaquant. La même technique fonctionne avec les réponses de prise et de perte de focus, ce qui peut aussi toucher un éditeur déjà ouvert."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions touchées",
+       "value": "toutes les versions antérieures à 9.2.1608, dans un terminal sous système de type Unix"
+      },
+      {
+       "label": "Non concernée",
+       "value": "la version graphique"
+      },
+      {
+       "label": "Correctif",
+       "value": "9.2.1608 ; le correctif 9.2.1611 clôt un lot de six corrections"
+      },
+      {
+       "label": "Condition",
+       "value": "un terminal qui répond à la requête, et un utilisateur qui ouvre le fichier"
+      },
+      {
+       "label": "Exploitation",
+       "value": "aucune attaque publique signalée à la date de l'article"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le signalement est attribué à raster0x2a, qui l'a soumis avec l'aide d'une IA ; le commit de correction porte d'ailleurs une mention « Assisted-by: Claude ». L'avis de sécurité porte la référence GHSA-f7c2-f595-5frh."
+    },
+    {
+     "type": "heading",
+     "text": "Les parades"
+    },
+    {
+     "type": "list",
+     "items": [
+      "mettre à jour vers 9.2.1608 ou, mieux, 9.2.1611 ; les paquets des distributions peuvent contenir ces correctifs sous un numéro de version plus ancien, il faut donc consulter l'avis du fournisseur ;",
+      "vérifier les réglages avec `:set modeline? modelines? modelinestrict?` ; en préfixant `:verbose`, on voit où un réglage a été modifié en dernier (cela renseigne sur la configuration, pas sur l'état du correctif) ;",
+      "éviter d'ouvrir des fichiers non fiables, ou des fichiers de balises (tags) de projets non fiables, dans Vim en terminal."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Désactiver les modelines ne suffit pas : la même faille du bac à sable permet d'exécuter des commandes via un fichier de balises forgé même quand les modelines sont coupées. Debian désactive les modelines dans son fichier vimrc global, ce qui ne ferme pas cette seconde voie. Les cinq autres correctifs du lot, de gravité moyenne, concernent l'ouverture d'un fichier Ruby (CVE-2026-160590), d'un fichier de fonctionnalités cucumber (CVE-2026-160589), l'usage de guillemets inversés dans un nom de répertoire (CVE-2026-160592), les noms de fichiers du gestionnaire netrw (CVE-2026-160593) et la commande `gf` sur une ligne d'import forgée (CVE-2026-160641)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛰️",
+       "title": "Administrateur système",
+       "text": "En consultant un fichier reçu d'un tiers sur un serveur, un administrateur utilise un visualiseur sans exécution plutôt que Vim tant que le paquet n'est pas mis à jour."
+      },
+      {
+       "icon": "🔬",
+       "title": "Relecture de code",
+       "text": "Un développeur qui examine un projet inconnu évite d'ouvrir ses fichiers de balises dans un terminal non corrigé, ou l'ouvre dans un conteneur jetable."
+      },
+      {
+       "icon": "📦",
+       "title": "Mainteneur de distribution",
+       "text": "Un mainteneur rétroporte les six correctifs dans son paquet et publie un avis qui précise quels numéros de patch sont inclus malgré une version affichée plus ancienne."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "2019",
+       "text": "Une faille de modeline touche à la fois Vim et Neovim."
+      },
+      {
+       "label": "31 mars 2026",
+       "text": "Un contournement de modeline est divulgué et corrigé dans la version 9.2.0276."
+      },
+      {
+       "label": "27 décembre 2026",
+       "text": "Le projet Vim publie son avertissement pour CVE-2026-160591."
+      },
+      {
+       "label": "À venir",
+       "text": "Les distributions doivent intégrer les correctifs dans leurs paquets ; leurs calendriers varient."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "C'est le deuxième échec de la protection des modelines cette année. La leçon est classique : une liste d'options autorisées est fragile quand d'autres mécanismes (ici les réponses du terminal) peuvent modifier le même comportement. Pour un outil qu'on lance sans y penser sur des fichiers de toute provenance, l'ouverture d'un texte devrait rester sans effet de bord.",
+      "L'autre signal est la présence de l'IA dans la découverte : des outils d'assistance accélèrent la recherche de ce type de faille, et les éditeurs devront corriger plus vite et par lots. C'est une analyse, pas un fait établi."
+     ],
+     "verdict": "Un éditeur de texte n'est pas anodin : mettez-le à jour comme n'importe quel logiciel exposé."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mettez Vim à jour (9.2.1608 minimum, 9.2.1611 recommandé) et n'ouvrez pas de fichiers non fiables en terminal d'ici là."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgBf4yl7tEDVuJ6kiXrXE9FJ6OxfF2g01HpacuiQSUe0NJAgMB2Ib8YxO5e0NJn2cve3nmYBE8t2CouITcoRYX6YTRT0Kk-Lp4vsbpRm1SnAm2jkaTxNN8ciEyB34r5BewXeL-_bJalUPGfH3zJez6BqMd1jLAGvHrg3zHJ_92C4uVtTphyphenhyphenijVXdfnbCl0/s1700-nu-rw-lo-l85-e365/vim-linux.jpg",
+    "alt": "Illustration de l'article sur la faille de Vim",
+    "credit": "thehackernews.com"
+   },
+   "publishedAt": "2026-12-28T10:05:49+01:00"
+  },
+  {
+   "id": "kubernetes-1-38-lotus-of-the-heart",
+   "category": "devops",
+   "icon": "☸️",
+   "title": "Kubernetes 1.38 : redimensionnement de Pod à chaud et partage de GPU passent en version stable",
+   "summary": "Publiée le 16 décembre 2026, la version 1.38 compte 69 évolutions (12 stables, 28 bêta, 29 alpha). Elle stabilise le redimensionnement sur place, les ressources au niveau du Pod et le partage de GPU.",
+   "tags": [
+    "Kubernetes",
+    "DRA",
+    "GPU",
+    "Pods"
+   ],
+   "importance": 4,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-16",
+   "sources": [
+    {
+     "title": "Kubernetes v1.38: The Lotus of the Heart",
+     "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+     "publisher": "kubernetes.io"
+    },
+    {
+     "title": "Kubernetes 1.38 Makes Pod Resource Resizing, GPU Partitioning Stable",
+     "url": "https://linuxiac.com/kubernetes-1-38-makes-pod-resource-resizing-gpu-partitioning-stable/",
+     "publisher": "Linuxiac"
+    }
+   ],
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(200,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-opacity=\".7\"><path d=\"M120 250 L240 140 L360 210 L520 90\"/></g><g fill=\"#fff\"><circle cx=\"120\" cy=\"250\" r=\"12\"/><circle cx=\"240\" cy=\"140\" r=\"12\"/><circle cx=\"360\" cy=\"210\" r=\"12\"/><circle cx=\"520\" cy=\"90\" r=\"12\"/></g><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">☸️</text></svg>"
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Kubernetes 1.38, baptisée « The Lotus of the Heart », est sortie le 16 décembre 2026. Elle rassemble **69 évolutions** : 12 passent en version stable, 28 en bêta et 29 font leurs débuts en alpha. Le thème dominant, selon les comptes rendus de presse, est l'optimisation des ressources, avec un accent mis sur les charges d'IA qui réclament des GPU. Cette édition revient sur une version déjà sortie depuis quelques jours, mais le projet a publié depuis plusieurs billets de détail qui précisent sa portée."
+    },
+    {
+     "type": "heading",
+     "text": "Les fonctions stabilisées"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Redimensionnement sur place des Pods** : les allocations de CPU et de mémoire d'un Pod peuvent changer sans le remplacer, donc sans redémarrer l'application ;",
+      "**Ressources au niveau du Pod** : on peut attribuer processeur, mémoire et pages géantes à l'ensemble du Pod plutôt qu'à chaque conteneur, qui se partagent ce budget ; ces deux fonctions sont activées par défaut sur les nœuds Linux ;",
+      "**Allocation dynamique de ressources (DRA)** : partage de la capacité d'un périphérique entre plusieurs demandes indépendantes, et report de l'association d'un Pod tant que le matériel géré en externe n'est pas prêt ;",
+      "**kubectl sur WebSockets** : le passage de SPDY à WebSockets est stable, ce qui améliore la compatibilité avec les infrastructures réseau modernes ;",
+      "**kuberc** : le fichier de préférences de kubectl (alias, valeurs de drapeaux préférées, politiques de greffons d'identification) est stable."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le partage de GPU repose sur la DRA : les pilotes exposent plusieurs configurations de partitionnement, une application peut demander une fraction de GPU et Kubernetes évite les attributions en conflit. Pour les équipes qui louent des cartes coûteuses, c'est la possibilité d'héberger plusieurs charges légères sur un même accélérateur."
+    },
+    {
+     "type": "heading",
+     "text": "Bêta et alpha à suivre"
+    },
+    {
+     "type": "paragraph",
+     "text": "La fonction **Workload-Aware Scheduling**, en bêta, introduit un placement tenant compte de la topologie et une intégration directe avec les Jobs, pour les entraînements distribués ; elle reste optionnelle. En alpha, une nouvelle sous-ressource `pods/dynamic` sous-tend deux fonctions qui permettent d'ajouter ou de retirer des conteneurs ordinaires et certains volumes éphémères dans des Pods Linux éligibles en cours d'exécution, ce qui pourrait alléger le coût des tâches courtes, notamment celles des agents d'IA. Une autre fonction alpha limite le nombre de processus par Pod, et les profils seccomp pourront être récupérés depuis des registres OCI."
+    },
+    {
+     "type": "heading",
+     "text": "Suppressions et précautions"
+    },
+    {
+     "type": "paragraph",
+     "text": "Plusieurs API obsolètes sont supprimées, les variables d'environnement qui permettaient de refuser WebSockets sont abandonnées et kubectl cesse progressivement de récupérer les schémas OpenAPI v2. Les sources consultées ne détaillent pas la liste des API retirées : il faut consulter les notes de version officielles avant toute mise à niveau."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f1f5f9\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#0f172a\">Redimensionnement à chaud d&#x27;un Pod</text><rect x=\"40\" y=\"64\" width=\"176\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"128.0\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\">1. Demande</text><text x=\"128.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">Le propriétaire modifie</text><text x=\"128.0\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">CPU ou mémoire</text><path d=\"M217 119 l8 0\" stroke=\"#334155\" stroke-width=\"2\"/><rect x=\"226\" y=\"64\" width=\"176\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"314.0\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\">2. Contrôle</text><text x=\"314.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">Le nœud vérifie</text><text x=\"314.0\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">la capacité</text><path d=\"M403 119 l8 0\" stroke=\"#334155\" stroke-width=\"2\"/><rect x=\"412\" y=\"64\" width=\"176\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"500.0\" y=\"96\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\">3. Application</text><text x=\"500.0\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">Les limites changent</text><text x=\"500.0\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e293b\">sans recréer le Pod</text></svg>",
+     "alt": "Schéma en trois étapes : demande de modification, contrôle de la capacité du nœud, application sans recréer le Pod.",
+     "caption": "Principe simplifié du redimensionnement sur place, désormais stable (schéma explicatif de la rédaction)."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧮",
+       "title": "Base de données sous pic",
+       "text": "Une équipe augmente la mémoire d'un Pod de base de données au moment d'un pic de charge, sans redémarrage ni interruption de service."
+      },
+      {
+       "icon": "🎮",
+       "title": "Plateforme d'IA partagée",
+       "text": "Un service d'inférence légère réserve une fraction de GPU plutôt qu'une carte entière, ce qui réduit la facture de matériel inactif."
+      },
+      {
+       "icon": "⌨️",
+       "title": "Poste d'administrateur",
+       "text": "Un administrateur range ses alias et ses préférences de kubectl dans le fichier kuberc, identique d'un poste à l'autre."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "23 novembre 2026",
+       "text": "Publication de l'aperçu de la version 1.38."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "Sortie de Kubernetes 1.38."
+      },
+      {
+       "label": "Du 17 au 23 décembre 2026",
+       "text": "Billets de détail sur l'ordonnancement, kuberc, les volumes, les profils seccomp et les limites de processus."
+      },
+      {
+       "label": "À venir",
+       "text": "La version 1.39 : l'appel à candidatures de son équipe de publication était ouvert jusqu'au 20 décembre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le redimensionnement sur place est l'une de ces fonctions longtemps attendues qui changent les habitudes : ajuster un Pod sans le recréer rend les ajustements fins enfin raisonnables en production. Le partage de GPU, lui, répond à un enjeu de coût très concret. Le revers est la complexité : plus de dynamisme demande une meilleure observabilité et des garde-fous de quotas.",
+      "Dans les un à trois ans à venir, les Pods dynamiques pourraient rapprocher Kubernetes des besoins des agents d'IA, au prix de nouvelles questions de sécurité sur ce qu'on peut ajouter à chaud. Il s'agit d'une opinion argumentée, pas d'un fait."
+     ],
+     "verdict": "Une version pragmatique : moins de spectacle, plus de coûts maîtrisés pour les clusters à GPU."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Avant de passer à la 1.38, lisez les notes de version pour repérer les API supprimées, et testez le redimensionnement sur place sur un cluster hors production."
+    }
+   ],
+   "publishedAt": "2026-12-28T10:05:49+01:00"
+  }
+ ]
+}
