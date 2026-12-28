@@ -1,0 +1,454 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-28",
+ "generatedAt": "2026-12-28T18:05:10+01:00",
+ "title": "Tech : Ruby 4.1 et ZJIT, Mistral 5 sous licence conditionnelle, NemesIIS frappe les serveurs IIS",
+ "summary": "Une édition centrée sur trois sujets : la sortie de Ruby 4.1 le jour de Noël, les modèles ouverts Mistral 5 Nano et Flash et leur licence à seuil, et l'exploitation massive de la faille IIS NemesIIS par des rançongiciels.",
+ "highlights": [
+  "Ruby 4.1 : ZJIT prêt pour la production, 16 % de mémoire en moins sur railsbench",
+  "Mistral 5 Nano et Flash : poids ouverts, accord séparé au-delà d'un milliard de dollars de chiffre d'affaires",
+  "NemesIIS (CVE-2026-142748) : au moins 3 700 serveurs IIS touchés selon Huntress"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "ruby-4-1-zjit-production-memoire-ml-dsa",
+   "category": "dev",
+   "icon": "💎",
+   "title": "Ruby 4.1 : le compilateur ZJIT déclaré prêt pour la production, avec 16 % de mémoire en moins",
+   "summary": "Publiée le 25 décembre 2026, la version 4.1 de Ruby présente son nouveau compilateur à la volée ZJIT comme utilisable en production, réduit la consommation mémoire de 16 % sur un test Rails et ajoute la signature de gems post-quantique.",
+   "tags": [
+    "Ruby",
+    "ZJIT",
+    "Ractor",
+    "cryptographie post-quantique"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-28T18:05:10+01:00",
+   "sourceDate": "2026-12-25",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(305,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"#fff\" fill-opacity=\".85\"><rect x=\"90\" y=\"230\" width=\"60\" height=\"70\" rx=\"8\"/><rect x=\"180\" y=\"190\" width=\"60\" height=\"110\" rx=\"8\"/><rect x=\"270\" y=\"150\" width=\"60\" height=\"150\" rx=\"8\"/><rect x=\"360\" y=\"200\" width=\"60\" height=\"100\" rx=\"8\"/><rect x=\"450\" y=\"110\" width=\"60\" height=\"190\" rx=\"8\"/></g><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">💎</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Ruby 4.1 Released With Production-Ready ZJIT, Lower Memory Usage",
+     "url": "https://linuxiac.com/ruby-4-1-released-with-production-ready-zjit-lower-memory-usage/",
+     "publisher": "Linuxiac"
+    },
+    {
+     "title": "Ruby 4.1 Released With Faster ZJIT, Lower RAM Use & PQC",
+     "url": "https://phoronix.com/news/Ruby-4.1-Released",
+     "publisher": "Phoronix"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Fidèle à une tradition vieille de plus de dix ans, l'équipe de Ruby a publié sa version annuelle le jour de Noël. Ruby 4.1 arrive un an jour pour jour après Ruby 4.0, qui avait introduit ZJIT, un compilateur à la volée (JIT) de nouvelle génération. Un an plus tard, les mainteneurs affirment que ce compilateur est prêt pour la production, tandis que la consommation mémoire de l'interpréteur recule nettement."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui change dans Ruby 4.1"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon le compte rendu de Linuxiac, les deux objectifs fixés à ZJIT pour cette version étaient d'être utilisable en production et de dépasser YJIT, son prédécesseur. Le premier est atteint ; le second l'est seulement en partie. Sur la suite de mesures rubybench, ZJIT devance YJIT dans 30 des 49 tests hors microbenchmarks, mais reste environ 3 % derrière en moyenne sur 16 tests plus proches d'applications réelles. Les mainteneurs invitent donc à essayer les deux compilateurs. ZJIT s'active avec l'option `--zjit` et fonctionne sous Linux, macOS et BSD, sur processeurs x86-64 et ARM64."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Date de sortie",
+       "value": "25 décembre 2026"
+      },
+      {
+       "label": "Mémoire (railsbench)",
+       "value": "96 Mo, soit 16 % de moins que Ruby 4.0"
+      },
+      {
+       "label": "ZJIT contre YJIT",
+       "value": "plus rapide sur 30 des 49 tests, environ 3 % plus lent sur les tests proches du réel"
+      },
+      {
+       "label": "Activation de ZJIT",
+       "value": "option --zjit"
+      },
+      {
+       "label": "Signature de gems",
+       "value": "ML-DSA-65 par défaut si OpenSSL le permet, sinon RSA"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La baisse de mémoire provient de trois changements décrits par la source : une représentation interne du code plus compacte, un ramasse-miettes qui gère douze tailles d'emplacements d'objets contre cinq auparavant, et des petites tables de hachage ramenées à 64 octets contre 160. Sur le test railsbench, Ruby 4.1 consomme 96 Mo, le chiffre le plus bas depuis Ruby 3.2."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ractors, cryptographie et Windows"
+    },
+    {
+     "type": "paragraph",
+     "text": "Chaque Ractor, l'unité de parallélisme de Ruby, peut désormais lancer son ramasse-miettes dans son propre fil sans interrompre les autres. Sur un test d'analyse JSON mené sur 16 processeurs logiques, 16 Ractors terminent en 0,96 seconde contre 8,27 secondes avec Ruby 4.0, soit un gain d'environ 8,6 fois. L'avertissement « expérimental » a disparu de `Ractor.new`, mais la fonctionnalité reste officiellement expérimentale. Ce chiffre repose sur un seul test, il ne se généralise pas à toutes les charges de travail."
+    },
+    {
+     "type": "paragraph",
+     "text": "Sur le plan de la sécurité, RubyGems peut signer les gems avec ML-DSA, un algorithme de signature résistant aux ordinateurs quantiques. Les nouvelles clés utilisent ML-DSA-65 par défaut lorsque la version d'OpenSSL installée le permet, et reviennent à RSA dans le cas contraire. Côté Windows, des paquets binaires officiels sont fournis en x64 et en ARM64, et YJIT fonctionne avec les builds compilés avec Microsoft Visual C++."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 158\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"158\" rx=\"14\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Ruby 4.1 : mémoire sur railsbench (Mo, valeurs source)</text><text x=\"20\" y=\"78\" font-size=\"13\" fill=\"#1b2433\">Ruby 4.0 (déduit : 96 / 0,84)</text><rect x=\"210\" y=\"60\" width=\"380\" height=\"26\" rx=\"6\" fill=\"#3b5bdb\"/><text x=\"596\" y=\"79\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2433\">114</text><text x=\"20\" y=\"122\" font-size=\"13\" fill=\"#1b2433\">Ruby 4.1</text><rect x=\"210\" y=\"104\" width=\"320\" height=\"26\" rx=\"6\" fill=\"#3b5bdb\"/><text x=\"536\" y=\"123\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2433\">96</text></svg>",
+     "alt": "Barres comparant la mémoire de Ruby 4.0 (environ 114 Mo, déduite de la baisse annoncée) et de Ruby 4.1 (96 Mo)",
+     "caption": "Le chiffre de Ruby 4.0 est déduit de la baisse de 16 % annoncée ; seule la valeur de 96 Mo est donnée par la source."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🚀",
+       "title": "Application Rails en production",
+       "text": "Une équipe qui héberge une application Rails peut tester `--zjit` sur un environnement de préproduction et comparer latence et consommation avec YJIT avant de basculer."
+      },
+      {
+       "icon": "🧵",
+       "title": "Traitement de données en parallèle",
+       "text": "Un service qui analyse de gros volumes de JSON peut expérimenter les Ractors pour exploiter tous les cœurs sans multiplier les processus."
+      },
+      {
+       "icon": "🔏",
+       "title": "Chaîne de publication de gems",
+       "text": "Un éditeur de bibliothèques peut générer une clé ML-DSA pour signer ses gems et se préparer à l'ère post-quantique."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "25 décembre 2025",
+       "text": "Ruby 4.0 introduit ZJIT et des Ractors améliorés."
+      },
+      {
+       "label": "25 décembre 2026",
+       "text": "Ruby 4.1 déclare ZJIT prêt pour la production."
+      },
+      {
+       "label": "Suite",
+       "text": "Les mainteneurs invitent à comparer ZJIT et YJIT ; la source ne mentionne pas de date de bascule de l'un à l'autre."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La nouvelle est solide sans être spectaculaire : un compilateur qui ne bat YJIT que sur certains tests et reste légèrement derrière sur les applications réalistes n'est pas encore une raison de migrer en masse. En revanche, la baisse de mémoire profite à tout le monde, sans rien changer dans le code, ce qui compte pour des hébergements facturés à la mégaoctet.",
+      "Dans un à trois ans, on peut raisonnablement attendre une convergence : ZJIT mûrit, YJIT passe en maintenance, et les Ractors sortent de leur statut expérimental si l'écosystème de gems suit. Cela reste une opinion, que seule l'adoption réelle confirmera."
+     ],
+     "verdict": "ZJIT arrive à maturité, mais pas encore de raison de tout migrer : testez avant de basculer."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Ruby 4.1 (25 décembre 2026) : ZJIT prêt pour la production, 16 % de mémoire en moins sur railsbench, signature de gems ML-DSA. Les gains annoncés viennent de tests de la communauté : mesurez sur votre propre charge."
+    }
+   ],
+   "cover": {
+    "url": "https://linuxiac.com/wp-content/uploads/2026/12/ruby41.jpg",
+    "alt": "Illustration de la sortie de Ruby 4.1",
+    "credit": "linuxiac.com"
+   }
+  },
+  {
+   "id": "mistral-5-nano-flash-licence-seuil-1-milliard",
+   "category": "ia",
+   "icon": "🧠",
+   "title": "Mistral 5 Nano et Flash : des modèles ouverts en préversion, mais une licence qui exclut les grands comptes",
+   "summary": "Mistral AI a publié le 17 décembre 2026 deux modèles à poids ouverts, Nano et Flash, conçus avec Nvidia. Leur licence impose un accord séparé aux organisations de plus d'un milliard de dollars de chiffre d'affaires, ce qui relance le débat sur ce que « ouvert » veut dire.",
+   "tags": [
+    "Mistral AI",
+    "modèles ouverts",
+    "licence",
+    "Nvidia"
+   ],
+   "importance": 4,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-28T18:05:10+01:00",
+   "sourceDate": "2026-12-18",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(0,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-opacity=\".75\"><rect x=\"150\" y=\"110\" width=\"150\" height=\"100\" rx=\"14\"/><rect x=\"340\" y=\"170\" width=\"150\" height=\"100\" rx=\"14\"/><path d=\"M300 160 H320 V220 H340\"/></g><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">🧠</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "Mistral 5 open-weight models put a $1B revenue gate on enterprise use",
+     "url": "https://www.infoworld.com/article/4263203/mistral-5-open-weight-models-put-a-1b-revenue-gate-on-enterprise-use.html",
+     "publisher": "InfoWorld"
+    },
+    {
+     "title": "Mistral 5 Nano and Flash public preview",
+     "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview",
+     "publisher": "Mistral AI"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Le 17 décembre 2026, Mistral AI a mis en préversion publique deux modèles de sa famille Mistral 5 : Nano et Flash. Tous deux sont à poids ouverts, développés avec Nvidia dans le cadre de la Nemotron Coalition. Au-delà des performances annoncées, c'est la licence qui retient l'attention des analystes."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Deux modèles « mixture d'experts »"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon InfoWorld, Flash compte 422 milliards de paramètres au total, dont environ 24 milliards actifs à chaque requête, et propose une fenêtre de contexte d'un million de jetons. Nano en compte 95 milliards, dont environ 7 milliards actifs, et tient sur un seul GPU Nvidia de génération Hopper. Flash exige davantage : huit H100, quatre H200, ou deux B200 ou B300."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "",
+      "Nano",
+      "Flash"
+     ],
+     "rows": [
+      [
+       "Paramètres totaux",
+       "95 milliards",
+       "422 milliards"
+      ],
+      [
+       "Paramètres actifs",
+       "environ 7 milliards",
+       "environ 24 milliards"
+      ],
+      [
+       "Prix d'entrée (par million de jetons)",
+       "0,105 $",
+       "0,21 $"
+      ],
+      [
+       "Prix de sortie (par million de jetons)",
+       "0,30 $",
+       "0,60 $"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Mistral revendique, sur un test interne de 200 tâches de programmation, un taux de réussite de 77 % pour Flash contre 60 % pour Mistral Large 4, et affirme que Nano dépasse lui aussi Large 4 en étant plus de quinze fois plus rapide. Ces chiffres sont ceux de l'éditeur, issus d'un test interne : ils n'ont pas été reproduits de façon indépendante. L'éditeur précise aussi que ses évaluations de sécurité sont préliminaires et que le test d'intrusion externe de Flash est en cours."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une licence « modifiée MIT » assortie d'un seuil"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les deux modèles relèvent de la licence Mistral Ecosystem Open-Weight 5, décrite comme une licence MIT modifiée. D'après les fiches des modèles citées par InfoWorld, un service commercialisant ces modèles à la demande, ou toute organisation dont le chiffre d'affaires annuel dépasse un milliard de dollars, doit conclure un accord séparé avec Mistral. Le seuil s'applique même à un usage interne en auto-hébergement. À titre de comparaison, Mistral 3 était sous Apache 2.0, et Mistral Large 4 n'imposait de licence commerciale qu'aux entreprises revendant un accès hébergé."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'analyste Sanchit Vir Gogia relève que les notions de revenu, de filiale et d'œuvre dérivée ne sont pas définies. Il souligne aussi une tension possible avec l'exemption « open source » du règlement européen sur l'IA, qui suppose des licences sans monétisation : l'éditeur ne traite pas ce point dans son annonce."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Une PME qui héberge son assistant",
+       "text": "Une PME sous le seuil de revenu peut télécharger Nano, le faire tourner sur un seul GPU et garder ses données en interne, sous réserve de lire la licence."
+      },
+      {
+       "icon": "🏦",
+       "title": "Un grand groupe en phase de pilote",
+       "text": "Une entreprise dépassant le milliard de chiffre d'affaires doit négocier avec Mistral avant d'aller au-delà de l'évaluation, ce qui conditionne son calendrier."
+      },
+      {
+       "icon": "🧪",
+       "title": "Un laboratoire de recherche",
+       "text": "Une équipe universitaire peut comparer Nano et Flash sur ses propres jeux de tests, en gardant à l'esprit qu'il s'agit d'une préversion."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Décembre 2025",
+       "text": "Mistral 3 est publié sous licence Apache 2.0."
+      },
+      {
+       "label": "29 octobre 2026",
+       "text": "Mistral Large 4 introduit une licence commerciale pour les services hébergés."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Nano et Flash : préversion publique, seuil d'un milliard de dollars."
+      },
+      {
+       "label": "À venir",
+       "text": "Une version finale n'est pas datée par les sources consultées."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le mot « ouvert » devient élastique : des poids téléchargeables ne valent pas un logiciel libre. Pour les petites structures, la proposition est très séduisante. Pour les grands comptes, la licence ajoute une négociation et une dépendance contractuelle, d'où le conseil des analystes d'obtenir les conditions par écrit.",
+      "À un horizon d'un à trois ans, on peut s'attendre à voir d'autres éditeurs conditionner leurs poids ouverts à des seuils de revenu, à mesure que les modèles gagnent en valeur. C'est une lecture personnelle du mouvement, pas un fait établi."
+     ],
+     "verdict": "Des modèles performants sur le papier, mais une ouverture sous conditions : lisez la licence avant de bâtir dessus."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Mistral 5 Nano et Flash (préversion du 17 décembre 2026) : poids ouverts, accord séparé requis au-delà d'un milliard de dollars de chiffre d'affaires. Les performances citées proviennent de l'éditeur."
+    }
+   ],
+   "cover": {
+    "url": "https://www.infoworld.com/wp-content/uploads/2026/10/4242654-0-18146700-1793359143-shutterstock_2592921423.jpg?quality=50&strip=all&w=1024",
+    "alt": "Logo de Mistral AI sur un écran",
+    "credit": "infoworld.com"
+   }
+  },
+  {
+   "id": "nemesiis-iis-faille-ransomware-cve-2026-142748",
+   "category": "cybersecurite",
+   "icon": "🪲",
+   "title": "NemesIIS : une faille de Microsoft IIS exploitée en masse, des rançongiciels déployés en 57 secondes",
+   "summary": "Révélée le 9 décembre 2026, la faille CVE-2026-142748 des serveurs web IIS est exploitée par des groupes de rançongiciels : au moins 3 700 serveurs touchés selon Huntress, et CISA l'a classée parmi les failles exploitées.",
+   "tags": [
+    "IIS",
+    "rançongiciel",
+    "CISA",
+    "CVE-2026-142748"
+   ],
+   "importance": 5,
+   "readingMinutes": 4,
+   "publishedAt": "2026-12-28T18:05:10+01:00",
+   "sourceDate": "2026-12-16",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,40%)\"/><stop offset=\"1\" stop-color=\"hsl(215,60%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"560\" cy=\"60\" r=\"90\" fill=\"#fff\" fill-opacity=\".10\"/><circle cx=\"90\" cy=\"320\" r=\"120\" fill=\"#fff\" fill-opacity=\".08\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-opacity=\".7\"><path d=\"M110 260 L230 150 L350 215 L520 95\"/></g><g fill=\"#fff\"><circle cx=\"110\" cy=\"260\" r=\"12\"/><circle cx=\"230\" cy=\"150\" r=\"12\"/><circle cx=\"350\" cy=\"215\" r=\"12\"/><circle cx=\"520\" cy=\"95\" r=\"12\"/></g><text x=\"320\" y=\"75\" font-size=\"64\" text-anchor=\"middle\">🪲</text></svg>"
+   },
+   "sources": [
+    {
+     "title": "CISA, researchers warn of ransomware gangs exploiting NemesIIS",
+     "url": "https://therecord.media/cisa-researchers-warn-of-ransomware-gangs-exploiting-nemesiis",
+     "publisher": "The Record"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Une seule requête web suffit : sans identifiant, sans hameçonnage, sans action d'un utilisateur, un attaquant peut exécuter du code sur un serveur Microsoft IIS vulnérable. La faille, baptisée « NemesIIS » et suivie sous la référence CVE-2026-142748, est apparue le 9 décembre 2026 et a été exploitée massivement en moins de vingt-quatre heures, rapporte The Record."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Produit concerné** : Microsoft Internet Information Services (IIS), le serveur web de Windows, qui héberge notamment Exchange, SharePoint, WSUS, RD Web Access et de nombreuses applications ASP.NET tierces.",
+      "**Vitesse d'exploitation** : ThreatDown a documenté une attaque passée de l'intrusion au chiffrement en 57 secondes ; Sophos a vu une entreprise de logiciels chiffrée en moins de 24 heures ; Arctic Wolf a observé un serveur compromis deux fois en une dizaine d'heures.",
+      "**Ampleur** : d'après Huntress, au moins 3 700 serveurs répartis dans environ 3 300 organisations, surtout des PME et pour deux tiers aux États-Unis. Plus d'une dizaine d'agences fédérales américaines auraient été touchées, selon des informations de presse relayées par la source.",
+      "**Réponse officielle** : CISA a ajouté la faille à son catalogue des vulnérabilités exploitées et l'a signalée comme utilisée dans des attaques par rançongiciel. Microsoft a confirmé que des attaquants ont conçu un ver capable de se propager automatiquement entre serveurs vulnérables."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Plusieurs familles de rançongiciels sont citées, notamment Weaxor et Sorry. Huntress note que les assaillants sont de natures variées : criminels opportunistes ou organisés, débutants et acteurs étatiques. Certains éliminent les mineurs de cryptomonnaies concurrents ou volent des identifiants après leur intrusion. L'article ne précise ni les versions affectées, ni les détails du correctif, ni les échéances fixées par CISA : il convient de se reporter au bulletin de Microsoft."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"220\" rx=\"14\" fill=\"#f4f6fa\"/><text x=\"320\" y=\"34\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2433\">Du premier envoi au rançongiciel</text><rect x=\"20\" y=\"62\" width=\"132\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/><text x=\"86\" y=\"94\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">1. Requête</text><text x=\"86\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">unique</text><text x=\"86\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">vers IIS</text><path d=\"M155 122 h18\" stroke=\"#3b5bdb\" stroke-width=\"3\"/><path d=\"M174 122 l-6 -5 v10z\" fill=\"#3b5bdb\"/><rect x=\"176\" y=\"62\" width=\"132\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/><text x=\"242\" y=\"94\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">2. Exécution</text><text x=\"242\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">de code sans</text><text x=\"242\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">authentification</text><path d=\"M311 122 h18\" stroke=\"#3b5bdb\" stroke-width=\"3\"/><path d=\"M330 122 l-6 -5 v10z\" fill=\"#3b5bdb\"/><rect x=\"332\" y=\"62\" width=\"132\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/><text x=\"398\" y=\"94\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">3. Propagation</text><text x=\"398\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">ver entre</text><text x=\"398\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">serveurs</text><path d=\"M467 122 h18\" stroke=\"#3b5bdb\" stroke-width=\"3\"/><path d=\"M486 122 l-6 -5 v10z\" fill=\"#3b5bdb\"/><rect x=\"488\" y=\"62\" width=\"132\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/><text x=\"554\" y=\"94\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2433\">4. Chiffrement</text><text x=\"554\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">rançongiciel</text><text x=\"554\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3548\">en 57 s</text></svg>",
+     "alt": "Schéma en quatre étapes : requête unique, exécution de code, propagation, chiffrement",
+     "caption": "Chaîne d'attaque simplifiée, d'après les éléments publiés par les chercheurs."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire côté défense"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les chercheurs insistent sur un point : appliquer le correctif ferme la porte, mais ne chasse pas un attaquant déjà installé. Il faut donc, en plus de la mise à jour, rechercher des signes de compromission sur les serveurs exposés, y compris les applications oubliées ou développées en interne. En France, l'ANSSI et son service CERT-FR recommandent de longue date de limiter l'exposition des serveurs d'administration à Internet et de maintenir des sauvegardes hors ligne ; les entreprises concernées par la directive NIS2 ont en outre des obligations de notification d'incident."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛡️",
+       "title": "Inventaire des serveurs exposés",
+       "text": "Une équipe informatique recense les serveurs IIS accessibles depuis Internet, dont les anciens serveurs de test, et applique le correctif de Microsoft en priorité sur eux."
+      },
+      {
+       "icon": "🔍",
+       "title": "Recherche de compromission",
+       "text": "Après la mise à jour, l'équipe analyse les journaux IIS et les processus créés depuis w3wp.exe pour détecter une intrusion antérieure."
+      },
+      {
+       "icon": "💾",
+       "title": "Sauvegardes testées",
+       "text": "Une PME vérifie que ses sauvegardes sont hors ligne et restaurables, car un chiffrement en moins d'une minute laisse peu de temps pour réagir."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "9 décembre 2026",
+       "text": "La faille apparaît ; exploitation massive en moins de 24 heures."
+      },
+      {
+       "label": "12 décembre 2026",
+       "text": "Huntress constate des rançongiciels sur 13 serveurs depuis cette date."
+      },
+      {
+       "label": "16 décembre 2026",
+       "text": "CISA l'ajoute à son catalogue ; The Record publie le point de situation."
+      },
+      {
+       "label": "Suite",
+       "text": "Le bilan des victimes n'est pas arrêté ; les sources continuent d'évoluer."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette affaire rappelle une règle ancienne : une faille sans authentification sur un service exposé est exploitée en quelques heures, et le délai de correction des PME ne tient plus. Les 57 secondes entre intrusion et chiffrement montrent que la détection humaine arrive trop tard ; l'automatisation de la défense devient indispensable.",
+      "Dans un à trois ans, la pression devrait pousser à réduire l'exposition par défaut (accès via passerelles, segmentation) et à généraliser les correctifs automatiques sur les serveurs. C'est une prévision argumentée, non un fait."
+     ],
+     "verdict": "Une faille sans authentification, un ver et des rançongiciels : le correctif n'est que la première étape."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "CVE-2026-142748 (IIS) : exploitée en masse depuis le 9 décembre 2026. Corrigez, puis vérifiez que vous n'êtes pas déjà compromis. Consultez le bulletin de Microsoft et les alertes du CERT-FR pour les versions concernées."
+    }
+   ],
+   "cover": {
+    "url": "https://cms.therecord.media/uploads/lock_ransomware_1a1309f188.jpg",
+    "alt": "Cadenas et symbole de rançongiciel",
+    "credit": "therecord.media"
+   }
+  }
+ ]
+}
