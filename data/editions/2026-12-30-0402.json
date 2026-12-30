@@ -1,0 +1,801 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2026-12-30",
+ "generatedAt": "2026-12-30T03:06:15+00:00",
+ "title": "Tech : faille de glibc vieille de 26 ans, intrusion chez Apache et politique d'IA de Sony",
+ "summary": "Un bogue de glibc donne les droits root à un utilisateur local, l'Apache Software Foundation révèle une intrusion par la démo de Syncope, Livewire corrige une faille critique et Sony prévoit d'entraîner des IA sur les données de ses joueurs.",
+ "highlights": [
+  "glibc : un bogue de 1999 permet de devenir root sans mot de passe, correctif publié depuis le 8 décembre",
+  "Apache : intrusion via la démo publique de Syncope, code source des projets réputé intact",
+  "Livewire 4.4.14 : exécution de code PHP sans authentification corrigée",
+  "PlayStation : l'entraînement d'IA sur les données personnelles entre dans la politique de Sony",
+  "Programmation sans verrou : un modèle mental fondé sur l'échange de messages"
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "glibc-su-root-sans-mot-de-passe-output-charset",
+   "category": "cybersecurite",
+   "icon": "🐧",
+   "title": "glibc : un bogue vieux de 26 ans donne les droits root à un utilisateur local, sans mot de passe",
+   "summary": "Des chercheurs de Wakefield décrivent une faille de la bibliothèque C GNU qui transforme un message d'erreur traduit en attaque par chaîne de format. Le correctif est publié depuis le 8 décembre 2026 : il faut mettre à jour glibc.",
+   "tags": [
+    "glibc",
+    "Linux",
+    "élévation de privilèges",
+    "su",
+    "setuid"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "publishedAt": "2026-12-30T03:06:15+00:00",
+   "sourceDate": "2026-12-29",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><rect x=\"170\" y=\"80\" width=\"300\" height=\"200\" rx=\"16\" fill=\"#fff\"/><rect x=\"170\" y=\"80\" width=\"300\" height=\"34\" rx=\"16\" fill=\"#fff\" opacity=\".7\"/><g fill=\"hsl(175,60%,34%)\"><path d=\"M205 150l32 28-32 28\" fill=\"none\" stroke=\"hsl(175,60%,34%)\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"260\" y=\"196\" width=\"90\" height=\"12\" rx=\"6\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "A 26-year-old glibc bug that gives you root without a password",
+     "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+     "publisher": "Wakefield"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Un utilisateur sans privilège qui tape une commande `su` mal formée peut, sur de nombreuses distributions Linux, obtenir un interpréteur root sans connaître le moindre mot de passe. C'est ce que démontrent quatre chercheurs de la société Wakefield dans une publication mise à jour le 29 décembre 2026. La faille se trouve dans **glibc**, la bibliothèque C utilisée par Debian, Ubuntu, RHEL, Fedora, Amazon Linux, SUSE ou Arch, et son origine remonte à 1999."
+    },
+    {
+     "type": "paragraph",
+     "text": "La page de l'étude attribue à la faille l'identifiant CVE-2026-136270 et renvoie vers l'avis GLIBC-SA-2026-0033 du projet. Les chercheurs ont signalé le problème à l'équipe de sécurité de glibc le 11 novembre 2026, avec des correctifs pour toutes les branches prises en charge ; la correction a été publiée le 8 décembre 2026, accompagnée d'une annonce sur la liste oss-security."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une variable d'environnement oubliée"
+    },
+    {
+     "type": "paragraph",
+     "text": "Tout part de `OUTPUT_CHARSET`, une variable qui contrôle le jeu de caractères des messages traduits. Ajoutée en 1999, elle n'est, contrairement à `LANGUAGE`, pas contrôlée dans les programmes setuid, c'est-à-dire ceux qui s'exécutent avec les droits de leur propriétaire, comme `su`. En septembre 2000, glibc a introduit une liste de variables à retirer de l'environnement de ces programmes, mais `OUTPUT_CHARSET` n'y figure pas ; selon les chercheurs, elle en est toujours absente dans glibc 2.44."
+    },
+    {
+     "type": "paragraph",
+     "text": "La même année, un convertisseur UTF-7 a été ajouté. Sa gestion de l'octet nul est particulière : celui-ci est écrit sous la forme `+AA`, sans terminateur, si bien qu'une fonction de type `printf` continue de lire la mémoire voisine. Enfin, deux modifications de 2020 (glibc 2.32 puis 2.33) ont changé l'analyse du nom du jeu de caractères, de sorte que des octets choisis par l'attaquant se retrouvent juste après le message traduit sur le tas."
+    },
+    {
+     "type": "paragraph",
+     "text": "L'attaquant définit `LANGUAGE` sur une langue autre que l'anglais, par exemple l'allemand, puis `OUTPUT_CHARSET` sur une chaîne UTF-7 construite avec soin, et lance un programme setuid avec une option invalide. La fonction `getopt` passe alors le message traduit comme format à `fprintf` : avec le spécificateur `%n`, l'attaquant obtient une primitive d'écriture dans le processus privilégié."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions concernées",
+       "value": "celles qui embarquent les modifications des versions 2.32 et 2.33 de glibc, y compris en rétroportage (RHEL 8, Debian 11)"
+      },
+      {
+       "label": "Conditions",
+       "value": "système basé sur glibc, avec au moins une traduction installée"
+      },
+      {
+       "label": "Correctif",
+       "value": "commit 360590d3 « Ignore OUTPUT_CHARSET in AT_SECURE programs »"
+      },
+      {
+       "label": "Non concernés",
+       "value": "systèmes musl comme Alpine, CentOS 7, Amazon Linux 2, la plupart des images de conteneurs"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Une exploitation probabiliste, mais rapide"
+    },
+    {
+     "type": "paragraph",
+     "text": "Chaque tentative ratée fait planter le programme ; l'attaquant n'a qu'à recommencer. Le taux de réussite mesuré varie fortement : environ une tentative sur deux avec `su` sur Debian 12, une sur 170 à 260 sur un poste Ubuntu 24.04 ou 26.04, et environ une sur 1 500 avec `umount` sur une machine virtuelle RHEL 9. Les auteurs affirment qu'un exploit fonctionnel a coûté « quelques centimes » de calcul à un agent d'IA et qu'ils avaient un interpréteur root sur Debian 12 environ deux heures après le début de l'enquête."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 250\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"250\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2340\">Du message traduit à l&#x27;interpréteur root</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">1. Environnement</text><text x=\"84\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">LANGUAGE=de et</text><text x=\"84\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">OUTPUT_CHARSET en</text><text x=\"84\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">UTF-7 piégé</text><path d=\"M153 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"242\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">2. Programme setuid</text><text x=\"242\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">su ou chfn lancé</text><text x=\"242\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">avec une option</text><text x=\"242\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">invalide</text><path d=\"M310 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">3. Message traduit</text><text x=\"398\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">getopt le passe</text><text x=\"398\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">comme format à</text><text x=\"398\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">fprintf</text><path d=\"M467 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">4. Écriture %n</text><text x=\"556\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">écriture en</text><text x=\"556\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">mémoire, puis shell</text><text x=\"556\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">root</text></svg>",
+     "alt": "Schéma en quatre étapes montrant le déroulement de l'attaque, de la variable d'environnement piégée à l'obtention d'un interpréteur root.",
+     "caption": "Les quatre étapes de l'attaque décrites par Wakefield, simplifiées."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏢",
+       "title": "Parc de postes de travail",
+       "text": "Un service informatique qui administre des postes Debian ou Ubuntu avec des traductions installées applique la mise à jour de glibc en priorité, car tout compte local peut devenir root."
+      },
+      {
+       "icon": "🖥️",
+       "title": "Serveur partagé",
+       "text": "Un hébergeur ou un laboratoire qui laisse des utilisateurs se connecter en SSH traite la faille comme une urgence : un compte sans privilège suffit à l'attaque."
+      },
+      {
+       "icon": "📦",
+       "title": "Images de conteneurs",
+       "text": "Une équipe DevOps vérifie que ses images ne contiennent pas de traductions, comme le font la plupart des images officielles, et reconstruit celles qui s'appuient sur postgres ou postgis."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "22 août 1999",
+       "text": "Ajout de `OUTPUT_CHARSET` à glibc."
+      },
+      {
+       "label": "Septembre 2000",
+       "text": "Le convertisseur UTF-7 est ajouté ; la liste des variables retirées pour les programmes setuid est créée sans cette variable."
+      },
+      {
+       "label": "Juillet et septembre 2020",
+       "text": "Les modifications de glibc 2.32 et 2.33 rendent l'attaque possible."
+      },
+      {
+       "label": "11 novembre 2026",
+       "text": "Signalement à l'équipe de sécurité de glibc."
+      },
+      {
+       "label": "8 décembre 2026",
+       "text": "Publication du correctif et annonce sur oss-security."
+      },
+      {
+       "label": "29 décembre 2026",
+       "text": "Mise à jour de la publication des chercheurs."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Il s'agit d'une élévation de privilèges locale : elle ne permet pas d'entrer à distance sur une machine. Mais, dans une chaîne d'attaque, c'est souvent la pièce qui transforme une simple intrusion en prise de contrôle totale. Le fait que la cause tienne à une variable oubliée dans une liste depuis 2000 rappelle qu'une liste d'exclusion est fragile : ce qu'on oublie y devient une faille.",
+      "À un horizon de un à trois ans, l'épisode illustre aussi l'effet des agents d'IA sur la recherche de failles : si un exploit coûte quelques centimes, les bogues anciens vont être déterrés plus vite, et le délai entre divulgation et exploitation risque de se raccourcir. C'est une analyse de notre part, pas un fait établi par l'étude."
+     ],
+     "verdict": "Un bogue ancien mais sérieux : mettez glibc à jour sans attendre, surtout sur les machines multi-utilisateurs."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "La faille permet à un utilisateur local d'obtenir les droits root sur les systèmes glibc avec traductions installées. Le correctif est publié depuis le 8 décembre 2026 : appliquez les mises à jour de votre distribution. Chiffres et détails issus de la publication de Wakefield, seule source consultée."
+    }
+   ],
+   "cover": {
+    "url": "https://wakefield.co/og/research-glibc-lpe.png",
+    "alt": "Visuel de la publication de Wakefield sur la faille de glibc",
+    "credit": "wakefield.co"
+   }
+  },
+  {
+   "id": "apache-syncope-demo-publique-intrusion-asf",
+   "category": "cybersecurite",
+   "icon": "🪶",
+   "title": "Apache Software Foundation : une intrusion par la démo publique de Syncope expose des sauvegardes et des identifiants",
+   "summary": "L'ASF a détecté le 8 décembre 2026 une intrusion dans des systèmes internes à partir d'une démonstration publique de son logiciel Apache Syncope. La fondation affirme que le code source des projets n'est pas touché.",
+   "tags": [
+    "Apache",
+    "Syncope",
+    "intrusion",
+    "CVE",
+    "chaîne d'approvisionnement"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-30T03:06:15+00:00",
+   "sourceDate": "2026-12-30",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><g stroke=\"#fff\" stroke-width=\"6\" opacity=\".8\"><path d=\"M320 180L180 110M320 180L460 110M320 180L200 270M320 180L450 265M180 110L200 270M460 110L450 265\"/></g><g fill=\"#fff\"><circle cx=\"320\" cy=\"180\" r=\"34\"/><circle cx=\"180\" cy=\"110\" r=\"22\"/><circle cx=\"460\" cy=\"110\" r=\"22\"/><circle cx=\"200\" cy=\"270\" r=\"22\"/><circle cx=\"450\" cy=\"265\" r=\"22\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials",
+     "url": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "La fondation qui héberge Apache HTTP Server, Kafka ou Tomcat a elle-même été victime d'une intrusion. Selon The Hacker News, qui s'appuie sur un avis de sécurité publié par l'ASF la semaine précédant son article du 30 décembre 2026, un intrus a pu atteindre des systèmes internes, des sauvegardes et des identifiants stockés. L'intrusion a été identifiée le 8 décembre."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Un point d'entrée inattendu : la démo publique"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'attaquant est passé par une démonstration publique d'**Apache Syncope**, le logiciel de gestion des identités de la fondation. Cette démo donnait aux visiteurs des identifiants d'administrateur pour permettre de tester le produit. Or un connecteur présent par défaut dans les versions concernées permet à un administrateur d'exécuter des commandes sur le serveur. Cette faille est référencée CVE-2026-149407 ; le projet la juge « importante » et la CISA-ADP lui attribue un score CVSS de 7,2, un niveau qui suppose que l'attaquant dispose déjà d'un accès administrateur, ce que la démo offrait justement."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Découverte de l'intrusion",
+       "value": "8 décembre 2026"
+      },
+      {
+       "label": "Faille exploitée",
+       "value": "CVE-2026-149407, connecteur de commandes de Syncope"
+      },
+      {
+       "label": "Versions corrigées",
+       "value": "4.1.5 et 4.2.0, publiées le 18 décembre"
+      },
+      {
+       "label": "Code source des projets",
+       "value": "l'ASF ne pense pas qu'il ait été touché"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le communiqué ne précise pas si des données ont été copiées, si les identifiants exposés ont été réutilisés ailleurs, ni qui est responsable. Ces zones d'ombre sont importantes : tant qu'elles subsistent, il faut considérer que les secrets présents dans les sauvegardes ont pu être lus."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'ASF a fait, et ce que doivent faire les administrateurs"
+    },
+    {
+     "type": "paragraph",
+     "text": "La fondation a retiré la démo, fermé les chemins empruntés par l'intrus, remplacé les identifiants qui avaient pu être exposés et contacté les projets et les parties qui doivent agir. Côté utilisateurs de Syncope, les branches 3.0.x (jusqu'à 3.0.16) et 4.0.x (jusqu'à 4.0.9) n'ont pas de version corrigée propre : il faut passer à la 4.1.5 ou à la 4.2.0, comme pour la branche 4.1.x jusqu'à 4.1.4."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Mettre à jour vers Syncope 4.1.5 ou 4.2.0.",
+      "Quelle que soit la version, vérifier que l'archive JAR du connecteur ConnId CMD n'est pas dans le répertoire des bundles configurés, et la retirer le cas échéant.",
+      "Redémarrer toutes les instances Syncope Core.",
+      "Lire les autres avis corrigés dans les mêmes versions : au total, 24 failles, dont plusieurs demandent des actions supplémentaires."
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 250\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"250\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2340\">Chemin de l&#x27;intrusion décrit par l&#x27;ASF</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Démo publique</text><text x=\"84\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">Syncope avec</text><text x=\"84\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">identifiants admin</text><text x=\"84\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">fournis aux</text><text x=\"84\" y=\"172\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">visiteurs</text><path d=\"M153 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"242\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Connecteur CMD</text><text x=\"242\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">exécution de</text><text x=\"242\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">commandes sur le</text><text x=\"242\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">serveur</text><path d=\"M310 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Systèmes internes</text><text x=\"398\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">accès à des</text><text x=\"398\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">sauvegardes et à</text><text x=\"398\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">des identifiants</text><path d=\"M467 137h20m-7-7l7 7-7 7\" stroke=\"hsl(175,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(175,60%,92%)\" stroke=\"hsl(175,50%,45%)\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Réponse</text><text x=\"556\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">démo retirée,</text><text x=\"556\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">secrets remplacés,</text><text x=\"556\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">projets prévenus</text></svg>",
+     "alt": "Schéma en quatre étapes : démo publique, connecteur de commandes, systèmes internes, réponse de l'ASF.",
+     "caption": "Enchaînement simplifié à partir de l'avis de l'ASF rapporté par The Hacker News."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🧑‍💼",
+       "title": "Équipe d'identité d'une PME",
+       "text": "Une entreprise qui utilise Syncope pour centraliser ses comptes recense ses instances, vérifie la présence du connecteur ConnId CMD et planifie la montée de version."
+      },
+      {
+       "icon": "🧪",
+       "title": "Environnements de démonstration",
+       "text": "Une équipe produit qui expose une démo publique s'assure qu'elle est isolée du reste du réseau et qu'aucun secret réel n'y est stocké."
+      },
+      {
+       "icon": "🔑",
+       "title": "Gestion des secrets",
+       "text": "Un responsable sécurité qui dépend de projets Apache fait tourner les clés et jetons qu'il a confiés à des systèmes de la fondation, par précaution."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "8 décembre 2026",
+       "text": "L'ASF identifie l'intrusion."
+      },
+      {
+       "label": "18 décembre 2026",
+       "text": "Publication de Syncope 4.1.5 et 4.2.0."
+      },
+      {
+       "label": "Semaine précédant le 30 décembre 2026",
+       "text": "Publication de l'avis de sécurité de l'ASF."
+      },
+      {
+       "label": "À venir",
+       "text": "Les conclusions sur l'étendue des données consultées ne sont pas connues à ce jour."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le plus instructif est la banalité du scénario : pas de faille inconnue, mais une démonstration publique qui distribuait des droits d'administrateur sur un logiciel capable d'exécuter des commandes. Cette combinaison, inoffensive tant que la démo est isolée, devient dangereuse dès qu'elle touche le réseau interne.",
+      "Dans les un à trois ans à venir, on peut s'attendre à ce que les fondations et éditeurs traitent leurs démos comme des surfaces d'attaque à part entière, avec réseau cloisonné et réinitialisation automatique. Il s'agit d'une analyse, non d'une annonce de l'ASF."
+     ],
+     "verdict": "Une leçon d'hygiène : une démo publique n'est jamais « sans risque » si elle partage le réseau de la production."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "L'ASF affirme que le code source de ses projets n'est pas touché, mais ne dit pas si des données ont été copiées. Si vous utilisez Syncope, passez à la version 4.1.5 ou 4.2.0 et retirez le connecteur ConnId CMD. Source principale : The Hacker News, 30 décembre 2026."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgbc4NoscVtF67lvndXEJp3Zn7msKO-1d3Kw4KZPxcLa5iVbPjt1i4lFkZ89HKeail8PkKIEMYonqyH-sluAxTffhs1iCg7saUQr4upebdF-6liJKjXY_MlJb1uCSbvgMUph0FS6op6sXeNpKCUMXQC1EKxNIyJvSiLb3tsmiEIGCQBmc9PyosE7OAZCP4/s1600/apache-hacked.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur l'intrusion chez Apache",
+    "credit": "thehackernews.com"
+   }
+  },
+  {
+   "id": "livewire-4-4-14-faille-critique-execution-php",
+   "category": "web",
+   "icon": "🧩",
+   "title": "Laravel Livewire : une faille critique permet d'exécuter du code PHP sans authentification, mise à jour 4.4.14 requise",
+   "summary": "Les versions 4.3.2 à 4.4.13 de Livewire peuvent être poussées à instancier des classes arbitraires via une pagination. Le correctif est la version 4.4.14 ; aucune parade n'existe en dehors de la mise à jour.",
+   "tags": [
+    "Laravel",
+    "Livewire",
+    "PHP",
+    "faille critique",
+    "web"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-30T03:06:15+00:00",
+   "sourceDate": "2026-12-29",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(210,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(250,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><rect x=\"230\" y=\"75\" width=\"180\" height=\"215\" rx=\"14\" fill=\"#fff\"/><g fill=\"hsl(210,60%,34%)\"><rect x=\"255\" y=\"110\" width=\"130\" height=\"12\" rx=\"6\"/><rect x=\"255\" y=\"140\" width=\"100\" height=\"12\" rx=\"6\"/><rect x=\"255\" y=\"170\" width=\"130\" height=\"12\" rx=\"6\"/><rect x=\"255\" y=\"200\" width=\"80\" height=\"12\" rx=\"6\"/></g><circle cx=\"395\" cy=\"270\" r=\"38\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\"/><path d=\"M422 297l35 35\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code",
+     "url": "https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Livewire, le framework qui permet de construire des interfaces dynamiques dans Laravel sans écrire de JavaScript, vient de corriger une faille critique. D'après The Hacker News (29 décembre 2026), un attaquant non authentifié peut, dans certaines conditions, faire exécuter du code PHP par le serveur. La faille est suivie sous l'identifiant GHSA-cj62-77f8-5j8p ; aucun CVE n'a été attribué et l'article ne donne pas de score CVSS."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce que l'on sait de la faille"
+    },
+    {
+     "type": "paragraph",
+     "text": "Le problème vient d'une entrée externe non validée utilisée pour charger ou appeler dynamiquement des classes ou des méthodes par réflexion. Selon l'avis cité, un attaquant peut obtenir que le serveur signe des données fabriquées ; Livewire fait ensuite confiance à ces données signées comme informations de type lors de la mise à jour d'un composant. Il devient alors possible d'instancier des objets de n'importe quelle classe."
+    },
+    {
+     "type": "paragraph",
+     "text": "En s'appuyant sur des classes livrées avec Laravel, l'attaquant peut exposer la clé `APP_KEY` et la configuration de l'application, lire des enregistrements de la base de données, voire exécuter du code PHP arbitraire. Les chercheurs @lukmanazri et @vicevirus sont crédités de la découverte."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Versions concernées",
+       "value": "de 4.3.2 inclus à 4.4.14 exclu"
+      },
+      {
+       "label": "Version corrigée",
+       "value": "4.4.14"
+      },
+      {
+       "label": "Condition d'exposition",
+       "value": "un composant Livewire utilisant le trait `WithPagination` est accessible, y compris derrière une inscription ouverte"
+      },
+      {
+       "label": "Exploitation constatée",
+       "value": "aucune mentionnée à ce stade"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Pourquoi la pagination suffit"
+    },
+    {
+     "type": "paragraph",
+     "text": "La condition d'exposition est large : il suffit qu'un composant utilisant `WithPagination` soit atteignable. Cela inclut les composants placés derrière une inscription ouverte, puisque n'importe qui peut alors créer un compte. Les applications en mode production sont concernées : désactiver le mode débogage ne protège donc pas."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 250\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"250\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2340\">Principe de la faille Livewire</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(210,60%,92%)\" stroke=\"hsl(210,50%,45%)\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Requête forgée</text><text x=\"84\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">l&#x27;attaquant cible</text><text x=\"84\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">un composant avec</text><text x=\"84\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">pagination</text><path d=\"M153 137h20m-7-7l7 7-7 7\" stroke=\"hsl(210,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(210,60%,92%)\" stroke=\"hsl(210,50%,45%)\" stroke-width=\"2\"/><text x=\"242\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Données signées</text><text x=\"242\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">le serveur signe</text><text x=\"242\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">des informations de</text><text x=\"242\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">type choisies</text><path d=\"M310 137h20m-7-7l7 7-7 7\" stroke=\"hsl(210,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(210,60%,92%)\" stroke=\"hsl(210,50%,45%)\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Mise à jour du composant</text><text x=\"398\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">Livewire instancie</text><text x=\"398\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">une classe</text><text x=\"398\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">arbitraire</text><path d=\"M467 137h20m-7-7l7 7-7 7\" stroke=\"hsl(210,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(210,60%,92%)\" stroke=\"hsl(210,50%,45%)\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Conséquences</text><text x=\"556\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">fuite de APP_KEY,</text><text x=\"556\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">lecture de base,</text><text x=\"556\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">code PHP</text></svg>",
+     "alt": "Schéma en quatre étapes décrivant l'enchaînement de la faille dans Livewire.",
+     "caption": "Enchaînement simplifié d'après l'avis de sécurité cité par The Hacker News."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Que faire"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Passer à Livewire 4.4.14 (`composer update livewire/livewire`), l'avis n'indiquant aucun contournement.",
+      "Si une attaque est soupçonnée avant la mise à jour, renouveler `APP_KEY` et les autres identifiants présents dans la configuration.",
+      "Identifier les composants qui utilisent `WithPagination` pour hiérarchiser les vérifications."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛒",
+       "title": "Boutique en ligne",
+       "text": "Une agence qui maintient plusieurs boutiques Laravel avec listes paginées de produits lance une mise à jour groupée et vérifie la version installée dans chaque dépôt."
+      },
+      {
+       "icon": "📋",
+       "title": "Application interne ouverte aux inscriptions",
+       "text": "Une start-up dont l'espace client permet de créer un compte librement considère l'application comme exposée, car la condition d'accès authentifié ne protège pas."
+      },
+      {
+       "icon": "🔁",
+       "title": "Pipeline d'intégration continue",
+       "text": "Une équipe ajoute un contrôle `composer audit` dans sa CI pour refuser les versions vulnérables de dépendances."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Versions 4.3.2 à 4.4.13",
+       "text": "Plage concernée par la faille."
+      },
+      {
+       "label": "29 décembre 2026",
+       "text": "Publication de la version 4.4.14 et de l'avis, relayés par The Hacker News."
+      },
+      {
+       "label": "Dans les jours suivants",
+       "text": "Les chercheurs en sécurité publient souvent des détails techniques après une correction ; aucune date n'est annoncée ici."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Cette faille illustre un risque classique des frameworks « magiques » : plus la réflexion et la désérialisation sont automatiques, plus il est difficile de garantir que chaque donnée reçue a été validée. Le correctif est disponible, ce qui est la bonne nouvelle, mais la fenêtre d'exposition de la plage 4.3.2 à 4.4.13 peut être longue pour des applications rarement mises à jour.",
+      "À un horizon de un à trois ans, on peut raisonnablement s'attendre à voir davantage d'équipes limiter la confiance accordée aux données signées côté client. Cette projection reste une opinion."
+     ],
+     "verdict": "Mettre à jour sans délai : l'accès non authentifié et l'absence de contournement ne laissent pas d'autre choix."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Livewire 4.4.14 corrige une faille permettant l'exécution de code PHP sans authentification dans les versions 4.3.2 à 4.4.13. Aucune exploitation n'est mentionnée, mais aucune parade n'existe hors mise à jour. Source : The Hacker News, 29 décembre 2026."
+    }
+   ],
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgck5k4l7XFQjJ7HTdL4C9dAvyDRSfeH67PHrOR_TVBEs5LmxDJjxdeGqKXkZA0i1Ln5VYJxpfEyTJY7I_UmwerfCBqGjU5Aijh3-nLMkDtvpt4nLbeldm3JvuJKtLzE91WesYU3RVn_EXlmHZjEu3Ml0vf3q4ZJ4HKh7SjkwS22mMNDZQQN_tGxwfVWPa_/s1600/php-code.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la faille de Livewire",
+    "credit": "thehackernews.com"
+   }
+  },
+  {
+   "id": "playstation-politique-confidentialite-entrainement-ia",
+   "category": "ia",
+   "icon": "🎮",
+   "title": "PlayStation : la politique de confidentialité de Sony autorise l'entraînement d'IA sur les données personnelles, sans option de refus",
+   "summary": "Sony a fusionné ses politiques régionales en un texte mondial qui prévoit l'usage des données personnelles pour développer des modèles d'IA. Les joueurs ont été prévenus par courriel fin décembre, près de trois mois après la date d'effet.",
+   "tags": [
+    "Sony",
+    "PlayStation",
+    "données personnelles",
+    "IA",
+    "RGPD"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-30T03:06:15+00:00",
+   "sourceDate": "2026-12-27",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><path d=\"M120 180c60-90 140-130 200-130s140 40 200 130c-60 90-140 130-200 130S180 270 120 180z\" fill=\"#fff\"/><circle cx=\"320\" cy=\"180\" r=\"62\" fill=\"hsl(320,60%,34%)\"/><circle cx=\"320\" cy=\"180\" r=\"26\" fill=\"#fff\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Sony updates PlayStation privacy policy with AI rules users can't opt out of",
+     "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+     "publisher": "Notebookcheck"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Les joueurs PlayStation reçoivent ces jours-ci un courriel leur annonçant une nouvelle politique de confidentialité. D'après Notebookcheck (27 décembre 2026), le document précise désormais que Sony peut utiliser les informations personnelles des joueurs pour développer et entraîner des modèles d'IA et d'apprentissage automatique. La version, numérotée 10 (08.2026), indique le 29 septembre 2026 comme date d'effet : l'information arrive donc près de trois mois plus tard."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Ce qui change dans le texte"
+    },
+    {
+     "type": "paragraph",
+     "text": "Sony a regroupé ses anciennes politiques régionales en un document mondial, en ne gardant des précisions nationales que lorsque la loi locale l'exige. Les versions précédentes, comme celle des États-Unis de mars 2026 ou les éditions britannique et japonaise, ne mentionnaient pas l'IA et se limitaient aux interfaces et aux performances des jeux. Le courriel adressé aux joueurs évoque des « outils et capacités fonctionnant avec l'IA » et indique qu'aucune action n'est requise."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Version du texte",
+       "value": "10 (08.2026)"
+      },
+      {
+       "label": "Date d'effet indiquée",
+       "value": "29 septembre 2026"
+      },
+      {
+       "label": "Notification des joueurs",
+       "value": "courriel à partir de la fin décembre 2026"
+      },
+      {
+       "label": "Option de refus dédiée",
+       "value": "aucune, d'après Notebookcheck"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Quelles données, quel refus ?"
+    },
+    {
+     "type": "paragraph",
+     "text": "La politique parle d'« informations personnelles » sans dire lesquelles servent à l'entraînement. Sur PlayStation, cette catégorie comprend, selon l'article, les messages vocaux et écrits, les appels enregistrés au service d'assistance, les contenus créés par les joueurs, les enregistrements de parties, les actions en jeu et les captures ou vidéos d'erreurs. Les réglages existants ne limitent que les publicités et recommandations personnalisées, certaines données de l'appareil, les courriels commerciaux, le partage social et la voix utilisée pour la transcription du chat. Poursuivre l'usage des services vaut acceptation."
+    },
+    {
+     "type": "paragraph",
+     "text": "Sony n'a pas confirmé que des données de joueurs servent déjà à l'entraînement, n'a pas expliqué le retard de notification et n'a pas précisé quelles fonctions sont visées. L'article ne mentionne ni le RGPD ni l'Union européenne."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Et en France ?"
+    },
+    {
+     "type": "paragraph",
+     "text": "Cette partie est un rappel général, pas une analyse de la politique de Sony : en France, le RGPD s'applique aux traitements de données de personnes situées dans l'Union. Il exige une base légale pour chaque finalité et une information claire des personnes ; la CNIL est l'autorité compétente pour les réclamations. Les règles précises appliquées par Sony aux joueurs français ne figurent pas dans l'article consulté et doivent être vérifiées dans le texte officiel."
+    },
+    {
+     "type": "usecases",
+     "title": "Ce que cela peut changer concrètement",
+     "items": [
+      {
+       "icon": "👨‍👩‍👧",
+       "title": "Parents de joueurs mineurs",
+       "text": "Un parent relit les paramètres de confidentialité du compte de son enfant et limite le chat vocal, faute de pouvoir refuser l'entraînement d'IA."
+      },
+      {
+       "icon": "🎙️",
+       "title": "Joueur qui discute en vocal",
+       "text": "Une personne qui utilise la transcription du chat sait qu'elle peut désactiver cette fonction, seule option documentée pour la voix."
+      },
+      {
+       "icon": "📬",
+       "title": "Joueur européen",
+       "text": "Un utilisateur français peut demander à Sony l'accès à ses données ou saisir la CNIL s'il estime que l'information reçue est insuffisante."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Mars 2026",
+       "text": "Politique américaine sans mention de l'IA."
+      },
+      {
+       "label": "29 septembre 2026",
+       "text": "Date d'effet de la version 10 (08.2026)."
+      },
+      {
+       "label": "Fin décembre 2026",
+       "text": "Envoi des courriels aux joueurs."
+      },
+      {
+       "label": "À venir",
+       "text": "Aucune précision de Sony sur d'éventuelles évolutions."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le texte illustre une tendance de fond : l'entraînement d'IA devient une finalité parmi d'autres, glissée dans des politiques déjà longues, avec un consentement réputé acquis par l'usage. Le délai de près de trois mois entre l'entrée en vigueur et le courriel n'aide pas à la confiance, d'autant que la liste des données utilisées reste vague.",
+      "D'ici un à trois ans, des autorités européennes pourraient être amenées à trancher la validité de ces formulations ; c'est une hypothèse, pas une information annoncée."
+     ],
+     "verdict": "Un flou volontaire ou non : tant que Sony ne précise ni données ni fonctions, la prudence est de mise."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "La politique mondiale de Sony (version 10, 08.2026) prévoit l'usage des données personnelles pour entraîner des modèles d'IA, sans option de refus dédiée. Les détails viennent de Notebookcheck (27 décembre 2026) ; Sony n'a pas, à ce stade, précisé les données concernées."
+    }
+   ],
+   "cover": {
+    "url": "https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc5/PlayStations-Global-Privacy-Policy-Update-email-notifying-players-of-the-revised-terms.png",
+    "alt": "Courriel de Sony informant les joueurs de la nouvelle politique de confidentialité",
+    "credit": "notebookcheck.net"
+   }
+  },
+  {
+   "id": "programmation-sans-verrou-modele-mental-messages",
+   "category": "dev",
+   "icon": "🧠",
+   "title": "Programmation sans verrou : penser un processeur comme un réseau de machines qui s'échangent des messages",
+   "summary": "Un article de xorvoid propose de remplacer l'image d'une mémoire partagée unique par celle d'un réseau de nœuds. Ce modèle mental explique les lectures périmées, les écritures différées et le rôle des barrières mémoire.",
+   "tags": [
+    "concurrence",
+    "lock-free",
+    "mémoire",
+    "processeur",
+    "C++"
+   ],
+   "importance": 3,
+   "readingMinutes": 5,
+   "publishedAt": "2026-12-30T03:06:15+00:00",
+   "sourceDate": "2026-12-29",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(265,65%,38%)\"/><stop offset=\"1\" stop-color=\"hsl(305,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><rect x=\"245\" y=\"105\" width=\"150\" height=\"150\" rx=\"16\" fill=\"#fff\"/><rect x=\"285\" y=\"145\" width=\"70\" height=\"70\" rx=\"8\" fill=\"hsl(265,60%,34%)\"/><g stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><path d=\"M270 85v20M320 85v20M370 85v20M270 255v20M320 255v20M370 255v20M225 135h20M225 180h20M225 225h20M395 135h20M395 180h20M395 225h20\"/></g></svg>"
+   },
+   "sources": [
+    {
+     "title": "Lockfree Programming: A Mental Model",
+     "url": "https://xorvoid.com/lockfree_programming_a_mental_model.html",
+     "publisher": "xorvoid.com"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Écrire du code concurrent sans verrou reste réputé difficile, en grande partie parce que l'on se représente mal ce que fait réellement le processeur. Un article publié sur xorvoid.com, très commenté sur Hacker News le 29 décembre 2026, propose une image différente : ne plus voir la machine comme une grande mémoire partagée, mais comme un petit supercalculateur dont les nœuds communiquent par messages."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Le mensonge de la « machine unique »"
+    },
+    {
+     "type": "paragraph",
+     "text": "L'auteur rappelle qu'une puce moderne compte de nombreux cœurs : il cite un AMD Ryzen à 64 cœurs, qui passe à 128 cœurs en double socket et à 256 fils d'exécution avec le SMT. Ces cœurs sont reliés par un maillage de caches et d'interconnexions, loin de l'idée d'un bloc homogène. Il propose donc une table de correspondance entre un petit cluster et un processeur."
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Cluster",
+      "Processeur"
+     ],
+     "rows": [
+      [
+       "Processeur d'un nœud",
+       "Cœur du processeur"
+      ],
+      [
+       "Mémoire d'un nœud",
+       "Cache"
+      ],
+      [
+       "Réseau d'interconnexion",
+       "Maillage sur puce, QPI, Infinity Fabric"
+      ],
+      [
+       "Trame d'un paquet",
+       "Ligne de cache"
+      ],
+      [
+       "Envoi d'un message",
+       "Écriture `*pointeur = valeur`"
+      ],
+      [
+       "Réception d'un message",
+       "Lecture `valeur = *pointeur`"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Dans cette lecture, chaque accès à de la mémoire partagée est un envoi ou une réception de message ; le coût de ces échanges explique pourquoi le moment, le lieu et la manière d'accéder à un état partagé comptent autant."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Trois comportements qui cessent d'étonner"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Les lectures sont souvent périmées** : deux lectures successives d'un même pointeur partagé peuvent donner des valeurs différentes, et une valeur lue peut déjà être dépassée.",
+      "**Les écritures mettent du temps à se propager** : deux fils qui écrivent chacun une variable puis lisent l'autre peuvent tous deux lire 0.",
+      "**Les messages peuvent arriver dans le désordre** : un drapeau peut être vu à 1 alors que la donnée écrite avant lui n'est pas encore visible."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Rendre tout synchrone équivaudrait à poser un verrou global et à gaspiller les cœurs supplémentaires : l'asynchronie fait partie de la conception."
+    },
+    {
+     "type": "heading",
+     "level": 2,
+     "text": "Les barrières : retrouver la causalité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Pour retrouver un ordre, l'auteur introduit deux « barrières » imaginaires qui correspondent à des sémantiques matérielles réelles : l'envoi avec barrière équivaut à `STORE_RELEASE`, la réception avec barrière à `LOAD_ACQUIRE`. L'acquisition interdit à une lecture antérieure de passer après une lecture ou une écriture ultérieure ; la libération interdit à une opération antérieure de passer après une écriture ultérieure. Ces asymétries sont voulues : les processeurs gagnent à lire tôt pour masquer la latence."
+    },
+    {
+     "type": "paragraph",
+     "text": "Même avec ces deux barrières, le cas des deux fils qui écrivent puis lisent peut encore donner deux zéros, car une lecture peut remonter au-dessus d'une libération. Il faut alors une barrière complète, `MEM_FENCE`, qui interdit tous les réordonnancements : `seq_cst` en C++, `__sync_synchronize()` en GCC, `mfence` sur x86-64, `dmb` sur ARM."
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 250\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"250\" rx=\"16\" fill=\"#f4f6fb\"/><text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2340\">Deux fils, deux messages : pourquoi lire 0 est possible</text><rect x=\"20\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(265,60%,92%)\" stroke=\"hsl(265,50%,45%)\" stroke-width=\"2\"/><text x=\"84\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Fil A</text><text x=\"84\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">écrit x, puis lit y</text><path d=\"M153 137h20m-7-7l7 7-7 7\" stroke=\"hsl(265,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"177\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(265,60%,92%)\" stroke=\"hsl(265,50%,45%)\" stroke-width=\"2\"/><text x=\"242\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Fil B</text><text x=\"242\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">écrit y, puis lit x</text><path d=\"M310 137h20m-7-7l7 7-7 7\" stroke=\"hsl(265,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"334\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(265,60%,92%)\" stroke=\"hsl(265,50%,45%)\" stroke-width=\"2\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Sans barrière</text><text x=\"398\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">chaque lecture peut</text><text x=\"398\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">précéder l&#x27;écriture</text><text x=\"398\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">de l&#x27;autre</text><path d=\"M467 137h20m-7-7l7 7-7 7\" stroke=\"hsl(265,50%,35%)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"491\" y=\"62\" width=\"129\" height=\"150\" rx=\"12\" fill=\"hsl(265,60%,92%)\" stroke=\"hsl(265,50%,45%)\" stroke-width=\"2\"/><text x=\"556\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1c2340\">Avec MEM_FENCE</text><text x=\"556\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">l&#x27;ordre est imposé</text><text x=\"556\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">: au moins un fil</text><text x=\"556\" y=\"154\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2b3350\">voit 1</text></svg>",
+     "alt": "Schéma en quatre étapes montrant deux fils qui écrivent puis lisent, et l'effet d'une barrière mémoire complète.",
+     "caption": "L'exemple des deux variables, d'après l'article de xorvoid."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "📨",
+       "title": "File de messages entre fils",
+       "text": "Un développeur qui écrit une file sans verrou raisonne en messages : la donnée doit être publiée avant le drapeau, avec une libération et une acquisition."
+      },
+      {
+       "icon": "🧪",
+       "title": "Revue de code concurrent",
+       "text": "Une équipe relit un algorithme en se demandant, pour chaque lecture, quelle valeur périmée elle peut renvoyer."
+      },
+      {
+       "icon": "🎓",
+       "title": "Enseignement",
+       "text": "Un enseignant utilise l'analogie du réseau pour expliquer les modèles mémoire à des étudiants."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Aujourd'hui",
+       "text": "Un premier article pose le modèle mental."
+      },
+      {
+       "label": "À venir",
+       "text": "L'auteur annonce une suite avec des règles pratiques pour la programmation sans verrou ; aucune date n'est donnée."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "L'analogie a le mérite de remplacer un vocabulaire abstrait par une intuition : tout le monde comprend qu'un message peut arriver en retard ou dans le désordre. Sa limite est qu'elle ne remplace pas l'étude du modèle mémoire précis d'un langage, car les garanties de C++ ou de Rust ne se déduisent pas toutes d'une image.",
+      "Avec la montée du nombre de cœurs, ce genre de modèle simplifié devrait devenir plus utile en formation, mais c'est une projection de notre part."
+     ],
+     "verdict": "Une bonne porte d'entrée, à compléter par la lecture des modèles mémoire officiels."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Voir la mémoire partagée comme un échange de messages aide à comprendre lectures périmées, écritures différées et réordonnancements. Les barrières `acquire` et `release` en limitent certains, pas tous : un cas exige encore une barrière complète. Source : xorvoid.com, article du 29 décembre 2026."
+    }
+   ]
+  }
+ ]
+}
