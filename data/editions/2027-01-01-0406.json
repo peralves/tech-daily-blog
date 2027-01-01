@@ -1,0 +1,800 @@
+{
+ "schemaVersion": "1.0",
+ "date": "2027-01-01",
+ "generatedAt": "2027-01-01T04:06:31+01:00",
+ "title": "Tech : OpenSSH 10.7, intrusion chez ZeroTier, faille GitHub Actions et Grok 5",
+ "summary": "Cybersécurité, DevOps et IA pour ce début d'année 2027 : une version d'OpenSSH aux correctifs record, une intrusion chez ZeroTier, une faille corrigée dans GitHub Actions, huit failles exploitées au catalogue de la CISA et deux modèles d'IA géants.",
+ "highlights": [
+  "OpenSSH 10.7 corrige de nombreuses failles et prépare la fin de Diffie-Hellman à corps fini.",
+  "ZeroTier recommande de recréer les réseaux après une intrusion du 18 au 22 décembre 2026.",
+  "GitHub a corrigé dans l'urgence une faille du plan de contrôle d'Actions, sans action demandée aux clients.",
+  "La CISA ajoute huit failles exploitées de Trellix HX, VMware vCenter et PaperCut.",
+  "Grok 5 et River-1-Base sont annoncés le 31 décembre 2026, avec des performances déclarées par leurs éditeurs."
+ ],
+ "meta": {
+  "generator": "claude-scheduled-task"
+ },
+ "posts": [
+  {
+   "id": "openssh-10-7-correctifs-securite-post-quantique",
+   "category": "cybersecurite",
+   "icon": "🔑",
+   "title": "OpenSSH 10.7 : une version aux correctifs de sécurité record, qui prépare la sortie des algorithmes classiques",
+   "summary": "Publiée le 28 décembre 2026, la version 10.7 d'OpenSSH corrige de nombreuses failles, dont un use-after-free exploitable à distance côté client, et change plusieurs réglages par défaut. Le projet annonce aussi la fin prochaine de Diffie-Hellman à corps fini et de certaines courbes elliptiques faibles.",
+   "tags": [
+    "OpenSSH",
+    "SSH",
+    "post-quantique",
+    "correctifs",
+    "chiffrement"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-28",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"250\" cy=\"180\" r=\"62\" fill=\"none\" stroke=\"#fff\" stroke-width=\"14\"/><circle cx=\"250\" cy=\"180\" r=\"18\" fill=\"#fff\"/><path d=\"M312 180H470M420 180v44M450 180v30\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M90 300h460\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"6\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Notes de version d'OpenSSH",
+     "url": "https://www.openssh.org/releasenotes.html",
+     "publisher": "OpenSSH"
+    },
+    {
+     "title": "ThreatsDay : FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories",
+     "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**OpenSSH**, l'implémentation de SSH installée sur la quasi-totalité des serveurs Linux et des équipements réseau, a publié le 28 décembre 2026 sa version **10.7**. Selon le projet, plus de modifications ont été validées en deux mois et demi, entre les versions 10.6 et 10.7, que pendant toute l'année 2025. Les rapports de la communauté et les analyses automatisées de code, notamment l'outil d'analyse open source d'Anthropic, expliquent une large part de cette activité. Pour les administrateurs, le message est simple : cette mise à jour mérite d'être planifiée rapidement, mais elle modifie aussi des comportements par défaut qu'il faut tester avant de déployer."
+    },
+    {
+     "type": "heading",
+     "text": "Les correctifs de sécurité"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les notes de version détaillent une longue liste de corrections. Les plus marquantes touchent à la fois le client, le serveur et les outils annexes."
+    },
+    {
+     "type": "list",
+     "items": [
+      "**Client ssh** : un use-after-free exploitable à distance a été corrigé dans le multiplexage de sessions en mode `-O proxy` (non activé par défaut). Le scénario suppose la connexion à un serveur hostile, mais déjà jugé de confiance par l'utilisateur.",
+      "**sshd et Kerberos** : l'autorisation du compte et la préparation du cache d'identifiants utilisent désormais le principal renvoyé par le KDC, ce qui empêche une substitution de ticket par un attaquant placé sur le trajet. Avec MIT Kerberos, la vérification du KDC au moyen du fichier keytab de l'hôte devient obligatoire, ce qui évite l'usurpation de connexion.",
+      "**Signatures RSA/SHA-1** : un chemin permettait à un client de s'authentifier avec RSA/SHA-1 alors que `PubkeyAcceptedAlgorithms` l'interdisait. Il est fermé.",
+      "**DNS et known_hosts** : l'intégration de la bibliothèque LDNS passe en mode expérimental, car une mauvaise configuration permettait de falsifier la confiance accordée par `VerifyHostKeyDNS`. Plusieurs contournements de `@revoked` et de `CheckHostIP` sont également corrigés.",
+      "**Comptes verrouillés** : sshd considère maintenant comme verrouillés les comptes dont le mot de passe porte le préfixe de verrouillage défini dans `/etc/passwd`.",
+      "**Injection de caractères de contrôle** : les retours à la ligne dans les journaux sont encodés et les caractères de contrôle bidirectionnels sont neutralisés."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le projet précise aussi avoir durci de nombreux points de ssh-agent, de sftp et scp (chemins, droits, motifs génériques), de ssh-keygen et de l'assistant PKCS#11. Ces détails ne figurent pas tous dans une liste de numéros CVE : les notes renvoient à des identifiants internes de la forme ANT-2026-…, et le nombre exact de vulnérabilités n'est pas précisé."
+    },
+    {
+     "type": "heading",
+     "text": "Des réglages par défaut qui changent"
+    },
+    {
+     "type": "paragraph",
+     "text": "Au-delà des failles, la version 10.7 est la première réponse d'OpenSSH aux inquiétudes sur la cryptographie classique, en particulier les groupes de Diffie-Hellman à corps fini et les courbes elliptiques sur corps premier de 256 bits. L'objectif affiché est triple : passer plus vite au post-quantique, proposer des algorithmes classiques à marge de sécurité plus large là où le post-quantique n'est pas encore praticable, et retirer plus tôt les algorithmes faibles."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Clé générée par défaut",
+       "value": "ECDSA NIST P-384, à la place d'Ed25519 (ssh-keygen)"
+      },
+      {
+       "label": "Nouvelle signature",
+       "value": "ML-DSA-87 combinée à ECDSA P-384 (ssh-mldsa87-p384)"
+      },
+      {
+       "label": "Échange de clés préféré",
+       "value": "ecdh-sha2-nistp384 et ecdh-sha2-nistp521 avant curve25519"
+      },
+      {
+       "label": "Compression",
+       "value": "retrait progressif, d'abord désactivée par défaut côté serveur"
+      },
+      {
+       "label": "Prochaine version",
+       "value": "Diffie-Hellman à corps fini désactivé par défaut côté client"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Certains changements risquent de casser des usages existants : le calcul des jetons `%C` et `%j` de `ControlPath` est modifié (les sockets de multiplexage créés par d'anciennes versions ne correspondront plus), les noms d'hôte et d'utilisateur passés en ligne de commande n'acceptent plus les métacaractères de type `*` ou `?`, et le serveur sftp sous Linux refuse par défaut l'accès à procfs. Un agent ssh transféré ne peut plus ajouter de clés FIDO ni retirer des fournisseurs PKCS#11 sans option explicite."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Un administrateur de parc Linux",
+       "text": "Il déploie 10.7 sur un groupe pilote, vérifie ses scripts qui utilisent `ControlPath` ou `ProxyJump`, puis généralise la mise à jour une fois les connexions automatisées validées."
+      },
+      {
+       "icon": "🏢",
+       "title": "Une équipe sécurité soumise à un inventaire cryptographique",
+       "text": "Elle utilise la nouvelle sortie JSON de `ssh-keyscan` pour alimenter sa nomenclature cryptographique (CBOM) et repérer les serveurs encore proposés en Diffie-Hellman à corps fini."
+      },
+      {
+       "icon": "🔐",
+       "title": "Un développeur qui signe ses commits avec SSH",
+       "text": "Il teste les nouvelles commandes `ssh-keygen -Y rawsign` et `rawverify`, ainsi que les options FIDO des fichiers `allowed_signers`, avant de décider de changer de type de clé."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "6 octobre 2026",
+       "text": "OpenSSH 10.6 : désactivation du codeur LZ77 pour limiter une attaque par canal auxiliaire sur la compression, début de la dépréciation de `scp -R`."
+      },
+      {
+       "label": "5 novembre 2026",
+       "text": "Version portable 10.6p2 : correction d'un contournement d'authentification par mot de passe sur certains systèmes Linux avec musl et PAM désactivé."
+      },
+      {
+       "label": "28 décembre 2026",
+       "text": "OpenSSH 10.7 (annoncée 10.7p2 pour la version portable, tarball identique à 10.7p1)."
+      },
+      {
+       "label": "Prochaine version",
+       "text": "Désactivation par défaut de Diffie-Hellman à corps fini côté client et des ECDH sur courbes de moins de 384 bits côté serveur, selon les avis de dépréciation."
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 180\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"180\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2430\">Trajectoire cryptographique d'OpenSSH</text><rect x=\"32\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"118\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Avant 10.7</text><text x=\"118\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">Ed25519 par défaut</text><rect x=\"235\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"320\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">10.7</text><text x=\"320\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">ECDSA P-384 et ML-DSA</text><rect x=\"438\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"522\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Version suivante</text><text x=\"522\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">DH à corps fini coupé</text><path d=\"M206 95H229\" stroke=\"#3b6fb6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M229 89l8 6-8 6z\" fill=\"#3b6fb6\"/><path d=\"M409 95H432\" stroke=\"#3b6fb6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M432 89l8 6-8 6z\" fill=\"#3b6fb6\"/></svg>",
+     "alt": "Trois étapes : réglages avant la version 10.7, réglages de la 10.7, puis désactivation annoncée de Diffie-Hellman à corps fini.",
+     "caption": "Les changements de cryptographie par défaut, d'après les notes de version d'OpenSSH."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le volume de correctifs illustre un phénomène déjà visible ailleurs : les outils d'analyse assistés par IA trouvent beaucoup de défauts anciens dans du code très audité. C'est une bonne nouvelle pour la sécurité, à condition que les mainteneurs disposent du temps nécessaire pour traiter les rapports, ce qu'OpenSSH semble avoir réussi ici. La contrepartie est un rythme de mises à jour plus soutenu, que les équipes d'exploitation devront absorber.",
+      "À un ou trois ans, le passage à des clés et signatures hybrides post-quantiques devrait se généraliser dans SSH, poussé par les échéances des agences de sécurité. Ce choix d'abandonner Ed25519 par défaut pour P-384 reste cependant discutable : il s'explique par la volonté d'augmenter les marges face à un futur ordinateur quantique, mais il ne s'agit que d'une étape intermédiaire."
+     ],
+     "verdict": "Une mise à jour à planifier vite, mais à tester : les correctifs sont nombreux et certains réglages par défaut changent."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "OpenSSH 10.7 (28 décembre 2026) corrige de nombreuses failles, dont un use-after-free côté client, et modifie plusieurs valeurs par défaut ; testez les scripts qui utilisent le multiplexage, ProxyJump ou sftp avant le déploiement général."
+    }
+   ],
+   "publishedAt": "2027-01-01T04:06:31+01:00"
+  },
+  {
+   "id": "zerotier-intrusion-legacy-central-recreer-reseaux",
+   "category": "cybersecurite",
+   "icon": "🕸️",
+   "title": "ZeroTier : une intrusion liée à une faille zero-day présumée pousse à recréer ses réseaux",
+   "summary": "ZeroTier a révélé que des attaquants ont pénétré son réseau interne et ses bases de données du 18 au 22 décembre 2026, via une faille présumée de sa plateforme Legacy Central. L'éditeur ne peut pas exclure l'accès à des clés de contrôleur et recommande de recréer les réseaux.",
+   "tags": [
+    "ZeroTier",
+    "intrusion",
+    "zero-day",
+    "réseau privé virtuel",
+    "fuite de données"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-31",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><circle cx=\"320\" cy=\"180\" r=\"28\" fill=\"#fff\"/><g stroke=\"#fff\" stroke-width=\"7\"><path d=\"M320 180L180 100M320 180L460 100M320 180L170 260M320 180L470 260\"/></g><g fill=\"#fff\"><circle cx=\"180\" cy=\"100\" r=\"18\"/><circle cx=\"460\" cy=\"100\" r=\"18\"/><circle cx=\"170\" cy=\"260\" r=\"18\"/></g><circle cx=\"470\" cy=\"260\" r=\"18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"8 8\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiKwIBLoVFPJQfW-Txeu4HEKZ0ieC2oBKZ0VlVUgDAtxZPtKfxiKN8KKqzTnp4snEHaKuxqkRpGvI7LupC99XHoTUagF8y0UaRpwwkqPccxIxEukWY4jWYjX9Gfde6gnIftp6kzVhmkqV8Vr3mqxj53sxUr_xtsVZWohBVyfva0gpbMfVzZgGUR9YelNEWZ/s1700-nu-rw-lo-l85-e365/zero.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur l'intrusion chez ZeroTier",
+    "credit": "blogger.googleusercontent.com"
+   },
+   "sources": [
+    {
+     "title": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks",
+     "url": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**ZeroTier**, un service qui permet de relier des machines dispersées dans un réseau virtuel privé, a reconnu le 31 décembre 2026 avoir subi une intrusion. Les attaquants ont eu accès à son réseau interne, à des bases de données et à des données de facturation limitées entre le **18 et le 22 décembre 2026**, en exploitant ce que l'entreprise présente comme une faille zero-day présumée de sa plateforme **Legacy Central**. La faille elle-même et le nombre d'utilisateurs concernés n'ont pas été détaillés."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que l'entreprise a confirmé"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après la divulgation relayée par The Hacker News, l'éditeur a effectué plusieurs actions correctives : rotation de tous les identifiants et clés de sécurité, correction de la vulnérabilité, déploiement de nouveaux serveurs et renforcement de la surveillance. Il contacte directement les clients dont les données ont pu être touchées. Le point le plus sensible concerne les **clés de contrôleur** hébergées par ZeroTier : avec elles, un attaquant pourrait modifier la configuration d'un réseau, par exemple en y ajoutant un appareil non autorisé. L'entreprise écrit ne pas pouvoir confirmer si ces clés ont été consultées et n'avoir aucune preuve que ce soit le cas."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Période d'accès",
+       "value": "du 18 au 22 décembre 2026"
+      },
+      {
+       "label": "Point d'entrée",
+       "value": "faille présumée de type zero-day dans Legacy Central"
+      },
+      {
+       "label": "Données exposées",
+       "value": "réseau interne, bases de données, données de facturation limitées"
+      },
+      {
+       "label": "Risque principal",
+       "value": "accès possible aux clés de contrôleur hébergées"
+      },
+      {
+       "label": "Non concernés",
+       "value": "racines hébergées, contrôleurs auto-hébergés, logiciel ZeroTier One, protocole, ZeroTier Quantum, trafic chiffré"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Ce que recommande ZeroTier"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Recréer les réseaux ZeroTier et y migrer tous les appareils.",
+      "Réinitialiser l'authentification multifacteur puis se réinscrire.",
+      "Surveiller les comptes pour détecter toute activité inattendue.",
+      "Auditer les appareils, les administrateurs et les paramètres réseau non reconnus."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Cette consigne est lourde : recréer un réseau oblige à réinscrire chaque machine, à reconfigurer les routes et les règles de pare-feu, et à mettre à jour les scripts d'automatisation. Elle traduit la prudence de l'éditeur face à un risque qu'il ne peut ni confirmer ni écarter. Le fait que les contrôleurs auto-hébergés et le protocole ne soient pas concernés limite toutefois la portée de l'incident aux utilisateurs de la plateforme hébergée."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🏠",
+       "title": "Un particulier qui accède à son NAS à distance",
+       "text": "Il crée un nouveau réseau, y réinscrit son NAS et son ordinateur, supprime l'ancien réseau et vérifie la liste des appareils autorisés."
+      },
+      {
+       "icon": "🏢",
+       "title": "Une PME avec plusieurs sites reliés par ZeroTier",
+       "text": "Elle planifie une intervention hors heures ouvrées, recrée le réseau, met à jour les règles de routage, puis contrôle que chaque poste figure bien dans la nouvelle liste."
+      },
+      {
+       "icon": "🧑‍💻",
+       "title": "Un prestataire informatique qui gère les réseaux de ses clients",
+       "text": "Il dresse l'inventaire des clients concernés, les prévient par écrit et consigne la date de migration de chaque réseau."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "18 au 22 décembre 2026",
+       "text": "Période pendant laquelle les attaquants ont eu accès aux systèmes, selon ZeroTier."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Divulgation publique et recommandation de recréer les réseaux."
+      },
+      {
+       "label": "À venir",
+       "text": "Les détails de la faille et le nombre de clients concernés n'ont pas été communiqués."
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 180\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"180\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1b2430\">Le chemin possible de l'intrusion, selon la divulgation</text><rect x=\"32\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"118\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Legacy Central</text><text x=\"118\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">faille présumée</text><rect x=\"235\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"320\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Réseau interne</text><text x=\"320\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">bases et facturation</text><rect x=\"438\" y=\"60\" width=\"170\" height=\"70\" rx=\"12\" fill=\"#ffffff\" stroke=\"#3b6fb6\" stroke-width=\"2\"/><text x=\"522\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1b2430\">Clés de contrôleur</text><text x=\"522\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#3a4656\">accès non exclu</text><path d=\"M206 95H229\" stroke=\"#3b6fb6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M229 89l8 6-8 6z\" fill=\"#3b6fb6\"/><path d=\"M409 95H432\" stroke=\"#3b6fb6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M432 89l8 6-8 6z\" fill=\"#3b6fb6\"/></svg>",
+     "alt": "Trois étapes : la faille de Legacy Central, l'accès au réseau interne et aux bases, puis le risque sur les clés de contrôleur.",
+     "caption": "Schéma simplifié à partir de la divulgation de ZeroTier ; seul l'accès au réseau interne est confirmé, l'accès aux clés n'est pas exclu."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La transparence de ZeroTier sur ce qu'elle ne sait pas est un bon point : dire « nous ne pouvons pas confirmer » est plus utile qu'un démenti hâtif. Mais l'absence de description de la faille et du nombre de victimes laisse les utilisateurs décider à l'aveugle ; la recommandation de tout recréer pèse surtout sur les petites structures sans équipe dédiée.",
+      "À un ou deux ans, cet épisode devrait renforcer l'intérêt pour les contrôleurs auto-hébergés et pour une gestion des clés séparée de l'hébergeur. Cette lecture reste une opinion : rien n'indique à ce stade que l'incident remette en cause le protocole lui-même."
+     ],
+     "verdict": "Un incident circonscrit à la plateforme hébergée, mais dont l'ampleur réelle reste à établir."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "ZeroTier a subi une intrusion du 18 au 22 décembre 2026 ; l'accès aux clés de contrôleur n'est ni confirmé ni exclu, et l'éditeur recommande de recréer les réseaux et de réinitialiser l'authentification multifacteur."
+    }
+   ],
+   "publishedAt": "2027-01-01T04:06:31+01:00"
+  },
+  {
+   "id": "github-actions-faille-plan-de-controle-correctif-urgent",
+   "category": "devops",
+   "icon": "🏭",
+   "title": "GitHub Actions : un correctif d'urgence sur une faille qui pouvait compromettre des workflows CI/CD",
+   "summary": "Le 30 décembre 2026, GitHub a contenu et corrigé dans l'urgence un problème de sécurité du plan de contrôle d'Actions, au prix d'une disponibilité réduite. Aucune action n'est demandée aux utilisateurs et un rapport détaillé est promis.",
+   "tags": [
+    "GitHub Actions",
+    "CI/CD",
+    "sécurité",
+    "chaîne d'approvisionnement",
+    "DevOps"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-31",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(160,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(200,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"><circle cx=\"200\" cy=\"180\" r=\"34\"/><circle cx=\"440\" cy=\"180\" r=\"34\"/><path d=\"M234 180H406\"/><path d=\"M320 120v120\"/></g><path d=\"M300 280l20 30 20-30z\" fill=\"#fff\"/><circle cx=\"320\" cy=\"180\" r=\"16\" fill=\"#fff\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhR84uk7_7F9BI0Fzr16wLLGmmOUPgYYXLMRaYYb6ECnOxQtLhmvx37-61pcXj-ZsWiEgD4OrvNCDgKtVOeiyGujk1ixvq0645vU-CyRGaYb0i3La3EHpPh-VNp2FhEH6S21utGDlcxI0-Ct3rmwC7xOpFj25A_TphjTvvmD1zMi1aZwRkkhQ4E6cpsn9dG/s1600/github-actions-flaw.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur la faille de GitHub Actions",
+    "credit": "blogger.googleusercontent.com"
+   },
+   "sources": [
+    {
+     "title": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions",
+     "url": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "**GitHub Actions**, le service d'automatisation de la plateforme GitHub, a connu fin décembre 2026 une dégradation de disponibilité liée à un problème de sécurité. Le directeur technique de GitHub, Vladimir Fedorov, a indiqué que l'entreprise avait eu connaissance d'un problème potentiel dans la nuit du 29 au 30 décembre et pris des mesures immédiates de confinement. Selon lui, la faille pouvait permettre à un attaquant de compromettre certains workflows Actions. GitHub a choisi de corriger vite, même si cela perturbait le service."
+    },
+    {
+     "type": "heading",
+     "text": "Ce que GitHub a dit, et ce qu'il n'a pas dit"
+    },
+    {
+     "type": "paragraph",
+     "text": "D'après la communication rapportée par The Hacker News, le défaut se situait dans le **plan de contrôle** d'Actions, c'est-à-dire la partie qui orchestre le lancement des exécutions, et non dans les workflows des utilisateurs. GitHub affirme qu'aucune action n'est requise de la part des clients. Le service fonctionne normalement et le déploiement du correctif est terminé. L'entreprise promet un rapport détaillé à une date non précisée, avec une éventuelle mise à jour partielle si le rapport tarde."
+    },
+    {
+     "type": "paragraph",
+     "text": "La page d'état de GitHub a signalé le 30 décembre deux incidents liés, aujourd'hui clos : des retards au démarrage des exécutions sur les runners auto-hébergés, de grande taille et standard, et des retards dans la mise à jour des groupes de runners. Rien ne permet d'affirmer, à ce stade, que des workflows ont réellement été compromis."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Découverte",
+       "value": "nuit du 29 au 30 décembre 2026, selon le directeur technique"
+      },
+      {
+       "label": "Zone touchée",
+       "value": "plan de contrôle de GitHub Actions"
+      },
+      {
+       "label": "Effet visible",
+       "value": "retards de démarrage des exécutions et des groupes de runners"
+      },
+      {
+       "label": "Action demandée aux clients",
+       "value": "aucune, selon GitHub"
+      },
+      {
+       "label": "Inconnues",
+       "value": "nature de la faille, exploitation réelle, nombre de clients, date du rapport"
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "Pourquoi ce type de faille inquiète"
+    },
+    {
+     "type": "paragraph",
+     "text": "Les workflows d'intégration et de déploiement continus disposent souvent de droits élevés : ils lisent le code, accèdent à des secrets (clés d'API, jetons de cloud) et publient en production. Une faille qui permet de détourner leur exécution vise donc la chaîne d'approvisionnement logicielle. Les précédents d'attaques par les dépôts et les actions tierces l'ont montré : un seul maillon faible dans la chaîne peut toucher de nombreux projets."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Vérifier dans les journaux d'audit et l'historique d'exécution les comportements inhabituels autour du 30 décembre 2026.",
+      "Envisager la rotation des secrets utilisés en CI si un doute subsiste, même si GitHub ne l'exige pas.",
+      "Appliquer le principe du moindre privilège aux jetons `GITHUB_TOKEN` et limiter les droits des workflows."
+     ]
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🛠️",
+       "title": "Une équipe qui déploie en production depuis Actions",
+       "text": "Elle consulte l'historique des exécutions du 29 au 31 décembre, repère les exécutions inattendues et décide de renouveler les secrets de déploiement par précaution."
+      },
+      {
+       "icon": "🔒",
+       "title": "Un responsable sécurité d'une entreprise",
+       "text": "Il ouvre un ticket de suivi, surveille la page d'état et prévoit de lire le rapport de GitHub dès sa publication pour en tirer des règles de détection."
+      },
+      {
+       "icon": "📦",
+       "title": "Un mainteneur de projet open source",
+       "text": "Il vérifie les permissions de ses workflows, passe les jetons en lecture seule par défaut et épingle les actions tierces sur un identifiant de commit précis."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "29 au 30 décembre 2026",
+       "text": "GitHub est informé d'un problème potentiel et déclenche le confinement."
+      },
+      {
+       "label": "30 décembre 2026",
+       "text": "Deux incidents de disponibilité sont ouverts puis résolus sur la page d'état."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Annonce publique du correctif et promesse d'un rapport détaillé."
+      },
+      {
+       "label": "À venir",
+       "text": "Rapport d'incident, sans date connue."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le choix de GitHub de corriger d'abord et d'expliquer ensuite est défendable : une faille dans un plan de contrôle partagé par des millions de dépôts justifie une interruption. Mais le manque de détails laisse les équipes sécurité sans moyen de vérifier si elles ont été visées, et c'est là que le rapport promis sera attendu.",
+      "À un ou deux ans, les plateformes de CI devraient publier plus tôt des indicateurs de compromission et proposer des journaux d'audit plus fins. Cette évolution reste une projection, pas une annonce de GitHub."
+     ],
+     "verdict": "Une réaction rapide, mais une transparence qui reste à démontrer avec le rapport annoncé."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Le 30 décembre 2026, GitHub a corrigé dans l'urgence une faille du plan de contrôle d'Actions ; aucune action n'est demandée, mais la nature de la faille et son éventuelle exploitation restent inconnues."
+    }
+   ],
+   "publishedAt": "2027-01-01T04:06:31+01:00"
+  },
+  {
+   "id": "cisa-kev-trellix-hx-vcenter-papercut-echeances-janvier",
+   "category": "cybersecurite",
+   "icon": "🚨",
+   "title": "CISA : huit failles exploitées activement dans Trellix HX, VMware vCenter et PaperCut, corrections à appliquer en janvier",
+   "summary": "Le 31 décembre 2026, la CISA a ajouté huit vulnérabilités à son catalogue des failles exploitées, dont une note 10,0 dans Trellix HX Console. Les agences fédérales américaines doivent corriger six d'entre elles avant le 2 janvier 2027.",
+   "tags": [
+    "CISA",
+    "KEV",
+    "Trellix",
+    "VMware vCenter",
+    "PaperCut"
+   ],
+   "importance": 4,
+   "readingMinutes": 5,
+   "sourceDate": "2026-12-31",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(175,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(215,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><path d=\"M320 70l120 45v85c0 70-50 100-120 125-70-25-120-55-120-125v-85z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linejoin=\"round\"/><path d=\"M320 140v80\" stroke=\"#fff\" stroke-width=\"16\" stroke-linecap=\"round\"/><circle cx=\"320\" cy=\"252\" r=\"10\" fill=\"#fff\"/></svg>"
+   },
+   "cover": {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgTq-onfBza4MAOVAg05MLtcZU5PkIxwRYlaIul8_TW487RJ5UqR_8aj8bQKoJ-qKRAtMYtcxJBEohflLpI9a3UcUcFZDxbNms5H-a-oalcsQzxZWEm30SRhlDS7h3VND1Lp7EjmxY1WPWmanbwkMc9nHOgPNuEmHByFfewqjx6tBEXD-f5pd85IpHgq7e4/s1600/vm-tre-paper.jpg",
+    "alt": "Illustration de l'article de The Hacker News sur les failles ajoutées au catalogue de la CISA",
+    "credit": "blogger.googleusercontent.com"
+   },
+   "sources": [
+    {
+     "title": "CISA Flags 8 Actively Exploited Flaws in Trellix HX, VMware vCenter, and PaperCut",
+     "url": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html",
+     "publisher": "The Hacker News"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "L'agence américaine de cybersécurité **CISA** a ajouté, le 31 décembre 2026, huit vulnérabilités à son catalogue des failles connues comme exploitées (KEV). Elles touchent trois produits d'entreprise très répandus : la console **Trellix HX**, **Broadcom VMware vCenter** et **PaperCut NG/MF**. Le catalogue sert de référence bien au-delà des États-Unis : une entrée signifie que l'exploitation est constatée, pas seulement théorique. En France, l'ANSSI et le CERT-FR relaient régulièrement ce type d'alerte aux administrateurs."
+    },
+    {
+     "type": "heading",
+     "text": "Les huit failles"
+    },
+    {
+     "type": "table",
+     "headers": [
+      "Identifiant",
+      "Produit",
+      "CVSS",
+      "Nature"
+     ],
+     "rows": [
+      [
+       "CVE-2026-13403",
+       "Trellix HX Console",
+       "10,0",
+       "SSRF sur un point de terminaison de génération de PDF, exécution de commandes sans authentification"
+      ],
+      [
+       "CVE-2026-107101",
+       "Trellix HX Console",
+       "9,2",
+       "Contournement d'authentification par falsification de l'en-tête Host"
+      ],
+      [
+       "CVE-2026-107105",
+       "Trellix HX Console",
+       "9,2",
+       "Contournement d'authentification, envoi de fichiers arbitraires"
+      ],
+      [
+       "CVE-2026-149566",
+       "VMware vCenter",
+       "7,2",
+       "Injection de commandes authentifiée (flux sendmail)"
+      ],
+      [
+       "CVE-2026-94182",
+       "PaperCut NG/MF",
+       "9,3",
+       "Authentification faible de Release Station, jeton valide obtenu sans identifiants"
+      ],
+      [
+       "CVE-2026-160619",
+       "PaperCut MF",
+       "9,2",
+       "Désérialisation de données non fiables, exécution de code"
+      ],
+      [
+       "CVE-2026-160616",
+       "PaperCut NG/MF",
+       "7,1",
+       "Contrôle d'accès insuffisant sur une API externe"
+      ],
+      [
+       "CVE-2026-160618",
+       "PaperCut MF",
+       "5,9",
+       "Contrôle externe d'un nom de fichier ou d'un chemin"
+      ]
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Les trois failles de Trellix peuvent être enchaînées. Selon l'éditeur, elles ont été exploitées comme zero-days contre un petit nombre de clients de HX en début de mois. Pour vCenter, le correctif date du 17 décembre 2026 et la faille exige un accès réseau et des droits d'administrateur. Pour PaperCut, le correctif principal est paru le 10 décembre 2026 ; l'éditeur parle d'attaques visant des serveurs accessibles depuis Internet, dans un contexte d'attaques assistées par IA, sans rapport public d'exploitation de la faille la plus grave au moment de la rédaction de la source."
+    },
+    {
+     "type": "heading",
+     "text": "Les échéances"
+    },
+    {
+     "type": "list",
+     "items": [
+      "**2 janvier 2027** : date limite pour les agences civiles fédérales américaines pour CVE-2026-107101, 107105, 13403, 149566, 94182 et 160619.",
+      "**13 janvier 2027** : date limite pour CVE-2026-160616 et CVE-2026-160618.",
+      "Ces dates ne s'imposent pas aux entreprises françaises, mais elles donnent un repère de priorité."
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "PaperCut publie des indicateurs de compromission : comptes d'administration inconnus ou récents, modules inattendus dans le répertoire `lib-ext`, et connexions sortantes du serveur d'application vers l'adresse 89.124.117[.]240. L'éditeur recommande de corriger vite, de limiter l'exposition à Internet et de restreindre l'accès interne aux utilisateurs et appareils de confiance."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "🖥️",
+       "title": "Un administrateur de parc de postes sous Trellix HX",
+       "text": "Il vérifie la version de sa console, applique le correctif de l'éditeur, isole la console du réseau public et examine les journaux des dernières semaines."
+      },
+      {
+       "icon": "🏛️",
+       "title": "Une collectivité qui gère ses impressions avec PaperCut",
+       "text": "Elle identifie ses serveurs, retire leur exposition directe à Internet, applique le correctif et recherche les comptes administrateurs récents."
+      },
+      {
+       "icon": "🏢",
+       "title": "Une société qui exploite VMware vCenter",
+       "text": "Elle contrôle que la mise à jour du 17 décembre est installée, revoit la liste des comptes d'administration et active l'alerte sur les changements de configuration de messagerie."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "Début décembre 2026",
+       "text": "Trellix signale l'exploitation de failles de HX contre quelques clients."
+      },
+      {
+       "label": "10 décembre 2026",
+       "text": "Correctif PaperCut pour la faille d'authentification de Release Station."
+      },
+      {
+       "label": "17 décembre 2026",
+       "text": "Correctif Broadcom pour vCenter."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Ajout des huit failles au catalogue KEV de la CISA."
+      },
+      {
+       "label": "2 et 13 janvier 2027",
+       "text": "Échéances fédérales américaines de correction."
+      }
+     ]
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "Le point commun de ces produits est leur position : des consoles d'administration et des serveurs d'impression ou de virtualisation, souvent accessibles depuis un réseau large et rarement mis à jour aussi vite que les postes de travail. Le message pratique est de réduire l'exposition avant même de corriger.",
+      "À un ou trois ans, les délais entre correctif et exploitation devraient continuer à se raccourcir, en partie grâce à l'automatisation des attaques. Cette tendance, évoquée par PaperCut, reste à confirmer par des chiffres, mais elle plaide pour des cycles de mise à jour en jours plutôt qu'en mois."
+     ],
+     "verdict": "Priorité aux équipements exposés : corriger, isoler, puis rechercher les traces d'exploitation."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Huit failles de Trellix HX, VMware vCenter et PaperCut sont exploitées ; les correctifs existent déjà, et l'exposition à Internet de ces consoles est le premier risque à réduire."
+    }
+   ],
+   "publishedAt": "2027-01-01T04:06:31+01:00"
+  },
+  {
+   "id": "grok-5-river-1-base-deux-modeles-31-decembre",
+   "category": "ia",
+   "icon": "🧠",
+   "title": "Grok 5 et River-1-Base : deux modèles géants annoncés le même jour, l'un fermé, l'autre ouvert",
+   "summary": "Le 31 décembre 2026, SpaceX Super Intelligence a lancé en bêta Grok 5, un modèle de 1,8 trillion de paramètres, tandis que la start-up River publiait River-1-Base, un modèle à poids ouverts de 2,66 trillions de paramètres. La plupart des résultats viennent des éditeurs eux-mêmes.",
+   "tags": [
+    "Grok 5",
+    "River-1-Base",
+    "modèles ouverts",
+    "SpaceX Super Intelligence",
+    "évaluation"
+   ],
+   "importance": 5,
+   "readingMinutes": 6,
+   "sourceDate": "2026-12-31",
+   "illustration": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"hsl(320,65%,42%)\"/><stop offset=\"1\" stop-color=\"hsl(0,70%,22%)\"/></linearGradient></defs><rect width=\"640\" height=\"360\" fill=\"url(#g)\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"><circle cx=\"210\" cy=\"180\" r=\"70\"/><circle cx=\"430\" cy=\"180\" r=\"70\"/></g><g fill=\"#fff\"><circle cx=\"210\" cy=\"180\" r=\"14\"/><circle cx=\"430\" cy=\"180\" r=\"14\"/><circle cx=\"320\" cy=\"110\" r=\"10\"/><circle cx=\"320\" cy=\"250\" r=\"10\"/></g><path d=\"M224 176L310 114M224 184L310 246M416 176L330 114M416 184L330 246\" stroke=\"#fff\" stroke-width=\"5\"/></svg>"
+   },
+   "sources": [
+    {
+     "title": "Grok 5",
+     "url": "https://spacexsi.com/news/grok-5",
+     "publisher": "SpaceX Super Intelligence"
+    },
+    {
+     "title": "Grok 5 and River-1-Base",
+     "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+     "publisher": "Simon Willison"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "text": "Deux modèles d'IA de très grande taille ont été annoncés le 31 décembre 2026. **Grok 5**, proposé en bêta par SpaceX Super Intelligence (l'ancien SpaceXSI), est un modèle fermé accessible sur demande. **River-1-Base**, publié par la jeune société River, est un modèle à poids ouverts : ses paramètres peuvent être téléchargés. Les chiffres qui circulent proviennent surtout des éditeurs ; une seule mesure indépendante, celle d'Artificial Analysis, est citée par les sources consultées."
+    },
+    {
+     "type": "heading",
+     "text": "Grok 5 : ce qu'annonce l'éditeur"
+    },
+    {
+     "type": "paragraph",
+     "text": "Selon l'annonce, Grok 5 est un transformeur « bouclé » de 1,8 trillion de paramètres, entraîné sur 100 trillions de jetons, sur 220 000 GPU NVIDIA pendant onze jours. C'est le premier modèle du laboratoire conçu sur sa nouvelle pile logicielle en C++. Il est servi par un moteur d'inférence maison écrit en CUDA, qui traiterait, d'après l'éditeur, cinq fois plus de jetons par GPU que Grok 4.7."
+    },
+    {
+     "type": "keyvalue",
+     "items": [
+      {
+       "label": "Indice Artificial Analysis v5.1.1",
+       "value": "Grok 5 bêta : 60 ; Claude Opus 5.6 : 65 ; GPT-6.3 Astra : 61 (chiffres de l'éditeur)"
+      },
+      {
+       "label": "Tarif API",
+       "value": "2 $ par million de jetons en entrée, 6 $ en sortie, 0,20 $ en cache ; moitié prix pendant la bêta"
+      },
+      {
+       "label": "Contexte long (1 M de jetons)",
+       "value": "triple du tarif standard après la bêta"
+      },
+      {
+       "label": "Accès",
+       "value": "bêta sur candidature ; entreprises via leur contact commercial"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "L'éditeur ne prétend pas être premier partout : GPT-6.3 Astra le devance légèrement sur CodeBench 4.1 et Claude Opus 5.6 nettement sur HLE-Diamond (75,9 % contre 60,2 %). Les coûts par tâche mis en avant, par exemple 4,27 $ contre 15,62 $ pour Opus 5.6 sur CodeBench 4.1, sont calculés par l'éditeur. Côté sécurité, il annonce des refus en hausse sur les demandes à risque biologique (90,6 % contre 79,7 % pour Grok 4.7) et une conformité nuisible quasi nulle sur les tests de jailbreak de longue durée. Une fiche technique complète est promise."
+    },
+    {
+     "type": "heading",
+     "text": "River-1-Base : un modèle ouvert très gros"
+    },
+    {
+     "type": "paragraph",
+     "text": "River est dirigée par Igor Babuschkin, cofondateur d'xAI. Son modèle compte 2,66 trillions de paramètres au total, dont 52,8 milliards actifs, et une fenêtre de contexte de 1 million de jetons. Les poids pèsent environ 5,32 To sur Hugging Face. D'après l'auteur du blog qui relate l'annonce, une équipe de quatre personnes l'a entraîné en 60 jours environ, pour 1,38 million d'heures de GPU, soit un ordre de grandeur de 6 à 7,5 millions de dollars. La licence impose que tout modèle dérivé porte le nom « River »."
+    },
+    {
+     "type": "usecases",
+     "title": "Exemples d'utilisation",
+     "items": [
+      {
+       "icon": "💻",
+       "title": "Une équipe de développement logiciel",
+       "text": "Elle demande l'accès à la bêta de Grok 5 et compare, sur ses propres dépôts, le coût et la qualité avec les modèles qu'elle utilise déjà, plutôt que de se fier aux tableaux de l'éditeur."
+      },
+      {
+       "icon": "🔬",
+       "title": "Un laboratoire de recherche",
+       "text": "Il télécharge River-1-Base pour étudier un modèle de très grande taille à poids ouverts, en sachant que la version « Base » n'est pas affinée pour le dialogue."
+      },
+      {
+       "icon": "🏢",
+       "title": "Un responsable achats dans une entreprise",
+       "text": "Il note le tarif annoncé, le doublement du prix prévu après la bêta pour le long contexte, et intègre ces variations dans son estimation budgétaire."
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "title": "D'où l'on vient, où l'on va",
+     "items": [
+      {
+       "label": "12 octobre 2026",
+       "text": "Les conditions d'utilisation consacrent le changement de nom de SpaceXSI en SpaceX Super Intelligence."
+      },
+      {
+       "label": "31 décembre 2026",
+       "text": "Annonce de Grok 5 en bêta et publication de River-1-Base."
+      },
+      {
+       "label": "À venir",
+       "text": "Fiche technique de Grok 5 et évaluations indépendantes de River-1-Base, notamment une version instruite."
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 182\" font-family=\"system-ui,sans-serif\"><rect width=\"640\" height=\"182\" rx=\"16\" fill=\"#eef2f7\"/><text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1b2430\">Indice Artificial Analysis v5.1.1 (chiffres de l'éditeur)</text><text x=\"20\" y=\"66\" font-size=\"13\" fill=\"#1b2430\">Claude Opus 5.6</text><rect x=\"210\" y=\"46\" width=\"380\" height=\"28\" rx=\"6\" fill=\"#3b6fb6\"/><text x=\"598\" y=\"65\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2430\">65</text><text x=\"20\" y=\"110\" font-size=\"13\" fill=\"#1b2430\">GPT-6.3 Astra</text><rect x=\"210\" y=\"90\" width=\"357\" height=\"28\" rx=\"6\" fill=\"#3b6fb6\"/><text x=\"575\" y=\"109\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2430\">61</text><text x=\"20\" y=\"154\" font-size=\"13\" fill=\"#1b2430\">Grok 5 (bêta)</text><rect x=\"210\" y=\"134\" width=\"351\" height=\"28\" rx=\"6\" fill=\"#3b6fb6\"/><text x=\"569\" y=\"153\" font-size=\"13\" font-weight=\"700\" fill=\"#1b2430\">60</text></svg>",
+     "alt": "Diagramme en barres de l'indice : Claude Opus 5.6 à 65, GPT-6.3 Astra à 61, Grok 5 bêta à 60.",
+     "caption": "Scores repris de l'annonce de Grok 5 ; ils n'ont pas été vérifiés indépendamment."
+    },
+    {
+     "type": "opinion",
+     "title": "Notre avis",
+     "paragraphs": [
+      "La séquence illustre une compétition à deux vitesses : des modèles fermés dont les performances sont présentées par leur auteur, et des modèles ouverts dont la taille rend l'usage difficile hors grands centres de calcul. Un fichier de plus de 5 To n'est pas à la portée d'un développeur isolé.",
+      "À un ou trois ans, l'écart se jouera sans doute moins sur les scores bruts que sur le coût par tâche et la fiabilité en conditions réelles. C'est une opinion : tant que les évaluations indépendantes manquent, les comparaisons des éditeurs restent des éléments de communication."
+     ],
+     "verdict": "Des annonces spectaculaires, mais à confirmer par des tests indépendants."
+    },
+    {
+     "type": "callout",
+     "title": "À retenir",
+     "text": "Grok 5 (bêta, fermé) et River-1-Base (poids ouverts, 2,66 trillions de paramètres) sont sortis le 31 décembre 2026 ; les performances avancées sont celles des éditeurs."
+    }
+   ],
+   "publishedAt": "2027-01-01T04:06:31+01:00"
+  }
+ ]
+}
